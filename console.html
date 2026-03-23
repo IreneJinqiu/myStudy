@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>console的使用</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>console的使用</h1>
+      <article>
+        <p>console.log()用于将消息打印到控制台。</p>
+        <p>console.info()用于信息性消息。console.info()的行为类似于console.log()，但更方便于对日志消息进行分类。</p>
+        <p>console.error()用于输出错误消息。可帮助我们将错误与控制台中的常规日志消息区分开来。</p>
+        <p>console.warn()输出警告消息。警告消息不如错误严重，但仍然需要注意。</p>
+        <br />
+        <p>console.group() 和 console.groupEnd() 这两个方法允许组合多个日志消息。</p>
+        <br />
+
+        <p>console.table()允许将数据显示为表。更方便我们处理数组和对象。</p>
+        <br />
+        <p>console.time() 和 console.timeEnd() 这两个方法用于测量执行一段代码所花费的时间。</p>
+        <p>console.count()用于计算代码块的执行次数。</p>
+        <br />
+        <p>console.debug()用于调试目的，在许多浏览器的控制台设置中通常默认为隐藏。</p>
+        <br />
+        <p>console.assert() 仅当断言为false时，console.assert()才会将消息写入控制台。</p>
+        <br />
+        <p>使用 CSS 设置控制台日志消息的样式。%c是后面 CSS 样式字符串的占位符。</p>
+        <p>console.log("%cThis is a styled message", "color: blue; font-size: 20px;");</p>
+        <p>使用console.clear()清屏</p>
+        <button type="button" id="network">network错误</button>
+      </article>
+      <div class="aside">
+        <p>（正文完）</p>
+        <aside>
+          <h2>参考</h2>
+          <div>
+            <ul>
+              <li>
+                <a
+                  href="https://mp.weixin.qq.com/s?__biz=MzAwNjI1MzI3OQ==&mid=2649009317&idx=2&sn=33369462f2a462079d959338bc09ad3e&chksm=83003315b477ba0315a75958492ed3864828d0b4f3cc6816f16d03a6703c0759dbee836ffc50&mpshare=1&scene=24&srcid=0613RPhcZPdqaQiMS5KgZNrd&sharer_shareinfo=1fc97b9f469fac1819a8a59b412850dc&sharer_shareinfo_first=1fc97b9f469fac1819a8a59b412850dc&ascene=14&devicetype=android-31&version=28003157&nettype=WIFI&abtest_cookie=AAACAA%3D%3D&lang=zh_CN&countrycode=CN&exportkey=n_ChQIAhIQqoNQqW2MS%2Fz5Zxe8ruxDwhLiAQIE97dBBAEAAAAAAJUmLdr0PksAAAAOpnltbLcz9gKNyK89dVj0TwmKMpewgS2W1p4os5Gx1U1TmFC5WPBpWmM9aA%2BfJ8noE1LMu0WSmGH7IqHLWLH7cxpqri%2B1ftdJ4%2B4CiKaIe9vh1sxOyb8snI%2Fa8jrWV3cuL3umbLOUYyPDYRavwoVRRq4CisXr9it2o8ysFmgLJUZ8WjCGi3zPpx9Q%2FePuTK5Z5x%2B%2BEPp9teznVEWJIFA%2BjlV5%2FcLpfi027hyTZKvZc2rJ3N8hYoA5LUfmQw5MZMlwp79zMXqWHw0oUtU%3D&pass_ticket=X2GVcwwec9fvnNdc%2Fbo4896SVlDDJD0yLMcr5lUysFawSpfSJzsDh4SIkEDt886r&wx_header=3"
+                  target="_blank"
+                >
+                  不知道 console 怎么玩？看来你是个假程序员
+                </a>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <script>
+      //console的使用
+      console.log("打印一般信息");
+      console.error("打印错误信息");
+      console.warn("打印警告信息");
+      console.info("This is an informational message");
+      console.debug("This is a debug message");
+      console.table([
+        { short: "js", long: "JavaScript", version: "ES6" },
+        { short: "css", long: "Cascading Style Sheets", version: "CSS3" },
+        { short: "html", long: "HyperText Markup Language", version: "HTML5" },
+      ]);
+
+      const label = "使用console打印group一组信息";
+      console.group(label);
+      console.info("Log");
+      console.info("Warning");
+      console.info("Error");
+      console.info("Network");
+      console.groupEnd(label);
+
+      //可以设置控制台日志消息的样式。%c是后面 CSS 样式字符串的占位符。
+      console.log("%cThis is a styled message", "color: blue; font-size: 20px;");
+
+      const styles = "color: #fff; font-size: 2em;border: 4px solid red;padding:10px;background: blue;";
+      console.log("%c使用定制样式的信息", styles);
+
+      //console.dir() 是一种在控制台中查看指定 JavaScript 对象的所有属性的方法
+
+      //console.time()启动计时器，console.timeEnd()停止计时器，然后以毫秒为单位打印中间经过的时间。可用于识别代码中的瓶颈、提高性能。
+      var fibonacci = function (n) {
+        return n < 3 ? 1 : fibonacci(n - 1) + fibonacci(n - 2);
+      };
+
+      function processData(n) {
+        console.time();
+        fibonacci(10);
+        console.timeEnd();
+      }
+
+      processData();
+
+      for (let i = 0; i < 5; i++) {
+        console.count("Counter");
+      }
+
+      console.group("User Details");
+      console.log("Name: Alice");
+      console.log("Age: 25");
+      console.groupEnd();
+
+      const x = 10;
+      //assert 相当于 try catch
+      // 如果断言为 false，则将消息写入控制台。
+      console.assert(x > 10, "x is not greater than 10");
+
+      console.assert(false, "断言失败");
+      console.assert(true, "断言不打印");
+
+      //网络错误log打印
+      //fetch 用于发起网络请求的现代API，它基于Promise，提供了一种更简洁、更强大的方式来处理网络通信
+      document.querySelector("#network").addEventListener("click", (e) => {
+        fetch("/network");
+      });
+
+      // fetch(url, options)
+      //   .then((response) => {
+      //     // 处理响应
+      //   })
+      //   .catch((error) => {
+      //     // 处理错误
+      //   });
+
+      //fetch示例：发送一个GET请求，并处理响应
+      // fetch("https://api.example.com/data")
+      //   .then((response) => {
+      //     if (!response.ok) {
+      //       throw new Error("Network response was not ok");
+      //     }
+      //     return response.json(); // 将响应解析为JSON格式
+      //   })
+      //   .then((data) => {
+      //     // 处理返回的数据
+      //     console.log(data);
+      //   })
+      //   .catch((error) => {
+      //     // 处理错误
+      //     console.error("There was a problem with the fetch operation:", error);
+      //   });
+    </script>
+  </body>
+</html>

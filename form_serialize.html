@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Form Serialization Example</title>
+  </head>
+  <body>
+    <p>在处理包含文件上传的Web表单时，通常需要使用multipart/form-data作为表单的编码类型。这是因为multipart/form-data允许表单同时传输文本数据和二进制文件数据，而其他编码方式（如application/x-www-form-urlencoded）则不支持直接传输文件。</p>
+    <form id="myForm" action="#" method="post" enctype="multipart/form-data">
+      <label for="name">Name:</label>
+      <input type="text" id="name" name="name" />
+      <br />
+      <br />
+
+      <label for="email">Email:</label>
+      <input type="email" id="email" name="email" />
+      <br />
+      <br />
+
+      <label for="fileUpload">File Upload:</label>
+      <input type="file" id="fileUpload" name="fileUpload" />
+      <br />
+      <br />
+
+      <button type="submit">Submit</button>
+    </form>
+
+    <script>
+      //表单数据序列化
+      //application/x-www-form-urlencoded 和 multipart/form-data 是通过浏览器内置的 FormData 对象来处理的。
+      //JSON 格式则是通过遍历表单元素并构建一个对象来实现的。
+      document.getElementById("myForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        // application/x-www-form-urlencoded
+        var formDataUrlEncoded = new URLSearchParams(new FormData(this)).toString();
+        console.log("application/x-www-form-urlencoded:", formDataUrlEncoded); //application/x-www-form-urlencoded: name=%E7%A9%86%E9%87%91%E7%A7%8B&email=1442897579%40qq.com&fileUpload=%5Bobject+File%5D
+
+        // multipart/form-data
+        var formDataMultipart = new FormData(this);
+        console.log("multipart/form-data:");
+        formDataMultipart.forEach((value, key) => {
+          console.log(key + ": " + value); //name: 穆金秋 //email: 1442897579@qq.com //form_serialize.html:43 fileUpload: [object File]
+        });
+
+        // JSON
+        var jsonData = {};
+        this.querySelectorAll("[name]").forEach((input) => {
+          jsonData[input.name] = input.value;
+        });
+        console.log("JSON:", JSON.stringify(jsonData)); //JSON: {"name":"穆金秋","email":"1442897579@qq.com","fileUpload":"C:\\fakepath\\Gitee.png"}
+      });
+    </script>
+  </body>
+</html>

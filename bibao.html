@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>闭包</h1>
+      <div>闭包（3特点）： 1. 内外层函数嵌套。 2. 内层函数必须使用了外层函数的局部变量。 3. 外层函数将内层函数返回到外部，可在外部调用。</div>
+    </div>
+    <script>
+      /*定义一个函数，模拟取号机:
+        每次取一个数
+        数是连续不重复的
+      */
+      //Step1：定义工厂函数保护局部变量
+      function factory() {
+        var n = 0; //受保护的局部变量
+        return function () {
+          return ++n;
+        };
+      }
+      //Step2: 获得返回的内部函数对象
+      var ccb = factory(); //外层函数调用第一次
+      //ccb:function(){ return ++n; }
+      //Step3: 使用内部函数对象操作受保护的变量
+      console.log(ccb()); //1
+      console.log(ccb()); //2
+      n = 1;
+      console.log(ccb()); //3
+
+      var icbc = factory(); //外层函数调用第二次
+      console.log(icbc()); //1
+      console.log(icbc()); //2
+
+      function outer() {
+        for (var i = 0, arr = []; i < 3; i++) {
+          //i受保护的变量
+          arr[i] = function () {
+            return i;
+          };
+        } //i变成了3
+        return arr;
+      }
+      var funs = outer(); //外层函数调用一次，只有1个i
+      console.log(funs[0]()); //3
+      console.log(funs[1]()); //3
+      console.log(funs[2]()); //3
+    </script>
+  </body>
+</html>

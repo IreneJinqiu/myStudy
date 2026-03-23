@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div></div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第二十四章：网路请求与远程资源",
+        section: "24.6 Beacon API",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //navigator.sendBeacon()发送请求
+      //发送post请求
+      //请求负载
+      navigator.sendBeacon("https://jsonplaceholder.typicode.com/posts", JSON.stringify({ title: "foo", body: "bar", userId: 1 }));
+
+      /*
+        * navigator.sendBeacon() 是一个用于向服务器发送异步、非阻塞请求的 Web API 方法，
+        * 主要用于在页面卸载（如关闭标签页、刷新页面）时发送数据，而不会延迟页面的卸载过程。
+        *
+        * 特点和优势：
+        * 1. 非阻塞：不会阻塞页面卸载过程
+        * 2. 可靠性：浏览器会确保在页面关闭前发送请求
+        * 3. 简单性：API 简单易用，不需要处理响应
+        * 4. 优先级：浏览器会优先处理 beacon 请求
+        *
+        * 适用场景：
+        * 1. 发送分析数据（用户行为统计）
+        * 2. 发送诊断信息（错误日志）
+        * 3. 发送用户会话结束信息
+        * 4. 发送表单数据（非关键）
+        *
+        * 限制：
+        * 1. 只支持 POST 方法
+        * 2. 无法处理响应（fire-and-forget）
+        * 3. 数据大小限制（通常 64KB 左右）
+        * 4. 不能设置自定义头部（除了 Content-Type）
+
+        * navigator.sendBeacon() 总结：
+        *
+        * 1. 用途：在页面卸载时可靠地发送数据
+        * 2. 优势：非阻塞、浏览器保证发送、简单易用
+        * 3. 限制：无法处理响应、数据大小限制、功能有限
+        * 4. 适用场景：分析数据、错误日志、会话跟踪等
+        * 5. 最佳实践：提供降级方案、控制数据大小、批量发送
+        *
+        * 与其他技术的比较：
+        * - 比 fetch() 更可靠（页面卸载时）
+        * - 比 XMLHttpRequest 更简单
+        * - 比两者更适合发送后台数据
+       */
+
+      console.log("=== navigator.sendBeacon() 详解 ===");
+
+      // 1. 基本用法
+      console.log("1. 基本用法:");
+
+      function demonstrateBasicBeacon() {
+        console.log("  基本语法:");
+        console.log("    navigator.sendBeacon(url, data);");
+        console.log("");
+        console.log("  参数:");
+        console.log("    url: 接收数据的服务器 URL");
+        console.log("    data: 要发送的数据（可选）");
+        console.log("  返回值:");
+        console.log("    Boolean: true 表示成功加入发送队列，false 表示失败");
+      }
+
+      demonstrateBasicBeacon();
+
+      // 2. 发送不同类型的数据
+      console.log("2. 发送不同类型的数据:");
+
+      function demonstrateBeaconDataTypes() {
+        const url = "https://example.com/analytics";
+
+        // 发送字符串数据
+        const stringData = "user_action=page_view&page=/home";
+        const stringResult = navigator.sendBeacon(url, stringData);
+        console.log("  发送字符串数据结果:", stringResult);
+
+        // 发送 JSON 数据
+        const jsonData = JSON.stringify({
+          event: "page_view",
+          url: window.location.href,
+          timestamp: Date.now(),
+        });
+        const jsonResult = navigator.sendBeacon(url, jsonData);
+        console.log("  发送 JSON 数据结果:", jsonResult);
+
+        // 发送 FormData 数据
+        const formData = new FormData();
+        formData.append("event", "user_action");
+        formData.append("action", "click");
+        formData.append("element", "button");
+        const formResult = navigator.sendBeacon(url, formData);
+        console.log("  发送 FormData 数据结果:", formResult);
+
+        // 发送 Blob 数据
+        const blobData = new Blob(
+          [
+            JSON.stringify({
+              event: "session_end",
+              duration: 1200,
+            }),
+          ],
+          { type: "application/json" }
+        );
+        const blobResult = navigator.sendBeacon(url, blobData);
+        console.log("  发送 Blob 数据结果:", blobResult);
+      }
+
+      // demonstrateBeaconDataTypes();
+
+      // 3. 实际应用场景
+      console.log("3. 实际应用场景:");
+
+      // 用户行为跟踪
+      function trackUserBehavior() {
+        console.log("  用户行为跟踪示例:");
+
+        // 页面访问跟踪
+        window.addEventListener("load", function () {
+          const data = JSON.stringify({
+            type: "page_view",
+            url: location.href,
+            referrer: document.referrer,
+            timestamp: Date.now(),
+          });
+
+          //navigator.sendBeacon("/analytics/page-view", data);//POST http://127.0.0.1:5500/analytics/page-view 405 (Method Not Allowed)
+        });
+
+        // 用户点击跟踪
+        document.addEventListener("click", function (event) {
+          const data = JSON.stringify({
+            type: "click",
+            target: event.target.tagName,
+            id: event.target.id,
+            classes: event.target.className,
+            timestamp: Date.now(),
+          });
+
+          navigator.sendBeacon("/analytics/click", data);
+        });
+      }
+
+      trackUserBehavior();
+
+      // 会话结束跟踪
+      function trackSessionEnd() {
+        console.log("  会话结束跟踪示例:");
+
+        window.addEventListener("beforeunload", function () {
+          const data = JSON.stringify({
+            type: "session_end",
+            duration: Date.now() - window.performance.timing.navigationStart,
+            pages_visited: performance.getEntriesByType("navigation").length,
+          });
+
+          navigator.sendBeacon("/analytics/session-end", data);
+        });
+      }
+
+      trackSessionEnd();
+
+      // 错误日志发送
+      function sendErrorLogs() {
+        console.log("  错误日志发送示例:");
+
+        window.addEventListener("error", function (event) {
+          const errorData = JSON.stringify({
+            type: "javascript_error",
+            message: event.message,
+            filename: event.filename,
+            lineno: event.lineno,
+            colno: event.colno,
+            stack: event.error ? event.error.stack : null,
+            url: location.href,
+            timestamp: Date.now(),
+          });
+
+          navigator.sendBeacon("/logs/javascript-errors", errorData);
+        });
+      }
+
+      sendErrorLogs();
+
+      // 4. 与 fetch() 和 XMLHttpRequest 的对比
+      console.log("4. 与 fetch() 和 XMLHttpRequest 的对比:");
+
+      function compareWithOtherMethods() {
+        console.log("  navigator.sendBeacon() vs fetch() vs XMLHttpRequest:");
+        console.log("");
+        console.log("  navigator.sendBeacon():");
+        console.log("    + 不会阻塞页面卸载");
+        console.log("    + 浏览器保证发送");
+        console.log("    + 简单易用");
+        console.log("    + 适合发送分析数据");
+        console.log("    - 无法处理响应");
+        console.log("    - 不能自定义请求方法");
+        console.log("    - 不能设置自定义头部");
+        console.log("    - 数据大小有限制");
+        console.log("");
+        console.log("  fetch():");
+        console.log("    + 功能强大，支持各种 HTTP 方法");
+        console.log("    + 可以处理响应");
+        console.log("    + 支持自定义头部");
+        console.log("    - 页面卸载时可能无法完成");
+        console.log("    - 需要显式处理异步操作");
+        console.log("");
+        console.log("  XMLHttpRequest:");
+        console.log("    + 兼容性好");
+        console.log("    + 功能完整");
+        console.log("    - 页面卸载时可能无法完成");
+        console.log("    - API 相对复杂");
+      }
+
+      compareWithOtherMethods();
+
+      // 5. 实际使用示例
+      console.log("5. 实际使用示例:");
+
+      class AnalyticsTracker {
+        constructor(endpoint) {
+          this.endpoint = endpoint;
+          this.init();
+        }
+
+        init() {
+          // 页面加载跟踪
+          this.trackPageView();
+
+          // 页面卸载跟踪
+          this.trackPageUnload();
+
+          // 错误跟踪
+          this.trackErrors();
+        }
+
+        trackPageView() {
+          const data = {
+            type: "page_view",
+            url: location.href,
+            referrer: document.referrer,
+            timestamp: Date.now(),
+            userAgent: navigator.userAgent,
+            screen: {
+              width: screen.width,
+              height: screen.height,
+            },
+          };
+
+          this.sendBeacon("page-view", data);
+        }
+
+        trackPageUnload() {
+          window.addEventListener("beforeunload", () => {
+            const data = {
+              type: "page_unload",
+              url: location.href,
+              timestamp: Date.now(),
+              timeOnPage: Date.now() - performance.timing.navigationStart,
+            };
+
+            this.sendBeacon("page-unload", data);
+          });
+        }
+
+        trackErrors() {
+          window.addEventListener("error", (event) => {
+            const data = {
+              type: "javascript_error",
+              message: event.message,
+              filename: event.filename,
+              lineno: event.lineno,
+              colno: event.colno,
+              url: location.href,
+              timestamp: Date.now(),
+            };
+
+            this.sendBeacon("error", data);
+          });
+        }
+
+        sendBeacon(eventType, data) {
+          const url = `${this.endpoint}/${eventType}`;
+          const jsonData = JSON.stringify(data);
+
+          const success = navigator.sendBeacon(url, jsonData);
+          if (!success) {
+            console.warn("Beacon 发送失败:", eventType);
+          }
+        }
+      }
+
+      // 使用示例
+      // const tracker = new AnalyticsTracker("/api/analytics");
+
+      // 6. 错误处理和边界情况
+
+      function safeSendBeacon(url, data) {
+        // 参数验证
+        if (!url || typeof url !== "string") {
+          console.warn("Invalid URL provided");
+          return false;
+        }
+
+        if (!data) {
+          console.warn("No data provided");
+          return false;
+        }
+
+        try {
+          // 处理不同类型的 data
+          let dataToSend;
+          if (data instanceof Blob || data instanceof ArrayBuffer || typeof data === "string") {
+            dataToSend = data;
+          } else {
+            dataToSend = JSON.stringify(data);
+          }
+
+          // 数据大小检查
+          const dataSize = new Blob([dataToSend]).size;
+          // 更保守的限制（60KB）
+          if (dataSize > 61440) {
+            console.warn("Data too large for beacon:", dataSize, "bytes");
+            return false;
+          }
+
+          // 如果支持 sendBeacon，优先使用
+          if (navigator.sendBeacon) {
+            return navigator.sendBeacon(url, dataToSend);
+          }
+
+          // 降级到 fetch with keepalive（注意：页面卸载时可能不工作）
+          if (window.fetch) {
+            fetch(url, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: dataToSend,
+              keepalive: true, // fetch 的 keepalive 选项，类似 beacon 的行为
+            })
+              .then(() => {
+                console.log("使用 fetch 发送成功");
+              })
+              .catch((error) => {
+                console.error("使用 fetch 发送失败:", error);
+              });
+            return true; // 假设成功，实际情况无法保证
+          }
+
+          // 最后的降级方案：XMLHttpRequest（同步）
+          if (window.XMLHttpRequest) {
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", url, false); // 同步请求
+            xhr.setRequestHeader("Content-Type", "application/json");
+            try {
+              xhr.send(dataToSend);
+              return true; // 假设成功
+            } catch (e) {
+              console.error("XHR fallback failed:", e);
+            }
+          }
+
+          return false;
+        } catch (error) {
+          console.error("Beacon send error:", error);
+          return false;
+        }
+      }
+
+      // 7. 最佳实践
+      console.log("7. 最佳实践:");
+
+      function beaconBestPractices() {
+        console.log("  使用 sendBeacon 的最佳实践:");
+        console.log("");
+        console.log("  1. 适合的场景:");
+        console.log("     - 发送分析和统计信息");
+        console.log("     - 发送错误日志");
+        console.log("     - 发送用户会话数据");
+        console.log("     - 发送非关键的后台数据");
+        console.log("");
+        console.log("  2. 不适合的场景:");
+        console.log("     - 需要响应数据的请求");
+        console.log("     - 大量数据传输");
+        console.log("     - 需要身份验证的请求");
+        console.log("     - 需要自定义头部的请求");
+        console.log("");
+        console.log("  3. 性能优化:");
+        console.log("     - 批量发送数据");
+        console.log("     - 控制数据大小");
+        console.log("     - 提供降级方案");
+        console.log("     - 避免频繁调用");
+      }
+
+      beaconBestPractices();
+    </script>
+  </body>
+</html>

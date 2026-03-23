@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>
+        <p>JSON是一种轻量级数据格式，使用JavaScript语法的一个子集表示对象、数组、字符串、数值、布尔值和null。</p>
+        <p>所有浏览器都已经原生支持全局JSON对象。</p>
+      </div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第二十三章：JSON",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //ECMAScript5增加了JSON全局对象，正式引入解析JSON的能力。这个对象在所有主流浏览器中都得到了支持。
+      //JSON对象包含两个方法：JSON.stringify()和JSON.parse()。
+      //JSON.stringify()方法用于将JavaScript值转换为JSON字符串。
+      //JSON.parse()方法用于将JSON字符串转换为JavaScript值。
+      //javascript对象
+      var obj = { name: "MuMu", age: 18, sex: "male" };
+      //转换为JSON字符串
+      var jsonStr = JSON.stringify(obj);
+      console.log(jsonStr); //{"name":"MuMu","age":18,"sex":"male"}
+      //转换回JavaScript对象
+      var newObj = JSON.parse(jsonStr);
+      console.log(newObj); //{name: 'MuMu', age: 18,sex: 'male'}
+      //注意：newObj与obj是两个不同的对象
+      console.log(newObj === obj); //false
+      //可以看到，JSON.stringify()方法将一个JavaScript对象转换成了一个JSON字符串，而JSON.parse()方法又将这个JSON字符串转换回了一个JavaScript对象。
+      //需要注意的是，JSON字符串与JavaScript对象并不完全相同。JSON字符串必须符合JSON语法，而JavaScript对象则不受此限制。
+      //例如，JSON字符串中的属性名必须使用双引号括起来，而JavaScript对象的属性名可以使用单引号、双引号或不使用引号。
+      //此外，JSON字符串中只能包含有限的数据类型，如字符串、数字、布尔值、数组、对象和null，而JavaScript对象则可以包含更多的数据类型，如函数、undefined和Date对象等。
+      //因此，在使用JSON.stringify()和JSON.parse()方法时，需要确保数据符合JSON语法。
+
+      //改变对象的序列化
+      let book = {
+        title: "JavaScript高级程序设计",
+        authors: ["Nicholas C. Zakas", "林锐", "李松峰"],
+        edition: 4,
+        year: 2012,
+      };
+      let jsonText = JSON.stringify(book, (key, value) => {
+        switch (key) {
+          case "edition":
+            return undefined; //排除edition属性
+          case "year":
+            return 2013; //修改year属性
+          default:
+            return value; //其他属性保持不变
+        }
+      });
+      console.log(jsonText); //{"title":"JavaScript高级程序设计","authors":["Nicholas C. Zakas","林锐","李松峰"]}
+
+      //对象在JSON.stringify()上自定义JSON序列化，添加toJSON()方法，序列化时会基于这个方法返回适当的JSON表示。
+      let user = {
+        firstName: "Nicholas",
+        lastName: "Zakas",
+        toJSON: function () {
+          //箭头函数不能用来定义toJSON()方法，因为箭头函数没有自己的this。箭头函数中的this是从定义时的上下文中继承而来的，而不是在调用时绑定的。
+          return {
+            fullName: this.firstName + " " + this.lastName,
+          };
+        },
+      };
+      let jsonUser = JSON.stringify(user);
+      console.log(jsonUser); //{"fullName":"Nicholas Zakas"}
+
+      //toJSON()方法可以返回任意序列化值，如果对象被嵌入在另一个对象中，返回undefined会导致值变为null。如果是顶级对象，则本身就是undefined。
+      let book2 = {
+        title: "JavaScript高级程序设计",
+        authors: ["Nicholas C. Zakas", "林锐", "李松峰"],
+        edition: 4,
+        year: 2012,
+        toJSON: function () {
+          return undefined;
+        },
+      };
+      let book3 = {
+        test: "测试",
+        book2: book2,
+      };
+      console.log(JSON.stringify(book2)); //undefined
+      console.log(JSON.stringify(book3)); //{"test":"测试"}
+
+      // 演示 toJSON() 方法的不同行为
+      const embeddedObj = {
+        name: "嵌入对象",
+        toJSON: function () {
+          return undefined;
+        },
+      };
+
+      const topLevelObj = {
+        title: "顶级对象",
+        embedded: embeddedObj,
+        nullValue: null,
+        toJSON: function () {
+          return undefined;
+        },
+      };
+
+      const containerObj = {
+        title: "容器对象",
+        item: embeddedObj,
+        normal: "正常值",
+      };
+
+      console.log("直接序列化嵌入对象(作为顶级对象):", JSON.stringify(embeddedObj));
+      console.log("嵌入对象在容器中序列化:", JSON.stringify(containerObj));
+
+      // 另一个示例：toJSON 返回不同类型的值
+      const customSerializedObj = {
+        value: 42,
+        toJSON: function () {
+          // 可以返回任意值用于序列化
+          return {
+            type: "custom",
+            data: this.value * 2,
+            serializedAt: new Date().toISOString(),
+          };
+        },
+      };
+
+      console.log("自定义序列化对象:", JSON.stringify(customSerializedObj));
+    </script>
+  </body>
+</html>

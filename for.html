@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>循环</h1>
+      <p>for 循环中优选++i</p>
+      <p>
+        在 for 循环中，i++和 ++i是一样一样的，但是++i的循环耗时短。
+        <br />
+        速度差别主要是用在迭代器上，++i少复制一次。
+        <br />
+        当循环比较少的时候，二者没多少出入。可是当循环次数，上升到很大时，差距就很明显了。
+        <br />
+        原因是: 在Java 中i++语句是需要一个临时变量，存储自增前的值，而 ++i 是不需要的。
+        <br />
+        建议使用++i, 毕竟这也是一定程度上的系统优化了！
+      </p>
+    </div>
+    <script>
+      "use strict";
+
+      //for循环
+      // for (const propName in window) {
+      //   console.log(propName);
+      // }
+
+      // for (const ele of [1, 2, 3, 4]) {
+      //   console.log(ele);
+      // }
+
+      // //标签语句，start是一个标签，可以在后面通过break或continue语句引用。
+      // start: for (let i = 0; i < 5; i++) {
+      //   console.log(i);
+      // }
+
+      //循环语句的跳转
+      // let num1 = 0;
+      // for (let i = 1; i < 10; i++) {
+      //   if (i % 5 == 0) {
+      //     break;
+      //   }
+      //   num1++;
+      // }
+      // console.log(num1); //4
+
+      // let num2 = 0;
+      // for (let i = 1; i < 10; i++) {
+      //   if (i % 5 == 0) {
+      //     continue;
+      //   }
+      //   num2++;
+      // }
+      // console.log(num2); //8
+
+      //标签语句
+      // let num = 0;
+      // outermost: for (let i = 0; i < 10; i++) {
+      //   for (let j = 0; j < 10; j++) {
+      //     if (i == 5 && j == 5) {
+      //       break outermost;
+      //     }
+      //     num++;
+      //   }
+      // }
+      // console.log(num); //55
+
+      // let num = 0;
+      // outermost: for (let i = 0; i < 10; i++) {
+      //   for (let j = 0; j < 10; j++) {
+      //     if (i == 5 && j == 5) {
+      //       continue outermost;
+      //     }
+      //     num++;
+      //   }
+      // }
+      // console.log(num); //95
+
+      // switch (i) {
+      //   case 25:
+      //   //跳过
+      //   case 35:
+      //     console.log("25 or 35");
+      //     break;
+      //   case 45:
+      //     console.log("45");
+      //   default:
+      //     break;
+      // }
+
+      //toFixed 四舍五入
+      console.log(Number(3.1415926).toFixed(2)); //3.14
+
+      //instanceof
+      //基本数据类型（如number、string、boolean、null、undefined、symbol）不是对象实例，使用instanceof检查时会返回false。
+      var test = "test";
+      console.log(test instanceof String); //false
+
+      function MyClass() {}
+      const obj = new MyClass();
+      console.log(obj instanceof MyClass); // true
+      console.log(obj instanceof Object); // true，因为Object.prototype在obj的原型链上
+
+      //通过循环遍历对象的原型链，判断构造函数的prototype是否在其中来实现instanceof的功能
+      function myInstanceof(left, right) {
+        let proto = Object.getPrototypeOf(left);
+        while (proto !== null) {
+          if (proto === right.prototype) {
+            return true;
+          }
+          proto = Object.getPrototypeOf(proto);
+        }
+        return false;
+      }
+      //可以通过在构造函数上定义Symbol.hasInstance方法来改变instanceof的行为，使其可以用于判断原始类型
+      class PrimitiveString {
+        static [Symbol.hasInstance](obj) {
+          return typeof obj === "string";
+        }
+      }
+      console.log("hello" instanceof PrimitiveString); // true
+
+      let name1 = "hello";
+      let name2 = new String("world");
+      //name1.age = 18; //Cannot create property 'age' on string 'hello'
+      name2.age = 19;
+      console.log(name1.age); //undefined
+      console.log(name2.age); //19
+      console.log(typeof name1); //string
+      console.log(typeof name2); //object
+
+      function setName(obj) {
+        obj.name = "hello";
+        //obj在函数内被重写，它变成了一个指向本地对象的指针，这个本地对象在函数执行结束时会被销毁。
+        obj = new Object();
+        //函数中参数的值改变之后，原始的引用仍然没变。
+        obj.name = "world";
+      }
+      let person = new Object();
+      setName(person);
+      console.log(person.name); //hello
+      console.log(person instanceof Object); //true
+      console.log([1, 2, 3] instanceof Object); //true
+      console.log([1, 2, 3] instanceof Array); //true
+      console.log(/script/ instanceof RegExp); //true
+      console.log(/script/ instanceof Object); //true
+      console.log(null instanceof Object); //false
+      console.log(person instanceof Array); //false
+      console.log(/script/ instanceof Array); //false
+
+      console.log(typeof setName); //function
+      console.log(typeof /script/); //object
+
+      //i++ ++i的区别
+      let a = 0;
+      let b = 0;
+
+      console.log(a++); // 输出 0，因为先返回a的值再加1
+      console.log(a); // 输出 1
+
+      console.log(++b); // 输出 1，因为先加1再返回b的值
+      console.log(b); // 输出 1
+
+      //在大多数现代JavaScript引擎中，i++ 和 ++i 的性能差异微乎其微，因为编译器会进行优化。因此，在实际编程中，选择哪个操作符更多取决于代码的可读性和表达意图。
+      //速度差别主要是用在迭代器上，++i少复制一次。
+      //在这个例子中，两个循环的行为实际上是相同的，都会从0打印到4。这是因为在这两种情况下，i 或 j 在条件判断之前都已经增加了1。
+      // 使用 i++
+      // for (let i = 0; i < 5; i++) {
+      //   console.log("Using i++:", i);
+      // }
+
+      // // 使用 ++i
+      // for (let j = 0; j < 5; ++j) {
+      //   console.log("Using ++i:", j);
+      // }
+
+      //for中其实不管是i++或++i都是在for循环体全部执行完毕后才执行
+      for (let i = 0; i < 3; i++) {
+        console.log(i);
+      }
+      //等同于
+      for (let i = 0; i < 3; ) {
+        console.log(i);
+        i++;
+      }
+
+      for (let i = 0; i < 3; ++i) {
+        console.log(i);
+      }
+      //等同于
+      for (let i = 0; i < 3; ) {
+        console.log(i);
+        ++i;
+      }
+    </script>
+  </body>
+</html>

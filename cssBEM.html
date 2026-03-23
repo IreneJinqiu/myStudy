@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSS架构：BEM方法论</title>
+    <style>
+      /* CSS变量定义 */
+      :root {
+        --primary-color: #3b82f6;
+        --secondary-color: #8b5cf6;
+        --success-color: #10b981;
+        --warning-color: #f59e0b;
+        --error-color: #ef4444;
+        --text-color: #1f2937;
+        --bg-color: #f8fafc;
+        --card-bg: #ffffff;
+        --border-radius: 8px;
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s ease;
+
+        /* 间距系统 */
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-5: 1.25rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+      }
+
+      /* 基础重置和样式 */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        line-height: 1.6;
+        padding: var(--space-4);
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      /* 标题区域 */
+      .hero {
+        text-align: center;
+        padding: var(--space-8) var(--space-6);
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border-radius: var(--border-radius);
+        margin-bottom: var(--space-8);
+        box-shadow: var(--shadow);
+      }
+
+      .hero__title {
+        font-size: 2.5rem;
+        margin-bottom: var(--space-4);
+        font-weight: 800;
+      }
+
+      .hero__subtitle {
+        font-size: 1.25rem;
+        opacity: 0.9;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      /* BEM概念展示 */
+      .bem-concepts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--space-6);
+        margin: var(--space-8) 0;
+      }
+
+      .concept-card {
+        background: var(--card-bg);
+        padding: var(--space-6);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+      }
+
+      .concept-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 25px -5px rgba(0, 0, 0, 0.15);
+      }
+
+      .concept-card__icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: var(--space-4);
+        color: white;
+        font-size: 1.5rem;
+      }
+
+      .concept-card__title {
+        color: var(--primary-color);
+        margin-bottom: var(--space-3);
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+
+      /* BEM命名模式展示 */
+      .naming-pattern {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: var(--space-6);
+        margin: var(--space-8) 0;
+        box-shadow: var(--shadow);
+      }
+
+      .pattern-examples {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: var(--space-6);
+        margin-top: var(--space-4);
+      }
+
+      .pattern-example {
+        padding: var(--space-4);
+        border-radius: var(--border-radius);
+        border: 2px solid #e5e7eb;
+      }
+
+      .pattern-example--good {
+        border-color: var(--success-color);
+        background: rgba(16, 185, 129, 0.05);
+      }
+
+      .pattern-example--bad {
+        border-color: var(--error-color);
+        background: rgba(239, 68, 68, 0.05);
+      }
+
+      /* BEM组件示例 */
+      .bem-components {
+        margin: var(--space-8) 0;
+      }
+
+      .component-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--space-6);
+        margin-top: var(--space-6);
+      }
+
+      /* 按钮组件 - BEM示例 */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--space-3) var(--space-5);
+        border: none;
+        border-radius: var(--border-radius);
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        transition: var(--transition);
+        font-size: 0.875rem;
+      }
+
+      .btn--primary {
+        background: var(--primary-color);
+        color: white;
+      }
+
+      .btn--primary:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+      }
+
+      .btn--secondary {
+        background: var(--secondary-color);
+        color: white;
+      }
+
+      .btn--success {
+        background: var(--success-color);
+        color: white;
+      }
+
+      .btn--warning {
+        background: var(--warning-color);
+        color: white;
+      }
+
+      .btn--error {
+        background: var(--error-color);
+        color: white;
+      }
+
+      .btn--outline {
+        background: transparent;
+        border: 2px solid var(--primary-color);
+        color: var(--primary-color);
+      }
+
+      .btn--large {
+        padding: var(--space-4) var(--space-6);
+        font-size: 1rem;
+      }
+
+      .btn--small {
+        padding: var(--space-2) var(--space-3);
+        font-size: 0.75rem;
+      }
+
+      .btn--disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .btn--disabled:hover {
+        transform: none;
+      }
+
+      /* 卡片组件 - BEM示例 */
+      .card {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        transition: var(--transition);
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 25px -5px rgba(0, 0, 0, 0.15);
+      }
+
+      .card__header {
+        padding: var(--space-5);
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .card__title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-color);
+        margin: 0;
+      }
+
+      .card__subtitle {
+        color: #6b7280;
+        margin-top: var(--space-1);
+        font-size: 0.875rem;
+      }
+
+      .card__body {
+        padding: var(--space-5);
+      }
+
+      .card__footer {
+        padding: var(--space-4) var(--space-5);
+        background: #f9fafb;
+        border-top: 1px solid #e5e7eb;
+      }
+
+      .card--bordered {
+        border: 1px solid #e5e7eb;
+      }
+
+      .card--shadow-none {
+        box-shadow: none;
+      }
+
+      .card--interactive {
+        cursor: pointer;
+      }
+
+      .card--interactive:hover .card__title {
+        color: var(--primary-color);
+      }
+
+      /* 表单组件 - BEM示例 */
+      .form {
+        background: var(--card-bg);
+        padding: var(--space-6);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+      }
+
+      .form__group {
+        margin-bottom: var(--space-5);
+      }
+
+      .form__label {
+        display: block;
+        margin-bottom: var(--space-2);
+        font-weight: 500;
+        color: var(--text-color);
+      }
+
+      .form__control {
+        width: 100%;
+        padding: var(--space-3) var(--space-4);
+        border: 2px solid #e5e7eb;
+        border-radius: var(--border-radius);
+        font-size: 0.875rem;
+        transition: var(--transition);
+      }
+
+      .form__control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+
+      .form__control--error {
+        border-color: var(--error-color);
+      }
+
+      .form__control--success {
+        border-color: var(--success-color);
+      }
+
+      .form__help {
+        margin-top: var(--space-2);
+        font-size: 0.75rem;
+        color: #6b7280;
+      }
+
+      .form__help--error {
+        color: var(--error-color);
+      }
+
+      .form__help--success {
+        color: var(--success-color);
+      }
+
+      /* 代码块样式 */
+      .code-block {
+        background: #1a1b26;
+        color: #c0caf5;
+        padding: var(--space-4);
+        border-radius: var(--border-radius);
+        font-family: "Fira Code", monospace;
+        font-size: 0.875rem;
+        overflow-x: auto;
+        margin: var(--space-4) 0;
+        border: 1px solid #2a2b3c;
+      }
+
+      .code-comment {
+        color: #565f89;
+      }
+      .code-property {
+        color: #7dcfff;
+      }
+      .code-value {
+        color: #9ece6a;
+      }
+      .code-selector {
+        color: #bb9af7;
+      }
+      .code-class {
+        color: #f7768e;
+      }
+
+      /* 对比展示 */
+      .comparison {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: var(--space-6);
+        margin: var(--space-8) 0;
+        box-shadow: var(--shadow);
+      }
+
+      .comparison-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-6);
+        margin-top: var(--space-4);
+      }
+
+      @media (max-width: 768px) {
+        .comparison-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .comparison-column {
+        padding: var(--space-4);
+        border-radius: var(--border-radius);
+      }
+
+      .comparison-column--bem {
+        border: 2px solid var(--success-color);
+        background: rgba(16, 185, 129, 0.05);
+      }
+
+      .comparison-column--traditional {
+        border: 2px solid var(--error-color);
+        background: rgba(239, 68, 68, 0.05);
+      }
+
+      /* 交互演示区域 */
+      .interactive-demo {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: var(--space-6);
+        margin: var(--space-8) 0;
+        box-shadow: var(--shadow);
+      }
+
+      .demo-controls {
+        display: flex;
+        gap: var(--space-4);
+        flex-wrap: wrap;
+        margin: var(--space-4) 0;
+      }
+
+      .demo-preview {
+        background: #f8fafc;
+        border: 2px dashed #e5e7eb;
+        border-radius: var(--border-radius);
+        padding: var(--space-6);
+        margin: var(--space-4) 0;
+        min-height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="hero">
+        <h1 class="hero__title">CSS架构：BEM方法论</h1>
+        <p class="hero__subtitle">Block Element Modifier - 创建可维护、可扩展的CSS架构</p>
+      </header>
+
+      <!-- BEM核心概念 -->
+      <section class="bem-concepts">
+        <div class="concept-card">
+          <div class="concept-card__icon">🧱</div>
+          <h3 class="concept-card__title">Block（块）</h3>
+          <p>
+            独立的可复用组件，如
+            <code>.header</code>
+            、
+            <code>.menu</code>
+            、
+            <code>.card</code>
+          </p>
+          <ul>
+            <li>有意义的独立实体</li>
+            <li>可以嵌套在其他块中</li>
+            <li>不依赖页面其他元素</li>
+          </ul>
+        </div>
+
+        <div class="concept-card">
+          <div class="concept-card__icon">🔗</div>
+          <h3 class="concept-card__title">Element（元素）</h3>
+          <p>
+            块的组成部分，不能独立存在，如
+            <code>.menu__item</code>
+            、
+            <code>.card__title</code>
+          </p>
+          <ul>
+            <li>
+              通过双下划线
+              <code>__</code>
+              连接
+            </li>
+            <li>语义上属于其块</li>
+            <li>不能脱离块单独使用</li>
+          </ul>
+        </div>
+
+        <div class="concept-card">
+          <div class="concept-card__icon">🎨</div>
+          <h3 class="concept-card__title">Modifier（修饰符）</h3>
+          <p>
+            改变块或元素的外观或行为，如
+            <code>.button--primary</code>
+            、
+            <code>.menu--vertical</code>
+          </p>
+          <ul>
+            <li>
+              通过双连字符
+              <code>--</code>
+              连接
+            </li>
+            <li>表示状态、样式变体</li>
+            <li>可同时用于块和元素</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- BEM命名模式 -->
+      <section class="naming-pattern">
+        <h2>BEM命名模式</h2>
+        <p>遵循统一的命名约定，提高代码的可读性和可维护性</p>
+
+        <div class="pattern-examples">
+          <div class="pattern-example pattern-example--good">
+            <h4>✅ 正确的BEM命名</h4>
+            <div class="code-block">
+              <span class="code-comment">/* Block */</span>
+              <br />
+              <span class="code-class">.card</span>
+              <br />
+              <br />
+
+              <span class="code-comment">/* Elements */</span>
+              <br />
+              <span class="code-class">.card__header</span>
+              <br />
+              <span class="code-class">.card__title</span>
+              <br />
+              <span class="code-class">.card__body</span>
+              <br />
+              <br />
+
+              <span class="code-comment">/* Modifiers */</span>
+              <br />
+              <span class="code-class">.card--featured</span>
+              <br />
+              <span class="code-class">.card--compact</span>
+              <br />
+              <span class="code-class">.card__title--large</span>
+            </div>
+          </div>
+
+          <div class="pattern-example pattern-example--bad">
+            <h4>❌ 传统的CSS命名</h4>
+            <div class="code-block">
+              <span class="code-comment">/* 不明确的命名 */</span>
+              <br />
+              <span class="code-class">.box</span>
+              <br />
+              <span class="code-class">.header</span>
+              <br />
+              <span class="code-class">.title</span>
+              <br />
+              <span class="code-class">.content</span>
+              <br />
+              <br />
+
+              <span class="code-comment">/* 依赖层叠 */</span>
+              <br />
+              <span class="code-class">.card .header</span>
+              <br />
+              <span class="code-class">.card .title</span>
+              <br />
+              <span class="code-class">.featured-card</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BEM组件示例 -->
+      <section class="bem-components">
+        <h2>BEM组件示例</h2>
+        <p>使用BEM方法论构建的可复用组件</p>
+
+        <div class="component-grid">
+          <!-- 按钮组件 -->
+          <div class="card">
+            <div class="card__header">
+              <h3 class="card__title">按钮组件</h3>
+              <p class="card__subtitle">.btn | .btn__[element] | .btn--[modifier]</p>
+            </div>
+            <div class="card__body">
+              <div style="display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-4)">
+                <button class="btn btn--primary">主要按钮</button>
+                <button class="btn btn--secondary">次要按钮</button>
+                <button class="btn btn--success">成功按钮</button>
+                <button class="btn btn--warning">警告按钮</button>
+                <button class="btn btn--error">错误按钮</button>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: var(--space-3)">
+                <button class="btn btn--outline">轮廓按钮</button>
+                <button class="btn btn--primary btn--large">大按钮</button>
+                <button class="btn btn--primary btn--small">小按钮</button>
+                <button class="btn btn--primary btn--disabled">禁用按钮</button>
+              </div>
+            </div>
+            <div class="card__footer">
+              <div class="code-block">
+                <span class="code-class">.btn</span>
+                {
+                <span class="code-comment">/* Block */</span>
+                <br />
+                &nbsp;&nbsp;
+                <span class="code-property">display</span>
+                :
+                <span class="code-value">inline-flex</span>
+                ;
+                <br />
+                &nbsp;&nbsp;
+                <span class="code-property">padding</span>
+                :
+                <span class="code-value">0.75rem 1.25rem</span>
+                ;
+                <br />
+                &nbsp;&nbsp;
+                <span class="code-property">border-radius</span>
+                :
+                <span class="code-value">0.5rem</span>
+                ;
+                <br />
+                }
+                <br />
+                <br />
+
+                <span class="code-class">.btn--primary</span>
+                {
+                <span class="code-comment">/* Modifier */</span>
+                <br />
+                &nbsp;&nbsp;
+                <span class="code-property">background</span>
+                :
+                <span class="code-value">#3b82f6</span>
+                ;
+                <br />
+                &nbsp;&nbsp;
+                <span class="code-property">color</span>
+                :
+                <span class="code-value">white</span>
+                ;
+                <br />
+                }
+                <br />
+                <br />
+
+                <span class="code-class">.btn--large</span>
+                {
+                <span class="code-comment">/* Modifier */</span>
+                <br />
+                &nbsp;&nbsp;
+                <span class="code-property">padding</span>
+                :
+                <span class="code-value">1rem 1.5rem</span>
+                ;
+                <br />
+                &nbsp;&nbsp;
+                <span class="code-property">font-size</span>
+                :
+                <span class="code-value">1rem</span>
+                ;
+                <br />
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- 卡片组件 -->
+          <div class="card card--bordered">
+            <div class="card__header">
+              <h3 class="card__title">卡片组件</h3>
+              <p class="card__subtitle">.card | .card__[element] | .card--[modifier]</p>
+            </div>
+            <div class="card__body">
+              <p>这是一个使用BEM方法构建的卡片组件。通过修饰符可以轻松创建不同的变体。</p>
+            </div>
+            <div class="card__footer">
+              <button class="btn btn--primary">操作</button>
+              <button class="btn btn--outline">取消</button>
+            </div>
+          </div>
+
+          <!-- 表单组件 -->
+          <div class="form">
+            <h3 class="card__title">表单组件</h3>
+            <p class="card__subtitle">.form | .form__[element] | .form--[modifier]</p>
+
+            <div class="form__group">
+              <label class="form__label" for="username">用户名</label>
+              <input class="form__control" type="text" id="username" placeholder="请输入用户名" />
+              <div class="form__help">请输入您的用户名</div>
+            </div>
+
+            <div class="form__group">
+              <label class="form__label" for="email">邮箱</label>
+              <input class="form__control form__control--success" type="email" id="email" placeholder="请输入邮箱" />
+              <div class="form__help form__help--success">邮箱格式正确</div>
+            </div>
+
+            <div class="form__group">
+              <label class="form__label" for="password">密码</label>
+              <input class="form__control form__control--error" type="password" id="password" placeholder="请输入密码" />
+              <div class="form__help form__help--error">密码强度不足</div>
+            </div>
+
+            <button class="btn btn--primary">提交</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BEM vs 传统CSS对比 -->
+      <section class="comparison">
+        <h2>BEM vs 传统CSS</h2>
+        <p>比较BEM方法论和传统CSS写法的区别</p>
+
+        <div class="comparison-grid">
+          <div class="comparison-column comparison-column--bem">
+            <h3>✅ BEM 方法</h3>
+            <div class="code-block">
+              <span class="code-class">.search-form</span>
+              { }
+              <br />
+              <span class="code-class">.search-form__input</span>
+              { }
+              <br />
+              <span class="code-class">.search-form__button</span>
+              { }
+              <br />
+              <span class="code-class">.search-form--dark</span>
+              { }
+              <br />
+              <span class="code-class">.search-form__input--large</span>
+              { }
+            </div>
+            <h4>优势：</h4>
+            <ul>
+              <li>清晰的命名结构</li>
+              <li>避免样式冲突</li>
+              <li>易于维护和扩展</li>
+              <li>新成员快速理解</li>
+              <li>低特异性，避免 !important</li>
+            </ul>
+          </div>
+
+          <div class="comparison-column comparison-column--traditional">
+            <h3>❌ 传统方法</h3>
+            <div class="code-block">
+              <span class="code-class">.search</span>
+              { }
+              <br />
+              <span class="code-class">.search input</span>
+              { }
+              <br />
+              <span class="code-class">.search button</span>
+              { }
+              <br />
+              <span class="code-class">.search.dark</span>
+              { }
+              <br />
+              <span class="code-class">.search input.large</span>
+              { }
+            </div>
+            <h4>问题：</h4>
+            <ul>
+              <li>命名模糊不清</li>
+              <li>样式容易冲突</li>
+              <li>维护困难</li>
+              <li>特异性战争</li>
+              <li>依赖HTML结构</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 交互式演示 -->
+      <section class="interactive-demo">
+        <h2>BEM实战演示</h2>
+        <p>实时体验BEM方法论的组件构建</p>
+
+        <div class="demo-controls">
+          <button class="btn btn--primary" data-modifier="default">默认卡片</button>
+          <button class="btn btn--outline" data-modifier="featured">特色卡片</button>
+          <button class="btn btn--outline" data-modifier="compact">紧凑卡片</button>
+          <button class="btn btn--outline" data-modifier="bordered">带边框</button>
+        </div>
+
+        <div class="demo-preview" id="demoPreview">
+          <div class="card" id="demoCard">
+            <div class="card__header">
+              <h3 class="card__title">演示卡片</h3>
+              <p class="card__subtitle">这是一个BEM组件演示</p>
+            </div>
+            <div class="card__body">
+              <p>通过点击上方按钮，可以看到不同的修饰符效果。</p>
+              <p>每个修饰符都通过独立的CSS类实现，不会相互影响。</p>
+            </div>
+            <div class="card__footer">
+              <button class="btn btn--primary">确认</button>
+              <button class="btn btn--outline">取消</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block" id="demoCode">
+          <span class="code-class">.card</span>
+          { }
+          <br />
+          <span class="code-class">.card__header</span>
+          { }
+          <br />
+          <span class="code-class">.card__title</span>
+          { }
+          <br />
+          <span class="code-class">.card__body</span>
+          { }
+          <br />
+          <span class="code-class">.card__footer</span>
+          { }
+        </div>
+      </section>
+
+      <!-- BEM最佳实践 -->
+      <section class="card">
+        <div class="card__header">
+          <h3 class="card__title">BEM最佳实践</h3>
+        </div>
+        <div class="card__body">
+          <div class="pattern-examples">
+            <div class="pattern-example pattern-example--good">
+              <h4>✅ 应该这样做</h4>
+              <ul>
+                <li>使用有意义的块名称</li>
+                <li>元素名称要描述其用途</li>
+                <li>修饰符要表示状态或变体</li>
+                <li>保持类的单一职责</li>
+                <li>使用CSS预处理器嵌套</li>
+              </ul>
+            </div>
+            <div class="pattern-example pattern-example--bad">
+              <h4>❌ 应该避免</h4>
+              <ul>
+                <li>使用元素选择器（div, p等）</li>
+                <li>创建过深的嵌套</li>
+                <li>使用ID选择器</li>
+                <li>依赖HTML结构</li>
+                <li>创建过于通用的类</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      // CSS架构：BEM方法论示例
+      // 我将创建一个展示BEM（Block Element Modifier）方法论的交互式页面，帮助理解这种流行的CSS架构模式。
+
+      // 设计思路
+      // 展示BEM命名约定的核心概念
+      // 创建多个BEM组件示例
+      // 提供实时代码预览和对比
+      // 添加交互式学习体验
+
+      // 功能说明
+      // 这个页面展示了BEM方法论的核心概念和实践：
+
+      // 核心概念
+      // Block（块） - 独立的可复用组件
+      // Element（元素） - 块的组成部分
+      // Modifier（修饰符） - 改变块或元素的外观或行为
+
+      // 主要特性
+      // 命名约定：清晰的 block__element--modifier 模式
+      // 组件示例：按钮、卡片、表单等完整组件
+      // 对比展示：BEM vs 传统CSS的优劣比较
+      // 交互演示：实时体验不同修饰符的效果
+
+      // 实践优势
+      // 可维护性：清晰的命名结构，易于理解和修改
+      // 可扩展性：通过修饰符轻松创建变体
+      // 避免冲突：低特异性，减少样式冲突
+      // 团队协作：统一的命名规范，提高协作效率
+
+      // 交互功能
+      // 实时演示：点击按钮查看不同修饰符效果
+      // 代码预览：实时显示对应的CSS代码
+      // 最佳实践：明确的应该做和不应该做的指南
+
+      // 通过这个页面，您可以全面了解BEM方法论，并学会如何在实际项目中应用这种CSS架构模式来创建可维护、可扩展的样式系统。
+
+      // 交互式演示
+      const demoButtons = document.querySelectorAll("[data-modifier]");
+      const demoCard = document.getElementById("demoCard");
+      const demoCode = document.getElementById("demoCode");
+
+      // 修饰符对应的CSS类
+      const modifierClasses = {
+        default: "",
+        featured: "card--featured",
+        compact: "card--compact",
+        bordered: "card--bordered",
+      };
+
+      // 修饰符对应的代码
+      const modifierCodes = {
+        default: `.card { }<br>.card__header { }<br>.card__title { }<br>.card__body { }<br>.card__footer { }`,
+        featured: `.card { }<br>.card__header { }<br>.card__title { }<br>.card__body { }<br>.card__footer { }<br><br>.card--featured {<br>  background: linear-gradient(135deg, #f59e0b, #f97316);<br>  color: white;<br>}`,
+        compact: `.card { }<br>.card__header { }<br>.card__title { }<br>.card__body { }<br>.card__footer { }<br><br>.card--compact {<br>  padding: 0.5rem;<br>}`,
+        bordered: `.card { }<br>.card__header { }<br>.card__title { }<br>.card__body { }<br>.card__footer { }<br><br>.card--bordered {<br>  border: 2px solid #3b82f6;<br>}`,
+      };
+
+      // 添加修饰符样式
+      const style = document.createElement("style");
+      style.textContent = `
+            .card--featured {
+                background: linear-gradient(135deg, var(--warning-color), #f97316);
+                color: white;
+            }
+            .card--featured .card__title,
+            .card--featured .card__subtitle,
+            .card--featured .card__body {
+                color: white;
+            }
+            .card--compact .card__header,
+            .card--compact .card__body,
+            .card--compact .card__footer {
+                padding: 0.5rem;
+            }
+            .card--bordered {
+                border: 2px solid var(--primary-color);
+            }
+        `;
+      document.head.appendChild(style);
+
+      demoButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const modifier = button.dataset.modifier;
+
+          // 移除所有修饰符类
+          Object.values(modifierClasses).forEach((cls) => {
+            if (cls) demoCard.classList.remove(cls);
+          });
+
+          // 添加选中的修饰符类
+          if (modifierClasses[modifier]) {
+            demoCard.classList.add(modifierClasses[modifier]);
+          }
+
+          // 更新代码显示
+          demoCode.innerHTML = modifierCodes[modifier];
+
+          // 更新按钮状态
+          demoButtons.forEach((btn) => {
+            if (btn === button) {
+              btn.classList.remove("btn--outline");
+              btn.classList.add("btn--primary");
+            } else {
+              btn.classList.remove("btn--primary");
+              btn.classList.add("btn--outline");
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>符号Symbol</h1>
+      <article>
+        <h2></h2>
+        <p></p>
+      </article>
+      <div class="aside">
+        <p>（正文完）</p>
+        <aside>
+          <h2>参考</h2>
+          <div>
+            <ul>
+              <li>JavaScript高级程序设计（第4版）</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <script>
+      "use strict";
+      //符号的基本用法
+      let myBoolean = new Boolean(false);
+      let myString = new String("hello");
+      let myNumber = new Number(123);
+      console.log(myBoolean);
+      console.log(myString);
+      console.log(myNumber);
+
+      let mySymbol = Symbol("mySymbol");
+      console.log(mySymbol); //Symbol(mySymbol)
+      console.log(typeof mySymbol); //symbol
+      let MyWrappedSymbol = Object(mySymbol);
+      console.log(MyWrappedSymbol);
+      console.log(typeof MyWrappedSymbol); //object
+
+      //使用全局符号注册表
+      let fooGlobalSymbol = Symbol.for("foo");
+      let otherGlobalSymbol = Symbol.for("foo");
+      console.log(fooGlobalSymbol === otherGlobalSymbol); //true
+
+      //使用符号作为属性
+      let s1 = Symbol("foo");
+      let s2 = Symbol("bar");
+      let s3 = Symbol("baz");
+      let s4 = Symbol("qux");
+
+      //对象字面量只能在计算属性语法[]中使用符号作为属性。
+      let o = { [s1]: "foo val", s5: "s5 val" };
+      console.log(o); //{s5: 's5 val',Symbol(foo):"foo val"}
+
+      Object.defineProperty(o, s2, { value: "bar val" });
+      console.log(o); //{s5: 's5 val',Symbol(foo):"foo val",Symbol(bar):"bar val"}
+
+      Object.defineProperties(o, {
+        [s3]: { value: "baz val" },
+        [s4]: { value: "qux val" },
+        //s5: "s5 val",//Property description must be an object
+      });
+      console.log(o); //{s5: 's5 val',Symbol(foo):"foo val",Symbol(bar):"bar val",Symbol(baz):"baz val",Symbol(qux):"qux val"}
+
+      console.log(Object.getOwnPropertyNames(o)); //["s5"]
+      console.log(Object.getOwnPropertySymbols(o)); //["Symbol(foo)","Symbol(bar)","Symbol(baz)","Symbol(qux)"]
+      console.log(Object.getOwnPropertyDescriptors(o)); //{s5:{value:"s5 val",writable:true,enumerable:true,configurable:true},Symbol(foo):{value:"foo val",writable:true,enumerable:true,configurable:true},Symbol(bar):{value:"bar val",writable:true,enumerable:true,configurable:true},Symbol(baz):{value:"baz val",writable:true,enumerable:true,configurable:true},Symbol(qux):{value:"qux val",writable:true,}}
+      console.log(Reflect.ownKeys(o)); //["s5","Symbol(foo)","Symbol(bar)","Symbol(baz)","Symbol(qux)"]
+
+      //未显式保存符号的属性，必须遍历对象的所有符号属性才能找到对应的属性键。
+      let o2 = {
+        [Symbol("foo")]: "foo val",
+        [Symbol("bar")]: "bar val",
+      };
+      console.log(o2);
+      let fooSymbol = Object.getOwnPropertySymbols(o2).find((symbol) => {
+        return symbol.description === "foo";
+      });
+      console.log(fooSymbol); //Symbol(foo)
+      //一些值没有 Symbol.toStringTag，但是有额外的 toString() 表示。
+      //toString() 方法返回当前 symbol 对象的字符串表示。
+      //Symbol 对象拥有自己的 toString 方法，因而遮蔽了原型链上的 Object.prototype.toString()。
+      let barSymbol = Object.getOwnPropertySymbols(o2).find((symbol) => symbol.toString().match(/bar/));
+      console.log(barSymbol); // Symbol(bar)
+
+      //使用 function* 表达式来定义生成器函数，箭头函数不能用来定义生成器函数。
+      //function 和 * 是两个单独的标记，因此它们可以用空白或换行符分隔。
+      //当迭代器的 next() 方法被调用时，生成器函数的主体会被执行，直到遇到第一个 yield 表达式，该表达式指定了迭代器要返回的值
+      //在 JavaScript 中，生成器——尤其是与 Promises 结合使用时——是一种非常强大的异步编程工具，它们解决了回调函数存在的一些的问题，如回调地狱和控制反转。
+      //function* 声明的行为与 function 声明类似——它们会被提升到其作用域的顶部，并且可以在当前作用域的任何位置被调用，且只能在特定的上下文中被重新声明。
+
+      //yield 关键字使生成器函数执行暂停，yield 关键字后面的表达式的值返回给生成器的调用者。它可以被认为是一个基于生成器的版本的 return 关键字。
+      //yield 关键字实际返回一个 IteratorResult 对象，它有两个属性，value 和 done。value 属性是对 yield 表达式求值的结果，而 done 是 false，表示生成器函数尚未完全完成。
+
+      // 一旦遇到 yield 表达式，生成器的代码将被暂停运行，直到生成器的 next() 方法被调用。每次调用生成器的 next() 方法时，生成器都会恢复执行，直到达到以下某个值：
+
+      // yield，导致生成器再次暂停并返回生成器的新值。下一次调用 next() 时，在 yield 之后紧接着的语句继续执行。
+      // throw 用于从生成器中抛出异常。这让生成器完全停止执行，并在调用者中继续执行，正如通常情况下抛出异常一样。
+      // 到达生成器函数的结尾。在这种情况下，生成器的执行结束，并且 IteratorResult 给调用者返回 value 的值是 undefined 并且 done 为 true。
+      // 到达 return 语句。在这种情况下，生成器的执行结束，并将 IteratorResult 返回给调用者，其 value 的值是由 return 语句指定的，并且 done 为 true。
+      // 如果将参数传递给生成器的 next() 方法，则该值将成为生成器当前 yield 操作返回的值。
+
+      //声明一个生成器函数。生成器函数不能被 new 操作符调用。
+      function* countAppleSales() {
+        const saleList = [3, 7, 5];
+        for (let i = 0; i < saleList.length; i++) {
+          yield saleList[i];
+        }
+      }
+      //一旦生成器函数已定义，可以通过构造一个迭代器来使用它。
+      const appleStore = countAppleSales(); // Generator { }
+      console.log(appleStore.next()); // { value: 3, done: false }
+      console.log(appleStore.next()); // { value: 7, done: false }
+      console.log(appleStore.next()); // { value: 5, done: false }
+      console.log(appleStore.next()); // { value: undefined, done: true }
+
+      //生成器是不可构造的
+      //function* f() {}
+      //const obj = new f(); // throws "TypeError: f is not a constructor
+
+      //Symbol.asyncIterator返回对象默认的AsyncIterator，由for-await-of使用。表示实现异步迭代器API的函数。
+      class Foo {
+        //使用 function* 表达式来定义生成器函数
+        async *[Symbol.asyncIterator]() {}
+      }
+      let f = new Foo();
+      console.log(f[Symbol.asyncIterator]()); //AsyncGenerator {<suspended>}
+
+      class Emitter {
+        constructor(max) {
+          this.max = max;
+          this.asyncIdx = 0;
+        }
+
+        async *[Symbol.asyncIterator]() {
+          while (this.asyncIdx < this.max) {
+            //yield 关键字用于暂停和恢复生成器函数。
+            yield new Promise((resolve) => resolve(this.asyncIdx++));
+          }
+        }
+      }
+
+      async function asyncCount() {
+        let emitter = new Emitter(5);
+        for await (let i of emitter) {
+          console.log(i);
+        }
+      }
+
+      asyncCount(); //0 1 2 3 4
+
+      //instanceof 运算符用于检测构造函数的 prototype 属性是否出现在某个实例对象的原型链上。
+      //如果表达式 obj instanceof Foo 返回 true，则并不意味着该表达式会永远返回 true，因为 Foo.prototype 属性的值有可能会改变，改变之后的值很有可能不存在于 obj 的原型链上，这时原表达式的值就会成为 false。另外一种情况下，原表达式的值也会改变，就是改变对象 obj 的原型链的情况，虽然在目前的 ES 规范中，我们只能读取对象的原型而不能改变它，但借助于非标准的 __proto__ 伪属性，是可以实现的。比如执行 obj.__proto__ = {} 之后，obj instanceof Foo 就会返回 false 了。
+      //Symbol.hasInstance
+      class Bar {}
+      class Baz extends Bar {
+        static [Symbol.hasInstance]() {
+          return false;
+        }
+      }
+
+      let bb = new Baz();
+      console.log(bb instanceof Baz); //false
+      console.log(bb instanceof Bar); //true
+      console.log(Bar[Symbol.hasInstance](bb)); //true
+      console.log(Baz[Symbol.hasInstance](bb)); //false
+
+      //Symbol.isConcatSpreadable
+      let initial = ["foo"];
+      let array = ["bar"];
+      console.log(array[Symbol.isConcatSpreadable]); //undefined
+      //数组对象默认会被打平到已有的数组。
+      console.log(initial.concat(array)); //["foo","bar"]
+      //false或假值会导致整个对象被追加到数组末尾。
+      array[Symbol.isConcatSpreadable] = false;
+      console.log(initial.concat(array)); //["foo",['bar', Symbol(Symbol.isConcatSpreadable): false]]
+
+      //Set 对象允许你存储任何类型（无论是原始值还是对象引用）的唯一值。
+      //Set 对象是值的合集（collection）。集合（set）中的元素只会出现一次，即集合中的元素是唯一的。你可以按照插入顺序迭代集合中的元素。插入顺序对应于 add() 方法成功将每一个元素插入到集合中（即，调用 add() 方法时集合中不存在相同的元素）的顺序。
+      let otherObj = new Set().add("qux");
+      console.log(otherObj[Symbol.isConcatSpreadable]); //undefined
+      console.log(initial.concat(otherObj)); //["foo", Set(1) {"qux"}]
+      otherObj[Symbol.isConcatSpreadable] = true;
+      //其他不是类数组对象的对象，在Symbol.isConcatSpreadable被设置为true时会被忽略。
+      console.log(initial.concat(otherObj)); //["foo"]
+
+      //Symbol.iterator
+      // Symbol.match
+      // Symbol.replace
+      // Symbol.search
+      // Symbol.species
+      // Symbol.split
+      // Symbol.toPrimitive
+      // Symbol.toStringTag
+      // Symbol.unscopables
+
+      //for循环
+      for (const propName in window) {
+        console.log(propName);
+      }
+
+      for (const ele of [1, 2, 3, 4]) {
+        console.log(ele);
+      }
+
+      //标签语句，start是一个标签，可以在后面通过break或continue语句引用。
+      start: for (let i = 0; i < 5; i++) {
+        console.log(i);
+      }
+    </script>
+  </body>
+</html>

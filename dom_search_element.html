@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOM查找元素的方法总结</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1 class="test">DOM查找元素的方法总结</h1>
+      <article>
+        <p>
+          <img src="./img/DOM查找元素的方法总结.png" alt="DOM查找元素的方法总结" />
+        </p>
+        <br />
+        <hr />
+        <br />
+        <h2>HTMLCollection</h2>
+        <p>HTMLCollection 接口表示一个包含了元素（元素顺序为文档流中的顺序）的通用集合（与 arguments 相似的类数组 (array-like) 对象），还提供了用来从该集合中选择元素的方法和属性。</p>
+        <h2>NodeList</h2>
+        <p>NodeList 对象是节点的集合，通常是由属性，如Node.childNodes 和 方法，如document.querySelectorAll 返回的。</p>
+        <h2>HTMLCollection 和 NodeList 的区别</h2>
+        <p>
+          <img src="./img/HTMLCollection和NodeList的区别.png" alt="HTMLCollection和NodeList的区别" />
+        </p>
+      </article>
+      <div class="aside">
+        <p>（正文完）</p>
+        <aside>
+          <h2>参考</h2>
+          <div>
+            <ul>
+              <li><a href="https://developer.mozilla.org/zh-CN/docs/Web/API/Document/queryCommandEnabled" target="_blank">Document.queryCommandEnabled()</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <script>
+      var dom = document;
+      var test1 = dom.getElementsByClassName("test");
+      var test2 = dom.querySelectorAll("h1");
+      console.dir(test1); //HTMLCollection
+      console.dir(test2); //NodeList
+    </script>
+  </body>
+</html>

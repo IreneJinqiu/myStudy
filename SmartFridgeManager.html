@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <link rel="stylesheet" href="./css/fridgeManage.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js"
+        }
+      }
+    </script>
+    <style></style>
+  </head>
+  <body>
+    <div id="app" class="container">
+      <h1>智能冰箱管家</h1>
+    </div>
+    <!-- vue3 -->
+    <script src="./js/vue.global.js"></script>
+    <script type="module">
+      import { createApp } from "vue";
+
+      createApp({
+        data() {
+          return {
+            // 数据
+          };
+        },
+        computed: {},
+        methods: {},
+        mounted() {},
+      }).mount("#app");
+    </script>
+  </body>
+</html>

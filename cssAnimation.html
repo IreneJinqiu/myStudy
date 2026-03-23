@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSS动画与过渡效果示例</title>
+    <style>
+      /* 基础样式 */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: #f5f7fa;
+        color: #333;
+        line-height: 1.6;
+        padding: 20px;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+
+      .subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .intro {
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        line-height: 1.8;
+      }
+
+      .intro h2 {
+        color: #2575fc;
+        margin-bottom: 15px;
+      }
+
+      .comparison {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      @media (max-width: 768px) {
+        .comparison {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background-color: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .card h3 {
+        color: #2575fc;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+
+      .code-block {
+        background-color: #2d2d2d;
+        color: #f8f8f2;
+        padding: 15px;
+        border-radius: 5px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        overflow-x: auto;
+        margin: 15px 0;
+      }
+
+      /* 示例区域样式 */
+      .example-container {
+        margin: 30px 0;
+      }
+
+      .example-title {
+        font-size: 1.5rem;
+        color: #2575fc;
+        margin-bottom: 15px;
+      }
+
+      .controls {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 150px;
+      }
+
+      .control-group label {
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #555;
+      }
+
+      select,
+      input,
+      button {
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 1rem;
+      }
+
+      button {
+        background-color: #2575fc;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      button:hover {
+        background-color: #1c65e0;
+      }
+
+      .demo-area {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin: 20px 0;
+      }
+
+      .demo-box {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        border-radius: 8px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-weight: bold;
+      }
+
+      /* 过渡示例样式 */
+      #transitionBox {
+        transition: all 0.5s ease;
+      }
+
+      #transitionBox.hover {
+        transform: scale(1.2) rotate(10deg);
+        background: linear-gradient(135deg, #ff6b6b 0%, #ffa502 100%);
+      }
+
+      /* 动画示例样式 */
+      #animationBox {
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.1);
+          opacity: 0.7;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* 关键帧动画示例 */
+      .keyframe-demo {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+        border-radius: 8px;
+        animation: moveAndColor 4s infinite alternate;
+      }
+
+      @keyframes moveAndColor {
+        0% {
+          transform: translateX(0) rotate(0deg);
+          background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+        }
+        25% {
+          transform: translateX(100px) rotate(90deg);
+          background: linear-gradient(135deg, #ff6b6b 0%, #ffa502 100%);
+        }
+        50% {
+          transform: translateX(200px) rotate(180deg);
+          background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        }
+        75% {
+          transform: translateX(100px) rotate(270deg);
+          background: linear-gradient(135deg, #ff6b6b 0%, #ffa502 100%);
+        }
+        100% {
+          transform: translateX(0) rotate(360deg);
+          background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+        }
+      }
+
+      /* 3D变换示例 */
+      .transform-3d {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #ff6b6b 0%, #ffa502 100%);
+        border-radius: 8px;
+        transition: transform 1s ease;
+        transform-style: preserve-3d;
+      }
+
+      .transform-3d:hover {
+        transform: rotateY(180deg) rotateZ(90deg);
+      }
+
+      /* 代码预览样式 */
+      .code-preview {
+        background-color: #2d2d2d;
+        color: #f8f8f2;
+        padding: 15px;
+        border-radius: 5px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        overflow-x: auto;
+        margin-top: 20px;
+      }
+
+      .property-name {
+        color: #ff79c6;
+      }
+
+      .property-value {
+        color: #50fa7b;
+      }
+
+      .comment {
+        color: #6272a4;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 40px;
+        padding: 20px;
+        color: #666;
+        font-size: 0.9rem;
+      }
+
+      /* 动画控制区域 */
+      .animation-controls {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      /* 特殊动画类 */
+      .bounce {
+        animation: bounce 1s infinite alternate;
+      }
+
+      @keyframes bounce {
+        from {
+          transform: translateY(0);
+        }
+        to {
+          transform: translateY(-20px);
+        }
+      }
+
+      .rotate {
+        animation: rotate 2s linear infinite;
+      }
+
+      @keyframes rotate {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .fade {
+        animation: fade 2s ease-in-out infinite alternate;
+      }
+
+      @keyframes fade {
+        from {
+          opacity: 0.3;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>CSS动画与过渡效果</h1>
+        <p class="subtitle">探索CSS过渡、变换和动画的强大功能</p>
+      </header>
+
+      <section class="intro">
+        <h2>CSS过渡 vs CSS动画</h2>
+        <p>
+          <strong>CSS过渡 (Transition)</strong>
+          ：用于在元素从一种状态变为另一种状态时添加效果。需要触发条件（如:hover、:active或JavaScript）。
+        </p>
+        <p>
+          <strong>CSS动画 (Animation)</strong>
+          ：使用@keyframes定义动画序列，可以自动播放，不需要触发条件，提供更精细的控制。
+        </p>
+      </section>
+
+      <div class="comparison">
+        <div class="card">
+          <h3>CSS过渡示例</h3>
+          <p>将鼠标悬停在盒子上查看过渡效果：</p>
+          <div class="demo-area">
+            <div class="demo-box" id="transitionBox">悬停我</div>
+          </div>
+          <div class="code-block">
+            #transitionBox {
+            <br />
+            &nbsp;&nbsp;transition: all 0.5s ease;
+            <br />
+            }
+            <br />
+            <br />
+            #transitionBox.hover {
+            <br />
+            &nbsp;&nbsp;transform: scale(1.2) rotate(10deg);
+            <br />
+            &nbsp;&nbsp;background: linear-gradient(135deg, #ff6b6b 0%, #ffa502 100%);
+            <br />
+            }
+          </div>
+          <p>
+            <strong>特点</strong>
+            ：需要触发条件，简单易用，适合状态变化。
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>CSS动画示例</h3>
+          <p>自动播放的动画效果：</p>
+          <div class="demo-area">
+            <div class="demo-box" id="animationBox">动画中</div>
+          </div>
+          <div class="code-block">
+            @keyframes pulse {
+            <br />
+            &nbsp;&nbsp;0% { transform: scale(1); opacity: 1; }
+            <br />
+            &nbsp;&nbsp;50% { transform: scale(1.1); opacity: 0.7; }
+            <br />
+            &nbsp;&nbsp;100% { transform: scale(1); opacity: 1; }
+            <br />
+            }
+            <br />
+            <br />
+            #animationBox {
+            <br />
+            &nbsp;&nbsp;animation: pulse 2s infinite;
+            <br />
+            }
+          </div>
+          <p>
+            <strong>特点</strong>
+            ：自动播放，可定义复杂序列，无需触发。
+          </p>
+        </div>
+      </div>
+
+      <div class="example-container">
+        <h2 class="example-title">关键帧动画控制</h2>
+
+        <div class="controls">
+          <div class="control-group">
+            <label for="animationType">动画类型</label>
+            <select id="animationType">
+              <option value="bounce">弹跳</option>
+              <option value="rotate">旋转</option>
+              <option value="fade">淡入淡出</option>
+              <option value="keyframe">复杂关键帧</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="animationDuration">持续时间 (秒)</label>
+            <input type="range" id="animationDuration" min="0.5" max="5" step="0.5" value="2" />
+            <span id="durationValue">2s</span>
+          </div>
+
+          <div class="control-group">
+            <label for="animationIteration">迭代次数</label>
+            <select id="animationIteration">
+              <option value="1">1次</option>
+              <option value="2">2次</option>
+              <option value="3">3次</option>
+              <option value="infinite" selected>无限</option>
+            </select>
+          </div>
+
+          <div class="animation-controls">
+            <button id="startAnimation">开始动画</button>
+            <button id="pauseAnimation">暂停动画</button>
+            <button id="resetAnimation">重置动画</button>
+          </div>
+        </div>
+
+        <div class="demo-area">
+          <div class="demo-box" id="controlledAnimation">动画盒子</div>
+        </div>
+
+        <div class="code-preview" id="animationCode">
+          <span class="comment">/* 生成的CSS代码将显示在这里 */</span>
+        </div>
+      </div>
+
+      <div class="example-container">
+        <h2 class="example-title">高级动画示例</h2>
+
+        <div class="comparison">
+          <div class="card">
+            <h3>复杂关键帧动画</h3>
+            <p>结合移动、旋转和颜色变化的动画：</p>
+            <div class="demo-area">
+              <div class="keyframe-demo"></div>
+            </div>
+            <div class="code-block">
+              @keyframes moveAndColor {
+              <br />
+              &nbsp;&nbsp;0% { transform: translateX(0) rotate(0deg); }
+              <br />
+              &nbsp;&nbsp;25% { transform: translateX(100px) rotate(90deg); }
+              <br />
+              &nbsp;&nbsp;50% { transform: translateX(200px) rotate(180deg); }
+              <br />
+              &nbsp;&nbsp;75% { transform: translateX(100px) rotate(270deg); }
+              <br />
+              &nbsp;&nbsp;100% { transform: translateX(0) rotate(360deg); }
+              <br />
+              }
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>3D变换效果</h3>
+            <p>将鼠标悬停在盒子上查看3D变换：</p>
+            <div class="demo-area">
+              <div class="transform-3d">3D效果</div>
+            </div>
+            <div class="code-block">
+              .transform-3d {
+              <br />
+              &nbsp;&nbsp;transition: transform 1s ease;
+              <br />
+              &nbsp;&nbsp;transform-style: preserve-3d;
+              <br />
+              }
+              <br />
+              <br />
+              .transform-3d:hover {
+              <br />
+              &nbsp;&nbsp;transform: rotateY(180deg) rotateZ(90deg);
+              <br />
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>动画属性详解</h3>
+        <div class="code-block">
+          .element {
+          <br />
+          &nbsp;&nbsp;
+          <span class="property-name">animation-name</span>
+          :
+          <span class="property-value">slideIn</span>
+          ;
+          <span class="comment">/* 关键帧名称 */</span>
+          <br />
+          &nbsp;&nbsp;
+          <span class="property-name">animation-duration</span>
+          :
+          <span class="property-value">2s</span>
+          ;
+          <span class="comment">/* 动画持续时间 */</span>
+          <br />
+          &nbsp;&nbsp;
+          <span class="property-name">animation-timing-function</span>
+          :
+          <span class="property-value">ease-in-out</span>
+          ;
+          <span class="comment">/* 动画速度曲线 */</span>
+          <br />
+          &nbsp;&nbsp;
+          <span class="property-name">animation-delay</span>
+          :
+          <span class="property-value">0.5s</span>
+          ;
+          <span class="comment">/* 动画开始前的延迟 */</span>
+          <br />
+          &nbsp;&nbsp;
+          <span class="property-name">animation-iteration-count</span>
+          :
+          <span class="property-value">infinite</span>
+          ;
+          <span class="comment">/* 动画播放次数 */</span>
+          <br />
+          &nbsp;&nbsp;
+          <span class="property-name">animation-direction</span>
+          :
+          <span class="property-value">alternate</span>
+          ;
+          <span class="comment">/* 动画方向 */</span>
+          <br />
+          &nbsp;&nbsp;
+          <span class="property-name">animation-fill-mode</span>
+          :
+          <span class="property-value">both</span>
+          ;
+          <span class="comment">/* 动画前后如何应用样式 */</span>
+          <br />
+          &nbsp;&nbsp;
+          <span class="property-name">animation-play-state</span>
+          :
+          <span class="property-value">running</span>
+          ;
+          <span class="comment">/* 动画运行状态 */</span>
+          <br />
+          }
+        </div>
+      </div>
+
+      <footer>
+        <p>CSS动画与过渡效果示例 &copy; 2023 | 通过交互式演示学习CSS动画</p>
+      </footer>
+    </div>
+
+    <script>
+      // CSS动画与过渡效果示例;
+      // 我将创建一个展示CSS动画和过渡效果的交互式页面，帮助理解这两种技术的区别和应用。
+
+      // 设计思路
+      // 创建多个动画和过渡示例
+      // 添加交互控制，允许用户调整参数
+      // 提供实时代码预览
+      // 设计直观的视觉效果和对比
+
+      // 功能说明
+      // 这个页面展示了以下内容：
+      // CSS过渡与动画对比：
+      // 过渡效果：需要触发条件（如悬停）
+      // 动画效果：自动播放，可定义复杂序列
+
+      // 交互式动画控制：
+      // 选择不同的动画类型（弹跳、旋转、淡入淡出等）
+      // 调整动画持续时间和迭代次数
+      // 开始、暂停和重置动画控制
+
+      // 高级动画示例：
+      // 复杂关键帧动画（移动、旋转和颜色变化）
+      // 3D变换效果
+      // 实时生成的CSS代码预览
+      // 完整的属性说明：
+      // 所有动画相关属性的详细解释
+
+      // 代码示例和用法说明
+      // 您可以通过控制面板调整不同的动画参数，观察动画效果的变化，并查看实时生成的CSS代码。每个示例都展示了CSS动画和过渡的不同应用场景和特性。
+      // 过渡效果示例
+      const transitionBox = document.getElementById("transitionBox");
+
+      transitionBox.addEventListener("mouseenter", () => {
+        transitionBox.classList.add("hover");
+      });
+
+      transitionBox.addEventListener("mouseleave", () => {
+        transitionBox.classList.remove("hover");
+      });
+
+      // 动画控制示例
+      const controlledAnimation = document.getElementById("controlledAnimation");
+      const animationType = document.getElementById("animationType");
+      const animationDuration = document.getElementById("animationDuration");
+      const durationValue = document.getElementById("durationValue");
+      const animationIteration = document.getElementById("animationIteration");
+      const startButton = document.getElementById("startAnimation");
+      const pauseButton = document.getElementById("pauseAnimation");
+      const resetButton = document.getElementById("resetAnimation");
+      const animationCode = document.getElementById("animationCode");
+
+      // 更新持续时间显示
+      animationDuration.addEventListener("input", () => {
+        durationValue.textContent = `${animationDuration.value}s`;
+        updateAnimation();
+      });
+
+      // 应用动画
+      function updateAnimation() {
+        // 移除所有动画类
+        controlledAnimation.classList.remove("bounce", "rotate", "fade");
+
+        // 添加选中的动画类
+        const type = animationType.value;
+        const duration = animationDuration.value;
+        const iteration = animationIteration.value;
+
+        controlledAnimation.classList.add(type);
+        controlledAnimation.style.animationDuration = `${duration}s`;
+        controlledAnimation.style.animationIterationCount = iteration;
+
+        // 更新代码预览
+        updateCodePreview(type, duration, iteration);
+      }
+
+      // 更新代码预览
+      function updateCodePreview(type, duration, iteration) {
+        let keyframes = "";
+        let animationName = "";
+
+        switch (type) {
+          case "bounce":
+            animationName = "bounce";
+            keyframes = `@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-20px); }
+}`;
+            break;
+          case "rotate":
+            animationName = "rotate";
+            keyframes = `@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}`;
+            break;
+          case "fade":
+            animationName = "fade";
+            keyframes = `@keyframes fade {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}`;
+            break;
+          case "keyframe":
+            animationName = "moveAndColor";
+            keyframes = `@keyframes moveAndColor {
+  0% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(100px) rotate(90deg); }
+  50% { transform: translateX(200px) rotate(180deg); }
+  75% { transform: translateX(100px) rotate(270deg); }
+  100% { transform: translateX(0) rotate(360deg); }
+}`;
+            break;
+        }
+
+        animationCode.innerHTML =
+          `<span class="comment">/* ${type} 动画的关键帧 */</span><br>` +
+          keyframes +
+          `<br><br><span class="comment">/* 应用到元素 */</span><br>` +
+          `<span class="property-name">animation-name</span>: <span class="property-value">${animationName}</span>;<br>` +
+          `<span class="property-name">animation-duration</span>: <span class="property-value">${duration}s</span>;<br>` +
+          `<span class="property-name">animation-iteration-count</span>: <span class="property-value">${iteration}</span>;`;
+      }
+
+      // 动画控制按钮
+      startButton.addEventListener("click", () => {
+        controlledAnimation.style.animationPlayState = "running";
+      });
+
+      pauseButton.addEventListener("click", () => {
+        controlledAnimation.style.animationPlayState = "paused";
+      });
+
+      resetButton.addEventListener("click", () => {
+        controlledAnimation.style.animation = "none";
+        setTimeout(() => {
+          updateAnimation();
+        }, 10);
+      });
+
+      // 初始化和事件监听
+      animationType.addEventListener("change", updateAnimation);
+      animationIteration.addEventListener("change", updateAnimation);
+
+      // 初始化
+      updateAnimation();
+    </script>
+  </body>
+</html>

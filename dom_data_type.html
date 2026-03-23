@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOM基本数据类型</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>DOM基本数据类型</h1>
+      <article>
+        <h2>document</h2>
+        <p>当一个成员返回 document 对象（例如，元素的 ownerDocument 属性返回它所属的 document），这个对象就是 root document 对象本身。</p>
+        <p>代表文档本身的 document 对象</p>
+        <h2>node</h2>
+        <p>位于文档中的每个对象都是某种类型的节点。在一个 HTML 文档中，一个对象可以是一个元素节点，也可以是一个文本节点或属性节点。</p>
+        <h2>element</h2>
+        <p>element 类型是基于 node 的。它指的是一个元素或一个由 DOM API 的成员返回的 element 类型的节点。</p>
+        <h2>nodeList</h2>
+        <p>nodeList 是由元素组成的数组，如同 document.querySelectorAll() 等方法返回的类型。nodeList 中的条目通过索引有两种方式进行访问：</p>
+        <h2>attr</h2>
+        <p>当 attribute 通过成员函数（例如通过 createAttribute() 方法）返回时，它是一个为属性暴露出专门接口的对象引用。DOM 中的属性也是节点，就像元素一样，只不过你可能会很少使用它。</p>
+        <h2>namedNodeMap</h2>
+        <p>namedNodeMap 和数组类似，但是条目是由名称或索引访问的，虽然后一种方式仅仅是为了枚举方便，因为在 list 中本来就没有特定的顺序。出于这个目的， namedNodeMap 有一个 item() 方法，你也可以从 namedNodeMap 添加或移除条目。</p>
+        <p>还有一些常见的术语需要记住。例如，通常把任何 Attr 节点称为 attribute，把 DOM节点组成的数组称为 nodeList。</p>
+      </article>
+      <div class="aside">
+        <p>（正文完）</p>
+        <aside>
+          <h2>参考</h2>
+          <div>
+            <ul>
+              <li><a rel="" href="https://developer.mozilla.org/zh-CN/docs/Web/API/Document_Object_Model/Introduction" target="_blank">DOM 概述</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </body>
+</html>

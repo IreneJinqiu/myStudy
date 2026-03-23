@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      canvas {
+        max-width: 100%;
+      }
+    </style>
+    <!-- 图表资源 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <h1>电子病历 EMR（Electronic Medical Record）</h1>
+      <div>
+        <section>
+          <h2>体温记录</h2>
+          <canvas id="myChart"></canvas>
+        </section>
+      </div>
+    </div>
+    <script>
+      //DOMContentLoaded 当 HTML 文档完全加载并解析完成时立即触发，‌不等待‌样式表、图片、子框架等外部资源加载完成。
+      document.addEventListener("DOMContentLoaded", function () {
+        // 体温数据
+        const chartData = {
+          labels: ["2023-03-01", "2023-03-02", "2023-03-03", "2023-03-04", "2023-03-05", "2023-03-06", "2023-03-07"],
+          datasets: [
+            {
+              label: "体温（℃）",
+              data: [37.8, 38.5, 37.9, 39.1, 38.2, 38.9, 37.7],
+              borderColor: "rgb(75, 192, 192)",
+              tension: 0.1,
+            },
+          ],
+        };
+
+        // 图表配置
+        const chartConfig = {
+          type: "line",
+          data: chartData,
+          options: {
+            responsive: true,
+            scales: {
+              y: {
+                beginAtZero: false,
+                title: {
+                  display: true,
+                  text: "体温（℃）",
+                },
+              },
+              x: {
+                title: {
+                  display: true,
+                  text: "日期",
+                },
+              },
+            },
+          },
+        };
+
+        // 创建图表
+        const myChart = new Chart(document.getElementById("myChart"), chartConfig);
+      });
+    </script>
+  </body>
+</html>

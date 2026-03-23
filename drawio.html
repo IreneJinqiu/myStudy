@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>.drawio文件查看器</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        color: #333;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      header {
+        background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+        color: white;
+        padding: 25px 30px;
+        text-align: center;
+      }
+
+      h1 {
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+      }
+
+      .subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+      }
+
+      .main-content {
+        display: flex;
+        flex-direction: column;
+        padding: 30px;
+      }
+
+      .upload-section {
+        background: #f8f9fa;
+        border: 2px dashed #4b6cb7;
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        margin-bottom: 30px;
+        transition: all 0.3s;
+      }
+
+      .upload-section:hover {
+        background: #eef2ff;
+        border-color: #182848;
+      }
+
+      .upload-icon {
+        font-size: 60px;
+        color: #4b6cb7;
+        margin-bottom: 15px;
+      }
+
+      .file-input {
+        display: none;
+      }
+
+      .file-label {
+        background: #4b6cb7;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 6px;
+        cursor: pointer;
+        display: inline-block;
+        font-weight: 600;
+        transition: background 0.3s;
+      }
+
+      .file-label:hover {
+        background: #3a5999;
+      }
+
+      .file-info {
+        margin-top: 15px;
+        font-size: 0.9rem;
+        color: #666;
+      }
+
+      .viewer-section {
+        display: none;
+        flex-direction: column;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .viewer-header {
+        background: #f1f5f9;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      .viewer-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+
+      .viewer-controls {
+        display: flex;
+        gap: 10px;
+      }
+
+      .control-btn {
+        background: white;
+        border: 1px solid #d0d7de;
+        border-radius: 5px;
+        padding: 8px 15px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.2s;
+      }
+
+      .control-btn:hover {
+        background: #f0f4f8;
+        border-color: #4b6cb7;
+      }
+
+      .viewer-content {
+        position: relative;
+        height: 500px;
+        overflow: auto;
+        background: #f9fafb;
+      }
+
+      #diagramCanvas {
+        display: block;
+        margin: 20px auto;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+
+      .instructions {
+        background: #e8f4fd;
+        border-left: 4px solid #4b6cb7;
+        padding: 20px;
+        border-radius: 0 8px 8px 0;
+        margin-top: 30px;
+      }
+
+      .instructions h3 {
+        color: #182848;
+        margin-bottom: 10px;
+      }
+
+      .instructions ol {
+        margin-left: 20px;
+      }
+
+      .instructions li {
+        margin-bottom: 8px;
+        line-height: 1.5;
+      }
+
+      .error-message {
+        color: #d93025;
+        background: #fce8e6;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+        display: none;
+      }
+
+      .zoom-info {
+        color: #666;
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 768px) {
+        .main-content {
+          padding: 20px;
+        }
+
+        .viewer-header {
+          flex-direction: column;
+          gap: 15px;
+          align-items: flex-start;
+        }
+
+        .viewer-controls {
+          width: 100%;
+          justify-content: space-between;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>.drawio文件查看器</h1>
+        <p class="subtitle">上传并可视化您的.drawio图表文件</p>
+      </header>
+
+      <div class="main-content">
+        <div class="upload-section" id="uploadSection">
+          <div class="upload-icon">📊</div>
+          <h2>上传.drawio文件</h2>
+          <p>选择您的.drawio文件以在浏览器中查看图表</p>
+          <input type="file" id="fileInput" class="file-input" accept=".drawio,.xml" />
+          <label for="fileInput" class="file-label">选择文件</label>
+          <p class="file-info">支持.drawio和.xml格式文件</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="viewer-section" id="viewerSection">
+          <div class="viewer-header">
+            <div class="viewer-title" id="fileName">未选择文件</div>
+            <div class="viewer-controls">
+              <span class="zoom-info">
+                缩放:
+                <span id="zoomLevel">100%</span>
+              </span>
+              <button class="control-btn" id="zoomInBtn">放大</button>
+              <button class="control-btn" id="zoomOutBtn">缩小</button>
+              <button class="control-btn" id="resetZoomBtn">重置</button>
+              <button class="control-btn" id="downloadBtn">下载图片</button>
+            </div>
+          </div>
+          <div class="viewer-content">
+            <canvas id="diagramCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="instructions">
+          <h3>使用说明</h3>
+          <ol>
+            <li>点击"选择文件"按钮上传您的.drawio文件</li>
+            <li>图表将自动在画布上渲染</li>
+            <li>使用放大、缩小按钮调整视图</li>
+            <li>使用重置按钮恢复原始大小</li>
+            <li>点击下载图片将图表保存为PNG格式</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Deepseek 实现逻辑
+      // 创建一个Web应用，允许用户上传.drawio文件并在页面上可视化显示。.drawio文件本质上是XML格式，包含图表的结构和样式信息。
+      // 思路分析;
+      // 使用FileReader API读取用户上传的.drawio文件
+      // 解析XML内容提取图表信息
+      // 使用Canvas或SVG渲染图表
+      // 添加基本的缩放和导航功能
+
+      // 功能说明
+      // 文件上传：用户可以通过点击"选择文件"按钮上传.drawio文件
+      // 图表渲染：文件上传后，图表会显示在画布上（此示例使用模拟数据）
+      // 缩放控制：提供放大、缩小和重置功能
+      // 下载功能：可以将图表保存为PNG图片
+
+      // 注意事项
+      // 由于.drawio文件是复杂的XML格式，实际实现需要更复杂的XML解析逻辑
+      // 此演示使用模拟数据展示界面和基本功能
+      // 实际应用中，需要使用专门的库（如mxGraph）来解析和渲染.drawio文件
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const fileInput = document.getElementById("fileInput");
+        const uploadSection = document.getElementById("uploadSection");
+        const viewerSection = document.getElementById("viewerSection");
+        const fileName = document.getElementById("fileName");
+        const diagramCanvas = document.getElementById("diagramCanvas");
+        const zoomInBtn = document.getElementById("zoomInBtn");
+        const zoomOutBtn = document.getElementById("zoomOutBtn");
+        const resetZoomBtn = document.getElementById("resetZoomBtn");
+        const downloadBtn = document.getElementById("downloadBtn");
+        const zoomLevel = document.getElementById("zoomLevel");
+        const errorMessage = document.getElementById("errorMessage");
+
+        const ctx = diagramCanvas.getContext("2d");
+        let scale = 1;
+        const scaleStep = 0.2;
+        let diagramData = null;
+        let originalWidth = 800;
+        let originalHeight = 600;
+
+        // 设置Canvas初始大小
+        diagramCanvas.width = originalWidth;
+        diagramCanvas.height = originalHeight;
+
+        // 文件上传处理
+        fileInput.addEventListener("change", function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+
+          // 验证文件类型
+          if (!file.name.match(/\.(drawio|xml)$/)) {
+            showError("请选择.drawio或.xml格式的文件");
+            return;
+          }
+
+          fileName.textContent = file.name;
+
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            try {
+              const content = e.target.result;
+              parseDrawIOFile(content);
+              viewerSection.style.display = "flex";
+              uploadSection.style.display = "none";
+              errorMessage.style.display = "none";
+            } catch (error) {
+              console.error("解析文件时出错:", error);
+              showError("无法解析文件，请确保文件格式正确");
+            }
+          };
+
+          reader.onerror = function () {
+            showError("读取文件时出错，请重试");
+          };
+
+          reader.readAsText(file);
+        });
+
+        // 解析.drawio文件
+        function parseDrawIOFile(content) {
+          // 在实际应用中，这里需要解析XML并提取图表数据
+          // 由于.drawio文件结构复杂，这里使用模拟数据
+
+          // 模拟解析过程
+          diagramData = {
+            shapes: [
+              { type: "rectangle", x: 100, y: 100, width: 200, height: 100, text: "开始", color: "#4CAF50" },
+              { type: "diamond", x: 150, y: 250, width: 150, height: 100, text: "决策", color: "#FF9800" },
+              { type: "rectangle", x: 100, y: 400, width: 200, height: 100, text: "结束", color: "#F44336" },
+              { type: "ellipse", x: 400, y: 150, width: 120, height: 80, text: "过程", color: "#2196F3" },
+            ],
+            connectors: [
+              { from: { x: 200, y: 200 }, to: { x: 225, y: 250 } },
+              { from: { x: 225, y: 350 }, to: { x: 200, y: 400 } },
+              { from: { x: 300, y: 250 }, to: { x: 400, y: 190 } },
+            ],
+          };
+
+          renderDiagram();
+        }
+
+        // 渲染图表
+        function renderDiagram() {
+          // 清除画布
+          ctx.clearRect(0, 0, diagramCanvas.width, diagramCanvas.height);
+
+          // 设置缩放
+          ctx.save();
+          ctx.scale(scale, scale);
+
+          // 绘制连接线
+          ctx.strokeStyle = "#666";
+          ctx.lineWidth = 2;
+          diagramData.connectors.forEach((connector) => {
+            ctx.beginPath();
+            ctx.moveTo(connector.from.x, connector.from.y);
+            ctx.lineTo(connector.to.x, connector.to.y);
+            ctx.stroke();
+
+            // 绘制箭头
+            drawArrowhead(connector.from.x, connector.from.y, connector.to.x, connector.to.y);
+          });
+
+          // 绘制形状
+          diagramData.shapes.forEach((shape) => {
+            ctx.fillStyle = shape.color;
+            ctx.strokeStyle = "#333";
+            ctx.lineWidth = 2;
+
+            switch (shape.type) {
+              case "rectangle":
+                ctx.fillRect(shape.x, shape.y, shape.width, shape.height);
+                ctx.strokeRect(shape.x, shape.y, shape.width, shape.height);
+                break;
+              case "diamond":
+                drawDiamond(shape.x, shape.y, shape.width, shape.height);
+                break;
+              case "ellipse":
+                ctx.beginPath();
+                ctx.ellipse(shape.x + shape.width / 2, shape.y + shape.height / 2, shape.width / 2, shape.height / 2, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                break;
+            }
+
+            // 绘制文本
+            ctx.fillStyle = "#fff";
+            ctx.font = "16px Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(shape.text, shape.x + shape.width / 2, shape.y + shape.height / 2);
+          });
+
+          ctx.restore();
+        }
+
+        // 绘制菱形
+        function drawDiamond(x, y, width, height) {
+          ctx.beginPath();
+          ctx.moveTo(x + width / 2, y);
+          ctx.lineTo(x + width, y + height / 2);
+          ctx.lineTo(x + width / 2, y + height);
+          ctx.lineTo(x, y + height / 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // 绘制箭头
+        function drawArrowhead(fromX, fromY, toX, toY) {
+          const headlen = 10;
+          const angle = Math.atan2(toY - fromY, toX - fromX);
+
+          ctx.beginPath();
+          ctx.moveTo(toX, toY);
+          ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+          ctx.moveTo(toX, toY);
+          ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+          ctx.stroke();
+        }
+
+        // 缩放功能
+        zoomInBtn.addEventListener("click", function () {
+          scale += scaleStep;
+          updateZoom();
+        });
+
+        zoomOutBtn.addEventListener("click", function () {
+          if (scale > scaleStep) {
+            scale -= scaleStep;
+            updateZoom();
+          }
+        });
+
+        resetZoomBtn.addEventListener("click", function () {
+          scale = 1;
+          updateZoom();
+        });
+
+        function updateZoom() {
+          zoomLevel.textContent = Math.round(scale * 100) + "%";
+          renderDiagram();
+        }
+
+        // 下载功能
+        downloadBtn.addEventListener("click", function () {
+          const link = document.createElement("a");
+          link.download = "diagram.png";
+          link.href = diagramCanvas.toDataURL("image/png");
+          link.click();
+        });
+
+        // 错误处理
+        function showError(message) {
+          errorMessage.textContent = message;
+          errorMessage.style.display = "block";
+        }
+
+        // 初始渲染
+        renderDiagram();
+      });
+    </script>
+  </body>
+</html>

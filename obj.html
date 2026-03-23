@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div></div>
+    </div>
+    <script>
+      //Object.is() 检查超过两个值，递归地利用相等性传递。
+      function recursivelyCheckEqual(x, ...rest) {
+        console.log([...arguments]);
+        return Object.is(x, rest[0]) && (rest.length < 2 || recursivelyCheckEqual(...rest));
+      }
+      console.log(recursivelyCheckEqual(0, -0, +0));
+      console.log(recursivelyCheckEqual(0, +0, -0));
+
+      //未简写方法名
+      // let person = {
+      //   sayName: function (name) {
+      //     console.log(name);
+      //   },
+      // };
+      //person.sayName("小王");
+
+      //简写方法名
+      // let person = {
+      //   //name_ 属性名中的下划线常用来表示该属性不希望在对象方法的外部被访问
+      //   name_: "",
+      //   sayName() {
+      //     console.log(`${this.name}`);
+      //   },
+      //   //获取/设置函数也可以简写
+      //   set name(name) {
+      //     this.name_ = name;
+      //   },
+      //   get name() {
+      //     return this.name_;
+      //   },
+      // };
+      // person.name = "小王";
+      // person.sayName();
+
+      // let person = {
+      //   name: "小张",
+      //   age: 30,
+      // };
+
+      // //对象解构
+      // //如果引用的属性不存在，默认undefined，在解构赋值的同时可以定义默认值。
+      // const { name, age = "18", job = "software engineer" } = person;
+      // console.log(name);
+      // console.log(age); //已有属性不能覆盖
+      // console.log(job);
+
+      // //如果给事先声明的变量赋值，赋值表达式需要被括号包裹。
+      // let personName, personAge;
+      // ({ name: personName, age: personAge } = person);
+      // console.log(personName);
+      // console.log(personAge);
+      //null和undefined不能被解构。
+      //const { _ } = null;// Cannot destructure property '_' of 'null' as it is null.
+
+      //解构对于引用嵌套的属性或赋值目标没有限制，可以通过解构来复制对象的属性。
+      // let person = {
+      //   name: "小张",
+      //   age: 30,
+      //   job: {
+      //     title: "software engineer",
+      //     salary: 15000,
+      //   },
+      // };
+
+      // let personCopy = {};
+
+      // ({ name: personCopy.name, age: personCopy.age, job: personCopy.job } = person);
+      // person.job.title = "software architect";
+      // //对象的引用，互相影响。
+      // console.log(person);
+      // console.log(personCopy);
+
+      // //声明title变量
+      // //解构赋值可以使用嵌套结构，来匹配嵌套的属性。
+      // let {
+      //   job: { title },
+      // } = person;
+      // console.log(title); //software architect
+
+      //可以在函数签名中声明要在函数体内使用的局部变量。
+      // let person = {
+      //   name: "小张",
+      //   age: 30,
+      // };
+
+      // function printPerson1(foo, { name, age }, bar) {
+      //   console.log(arguments);
+      //   console.log(name, age);
+      // }
+
+      // function printPerson2(foo, { name: personName, age: personAge }, bar) {
+      //   console.log(arguments);
+      //   console.log(personName, personAge);
+      // }
+
+      // printPerson1("1st", person, "2nd");
+      // printPerson2("1st", person, "2nd");
+
+      //工厂模式，用于抽象创建特定对象。
+      // function createPerson(name, age) {
+      //   return {
+      //     name,
+      //     age,
+      //   };
+      // }
+      // function createPerson(name, age) {
+      //   let o = new Object();
+      //   o.name = name;
+      //   o.age = age;
+      //   o.say = function () {
+      //     console.log(this.name);
+      //   };
+      //   return o;
+      // }
+      // var person1 = createPerson("Mike", 18);
+      // console.log(person1);
+      // var person2 = createPerson("Mike", 18);
+      // console.log(person2);
+      // console.log(person1 == person2); //false
+
+      //构造函数模式
+      // function Person(name, age) {
+      //   this.name = name;
+      //   this.age = age;
+      //   this.say = function () {
+      //     console.log(this.name);
+      //   };
+      // }
+      // var person1 = new Person("Mike", 18);
+      // person1.say();
+      // console.log(person1.constructor == Person); //true
+      // console.log(person1 instanceof Object); //true
+      // console.log(person1 instanceof Person); //true
+      // //浏览器在每个对象上暴露__proto__属性，用于访问对象的原型。
+      // console.log(person1.__proto__ === Person.prototype); //true
+      // //isPrototypeOf
+      // console.log(Person.prototype.isPrototypeOf(person1)); //true
+      // //getPrototypeOf
+      // console.log(Object.getPrototypeOf(person1) === Person.prototype); //true
+      // //Object.create()
+      // //创建一个新对象，同时为它指定原型。
+      // const person2 = Object.create(Person.prototype);
+      // person2.name = "小王";
+      // console.log(person2.name); //小王
+      // console.log(person2.constructor == Person); //true
+      // console.log(person2.__proto__ === Person.prototype); //true
+
+      // //对象实例共享定义在原型对象上的属性和方法。
+      // Person.prototype.sex = "man";
+      // Person.prototype.sayName = function () {
+      //   console.log(this.name);
+      // };
+
+      //getOwnPropertyDescriptor
+      // function Person(name, age) {
+      //   this.name = name;
+      //   this.age = age;
+      // }
+      // Person.prototype.sex = "man";
+
+      // const descriptor1 = Object.getOwnPropertyDescriptor(Person.prototype, "name");
+      // console.log(descriptor1); //undefined
+      // const descriptor2 = Object.getOwnPropertyDescriptor(Person.prototype, "sex");
+      // console.log(descriptor2); //{value: 'man', writable: true, enumerable: true, configurable: true}
+      // let person2 = new Person("小王", 20);
+      // const descriptor3 = Object.getOwnPropertyDescriptor(person2, "name");
+      // console.log(descriptor3); //{value: '小王', writable: true, enumerable: true, configurable: true}
+
+      // console.log("name" in person2); //true
+      // console.log("sex" in person2); //true
+
+      //符号属性
+      // function Person(name, age) {
+      //   this.name = name;
+      //   this.age = age;
+      //   this[Symbol("sex")] = "男";
+      // }
+      // const person3 = new Person("小王", 18);
+      // console.log(Object.getOwnPropertyNames(person3)); //[ 'name', 'age' ]
+      // console.log(Object.getOwnPropertySymbols(person3)); //[ Symbol(sex) ]
+
+      //从原型上搜索值的过程是动态的，所以即使实例在修改原型之前已经存在，任何时候对原型对象的修改也会在实例上反映出来。
+      // function Person() {}
+      // let friend = new Person();
+      // Person.prototype.say = function () {
+      //   console.log("hello world");
+      // };
+      // friend.say(); //hello world
+
+      // Person.prototype = {
+      //   constructor: Person,
+      //   sayHi: function () {
+      //     console.log("hi");
+      //   },
+      // };
+      //friend.sayHi(); //Uncaught TypeError: friend.sayHi is not a function
+
+      // function Person() {}
+      // let instance = new Person();
+      // console.log(instance instanceof Object); //true
+      // console.log(Object.prototype.isPrototypeOf(instance)); //true
+
+      //盗用构造函数
+      // 使用apply()，call() 方法以新创建的对象上下文执行构造函数。相当于在子类中运行了父类的所有初始化代码。
+      // function Father(age) {
+      //   this.name = "Mike";
+      //   this.age = age;
+      //   this.sex = "female";
+      //   this.job = "student";
+      // }
+
+      // Father.prototype.say = function () {
+      //   console.log("hello world");
+      // };
+
+      // function Son() {
+      //   this.sex = "man";
+      //   //Father.apply(this);
+      //   Father.call(this, 18);
+      //   this.job = "teacher";
+      // }
+
+      // var instance = new Son();
+      // console.log(instance.name); //Mike
+      // console.log(instance.age); //18
+      // console.log(instance.sex); //female 父类覆盖子类
+      // console.log(instance.job); //teacher 子类覆盖父类
+      //子类不能访问父类原型上定义的方法。
+      //console.log(instance.say()); //Uncaught TypeError: instance.say is not a function
+
+      //组合继承
+      //使用原型链继承原型上的属性和方法
+      // Son.prototype = new Father();
+      // console.log(Son.prototype.constructor); //function Father()
+      // //修正constructor
+      // Son.prototype.constructor = Son;
+      // console.log(Son.prototype.constructor); //function Son()
+
+      // var instance2 = new Son();
+      // console.log(instance2.name); //Mike
+      // console.log(instance2.age); //18
+      // console.log(instance2.sex); //female
+      // console.log(instance2.job); //teacher
+      // console.log(instance2.say()); //hello world
+
+      //原型式继承
+      //object() 本质是对传入的对象执行了一次浅复制
+      function object(o) {
+        //创建临时构造函数
+        function F() {}
+        //将临时构造函数的原型指向传入的对象
+        F.prototype = o;
+        //返回临时构造函数的实例
+        return new F();
+      }
+
+      //寄生式继承
+      function createAnother(original) {
+        //创建一个新对象
+        var clone = object(original);
+        //添加额外属性
+        clone.sayHi = function () {
+          console.log("hi");
+        };
+        return clone;
+      }
+
+      //寄生式组合继承
+      //SubType 子类构造函数
+      //SuperType 父类构造函数
+      function inheritPrototype(SubType, SuperType) {
+        //创建对象:父类原型的副本
+        var prototype = object(SuperType.prototype);
+        //解决重写原型导致默认constructor丢失的问题
+        prototype.constructor = SubType;
+        //将子类的prototype指向新创建的对象
+        SubType.prototype = prototype;
+      }
+
+      function SuperType(name) {
+        this.name = name;
+        this.colors = ["red", "blue", "green"];
+      }
+      SuperType.prototype.sayName = function () {
+        console.log(this.name);
+      };
+      function SubType(name, age) {
+        SuperType.call(this, name);
+        this.age = age;
+      }
+      inheritPrototype(SubType, SuperType);
+      SubType.prototype.sayAge = function () {
+        console.log(this.age);
+      };
+      let instance1 = new SubType("Mike", 18);
+
+      instance1.colors.push("yellow");
+      console.log(instance1.colors); //["red", "blue", "green", "yellow"]
+      instance1.sayName();
+      instance1.sayAge();
+
+      let instance2 = new SubType("小王", 30);
+      instance2.colors.push("pink");
+      console.log(instance2.colors); //["red", "blue", "green", "pink"]
+
+      let instance3 = new SuperType("小张");
+      console.log(instance3.colors); //["red", "blue", "green"]
+    </script>
+  </body>
+</html>

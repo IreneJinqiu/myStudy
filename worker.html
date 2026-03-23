@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>工作者线程</div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第27章：工作者线程",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //斐波那契数列
+      // function fibonacci(n) {
+      //   if (n <= 1) return n;
+      //   return fibonacci(n - 1) + fibonacci(n - 2);
+      // }
+      // //工作者线程也可以利用函数序列化来初始化行内脚本。
+      // //因为函数的toString()方法会返回函数代码的字符串，而函数可以在父上下文中定义但在子上下文中执行。
+      // const workerScript = `self.postMessage = ((${fibonacci.toString()})(9));`;
+      // const worker2 = new Worker(URL.createObjectURL(new Blob([workerScript])));
+      // worker2.onmessage = function (e) {
+      //   console.log(e.data);
+      // };
+
+      //更实用的变体
+      // 1. 传递参数和函数
+      //   function createWorkerTask(func, ...args) {
+      //     const script = `
+      //     self.onmessage = function(e) {
+      //         const result = (${func.toString()})(...e.data.args);
+      //         self.postMessage(result);
+      //     };
+      // `;
+
+      //     const worker3 = new Worker(URL.createObjectURL(new Blob([script])));
+
+      //     return {
+      //       execute: function (...workerArgs) {
+      //         return new Promise((resolve) => {
+      //           worker3.onmessage = (e) => resolve(e.data);
+      //           worker3.postMessage({ args: workerArgs });
+      //         });
+      //       },
+      //       terminate: () => worker3.terminate(),
+      //     };
+      //   }
+
+      //   // 使用
+      //   //const fibonacci = (n) => (n <= 1 ? n : fibonacci(n - 1) + fibonacci(n - 2));
+      //   const task = createWorkerTask(fibonacci);
+      //   task.execute(10).then((result) => console.log(result)); // 55
+
+      //支持闭包和依赖
+      //创建支持闭包的Worker
+      //在 createClosureWorker 函数中，虽然尝试将 mathHelpers 作为依赖传递，但是生成的 worker 脚本中可能存在一些问题。
+      //原来的箭头函数在序列化后可能在 worker 环境中无法正确重建。
+      // function createClosureWorker(mainFunc, dependencies = {}) {
+      //   const depCode = Object.entries(dependencies)
+      //     .map(([name, func]) => `const ${name} = ${func.toString()};`)
+      //     .join("\n");
+
+      //   const script = `
+      //     ${depCode}
+
+      //     const mainFunction = ${mainFunc.toString()};
+
+      //     self.onmessage = function(e) {
+      //         const result = mainFunction(e.data);
+      //         self.postMessage(result);
+      //     };
+      // `;
+      //   console.log("Generated worker script:", script); // 调试用
+      //   return new Worker(URL.createObjectURL(new Blob([script])));
+      // }
+
+      // ... existing code ...
+      // 这个改进版本的 createClosureWorker 函数能够正确处理不同类型的依赖项：
+      // 对于函数类型，使用 toString() 方法序列化
+      // 对于对象类型，使用 JSON.stringify() 序列化
+      // 对于其他基本类型，也使用 JSON.stringify() 序列化
+
+      //支持闭包和依赖
+      // 创建支持闭包的Worker
+      // function createClosureWorker(mainFunc, dependencies = {}) {
+      //   // 处理函数和对象依赖
+      //   const depCode = Object.entries(dependencies)
+      //     .map(([name, value]) => {
+      //       if (typeof value === "function") {
+      //         return `const ${name} = ${value.toString()};`;
+      //       } else if (typeof value === "object" && value !== null) {
+      //         return `const ${name} = ${JSON.stringify(value)};`;
+      //       } else {
+      //         return `const ${name} = ${JSON.stringify(value)};`;
+      //       }
+      //     })
+      //     .join("\n");
+
+      //   const script = `
+      //     ${depCode}
+
+      //     const mainFunction = ${mainFunc.toString()};
+
+      //     self.onmessage = function(e) {
+      //         const result = mainFunction(e.data);
+      //         self.postMessage(result);
+      //     };
+      // `;
+      //   console.log("Generated worker script:", script); // 调试用，可以看到生成的脚本内容
+      //   return new Worker(URL.createObjectURL(new Blob([script])));
+      // }
+
+      // 示例：带有依赖的函数
+      // const mathHelpers = {
+      //   square: function (x) {
+      //     return x * x;
+      //   },
+      //   cube: function (x) {
+      //     return x * x * x;
+      //   },
+      // };
+
+      // 示例：带有依赖的函数。箭头函数序列化后无法识别？
+      // const mathHelpers = {
+      //   square: (x) => x * x,
+      //   cube: (x) => x * x * x,
+      // };
+
+      // function calculate(x) {
+      //   return mathHelpers.square(x) + mathHelpers.cube(x);
+      // }
+
+      //mathHelpers 序列化后丢失 name
+      // function calculate(x) {
+      //   return square(x) + cube(x);
+      // }
+
+      // const worker4 = createClosureWorker(calculate, mathHelpers);
+      // worker4.postMessage(5);
+      // worker4.onmessage = (e) => console.log(e.data); // 150 (25 + 125)
+
+      //如果工作者线程脚本抛出了错误，该工作者线程沙盒可以阻止它打断父线程的执行。
+      // try {
+      //   const worker5 = new Worker("./js/worker_error.js");
+      //   console.log("Worker5 已启动");
+      //   worker5.onerror = function (error) {
+      //     console.log("Error:", error.message);
+      //   };
+      // } catch (e) {
+      //   console.log(e);
+      // }
+
+      //MessageChannel实例有两个端口，分别代表两个通信端点。
+      //要让父页面和工作者线程通过MessageChannel通信，需要把一个端口传到工作者线程中。
+      // const channel = new MessageChannel();
+      // const factorialWorker = new Worker("./js/worker_messageChannel.js");
+      // //把MessagePort对象传递给工作者线程
+      // //工作者线程负责处理初始化信道
+      // //使用数组语法时为了在两个上下文间传递可转移对象。
+      // factorialWorker.postMessage(null, [channel.port1]);
+      // //通过信道实际发送数据
+      // channel.port2.onmessage = function (e) {
+      //   console.log(e.data);
+      // };
+      // //工作者线程通过信道响应
+      // channel.port2.postMessage(5);
+
+      //MessageChannel真正有用的地方是让两个工作者线程之间直接通信。
+      //这可以通过把端口传给另一个工作者线程实现。
+      // const channel2 = new MessageChannel();
+      // const workerA = new Worker("./js/worker_messageChannel2.js");
+      // const workerB = new Worker("./js/worker_messageChannel2.js");
+      // workerA.postMessage("workerA", [channel2.port1]);
+      // workerB.postMessage("workerB", [channel2.port2]);
+      // workerA.onmessage = function (e) {
+      //   console.log(e.data);
+      // };
+      // workerB.onmessage = function (e) {
+      //   console.log(e.data);
+      // };
+      // workerA.postMessage(["page"]);
+      // workerB.postMessage(["page"]);
+
+      //同源脚本能够通过BroadcastChannel相互之间发送和接收消息。
+      // const channel = new BroadcastChannel("worker-channel");
+      // const worker = new Worker("./js/worker_broadcastChannel.js");
+      // channel.onmessage = function (e) {
+      //   console.log(`heard ${e.data} on page`);
+      // };
+      // setTimeout(() => {
+      //   channel.postMessage("foo");
+      // }, 1000);
+
+      //使用可转移对象可以把所有权从一个上下文转移到另一个上下文。
+      //演示工作者线程对ArrayBuffer的常规结构化克隆。
+
+      // const worker = new Worker("./js/worker_transferable.js");
+      // // 创建一个 ArrayBuffer
+      // const buffer = new ArrayBuffer(8);
+      // console.log("page buffer size1:", buffer.byteLength); //8
+      // // buffer 常规结构化克隆
+      // worker.postMessage(buffer);
+      // console.log("page buffer size2:", buffer.byteLength); //8
+      // const buffer2 = new ArrayBuffer(32);
+      // // buffer2 被指定为一个可转移对象
+      // //postMessage()方法的第二个可选参数是数组，它指定应该将哪些对象转移到目标上下文。
+      // worker.postMessage(buffer2, [buffer2]);
+      // // buffer2 被转移给工作者线程，因此它的大小变为0
+      // console.log("page buffer size3:", buffer2.byteLength); //0
+      // worker.onmessage = function (e) {
+      //   console.log(e.data);
+      // };
+
+      //在其他类型的对象中嵌套可转移对象也可以。包装对象会被复制，嵌套的对象会被转移。
+      // const worker = new Worker("./js/worker_transferable2.js");
+      // const buffer = new ArrayBuffer(8);
+      // // postMessage() 第一个参数：message（必需）
+      // // 要发送的数据
+      // // 可以是任何可序列化的 JavaScript 对象
+      // // 浏览器会使用结构化克隆算法来复制数据
+      // worker.postMessage({ foo: { bar: buffer } }, [buffer]);
+      // // buffer 被转移给工作者线程，因此它被设置为0
+      // console.log("page buffer size:", buffer.byteLength); //0
+      // //转移后主动清理引用
+      // delete buffer;
+
+      // 既不克隆，也不转移，sharedArrayBuffer作为ArrayBuffer能够在不同浏览器上下文间共享。
+      // 在把sharedArrayBuffer传给postMessage()时，浏览器只会传递原始缓冲区的引用。
+      // 结果是，两个不同的JavaScript上下文会分别维护对同一个内存块的引用。每个上下文都可以随意修改这个缓冲区，就跟修改常规ArrayBuffer一样。
+      // 检测并使用 SharedArrayBuffer
+      // function useSharedArrayBuffer() {
+      //   if (typeof SharedArrayBuffer === "undefined") {
+      //     console.error("SharedArrayBuffer is not supported or enabled in this browser");
+      //     return;
+      //   }
+
+      //   const sab = new SharedArrayBuffer(1024);
+      //   const int32 = new Int32Array(sab);
+
+      //   const worker = new Worker("./sab-worker.js");
+      //   worker.postMessage(sab);
+      // }
+      // useSharedArrayBuffer();
+
+      // // 在代码中检测支持情况
+      // function isSharedArrayBufferSupported() {
+      //   try {
+      //     if (typeof SharedArrayBuffer !== "function") {
+      //       return false;
+      //     }
+
+      //     // 测试是否可以实际创建
+      //     const sab = new SharedArrayBuffer(1);
+      //     return sab instanceof SharedArrayBuffer;
+      //   } catch (e) {
+      //     return false;
+      //   }
+      // }
+
+      // if (!isSharedArrayBufferSupported()) {
+      //   // 提供降级方案或错误提示
+      //   console.error("SharedArrayBuffer is not supported in this environment");
+      //   // 提示用户更新浏览器或使用支持的浏览器
+      // }
+      // isSharedArrayBufferSupported();
+
+      // 在 worker 中
+      // self.onmessage = function(e) {
+      //   const sharedBuffer = e.data;
+      //   const sharedArray = new Int32Array(sharedBuffer);
+      //   // 可以在主线程和 worker 线程中共享访问这个数组
+      // };
+      // const worker = new Worker("./js/worker_sharedArrayBuffer.js");
+      // //创建缓冲区
+      // const buffer = new SharedArrayBuffer(8);
+      // //创建缓冲区视图
+      // const view = new Int32Array(buffer);
+      // view[0] = 1;
+      // worker.onmessage = function () {
+      //   console.log(`buffer value after worker modification: ${view[0]}`);
+      // };
+      // //发送缓冲区给工作者线程
+      // worker.postMessage(buffer);
+
+      //在两个并行线程中共享内存块有资源争用的风险。
+      //sharedArrayBuffer实例实际上会被当成易变（volatile）内存。
+      //main.js
+      //创建包含4个线程的线程池
+      // const workers = [];
+      // for (let i = 0; i < 4; i++) {
+      //   workers.push(new Worker("./js/worker_sharedArrayBuffer2.js"));
+      // }
+      // //在最后一个工作者线程完成后打印最终值
+      // let count = 0;
+      // for (const worker of workers) {
+      //   // 监听所有线程完成
+      //   worker.onmessage = function () {
+      //     if (++count === workers.length) {
+      //       //4个线程都完成
+      //       console.log(`final buffer value: ${view[0]}`);
+      //     }
+      //   };
+      // }
+
+      // //初始化SharedArrayBuffer
+      // const buffer = new SharedArrayBuffer(4);
+      // //创建缓冲区视图
+      // const view = new Int32Array(buffer);
+      // //设置初始值
+      // view[0] = 1;
+      // //发送缓冲区给所有线程
+      // for (const worker of workers) {
+      //   worker.postMessage(buffer);
+      // }
+
+      //一种使用线程池的策略是每个线程都执行同样的任务，但具体执行什么任务由几个参数来控制。
+      //通过使用特定于任务的线程池，可以分配固定数量的工作者线程，并根据需要为它们提供参数。工作者线程会接收这些参数，执行耗时的计算，并把结果返回给线程池。然后线程池可以再将其他工作分派给工作者线程去执行。
+      // main.js
+      //TaskWorker 跟踪线程的可用性，管理进出线程的信息和事件
+      class TaskWorker extends Worker {
+        constructor(notifyAvailable, ...workerArgs) {
+          super(...workerArgs);
+          //初始化为不可用状态
+          this.available = false;
+          this.resolve = null;
+          this.reject = null;
+          //线程池会传递回调，以便工作者线程发出它需要新任务的信号
+          this.notifyAvailable = notifyAvailable;
+          //线程脚本在完全初始化之后，会发送一条带有“ready”消息
+          this.onmessage = () => {
+            this.setAvailable();
+          };
+        }
+        //由线程池调用，以分派新任务
+        dispatch(resolve, reject, pastMessageArgs) {
+          this.available = false;
+          this.onmessage = (e) => {
+            resolve(e.data);
+            this.setAvailable();
+          };
+          this.onerror = (e) => {
+            reject(e);
+            this.setAvailable();
+          };
+          this.pastMessage(...pastMessageArgs);
+        }
+        setAvailable() {
+          this.available = true;
+          this.resolve = null;
+          this.reject = null;
+          this.notifyAvailable();
+        }
+      }
+
+      //定义使用TaskWorker类的WorkerPool类，维护尚未分派给工作者线程的任务队列。
+      //两个事件可以表明应该分派一个新任务：新任务被添加到队列中，或者工作者线程完成了一个任务，应该再发送另一个任务。
+      class WorkerPool {
+        constructor(poolSize, ...workerArgs) {
+          this.taskQueue = [];
+          this.workers = [];
+          //初始化线程池
+          for (let i = 0; i < poolSize; ++i) {
+            this.workers.push(new TaskWorker(() => this.dispatchIfAvailable(), ...workerArgs));
+          }
+        }
+        //把任务推入队列
+        enqueue(...pastMessageArgs) {
+          return new Promise((resolve, reject) => {
+            this.taskQueue.push({
+              resolve,
+              reject,
+              pastMessageArgs,
+            });
+            this.dispatchIfAvailable();
+          });
+        }
+
+        //尝试分派任务，把任务发送给下一个空闲的线程（如果有的话）
+        dispatchIfAvailable() {
+          if (!this.taskQueue.length) {
+            return;
+          }
+          for (const worker of this.workers) {
+            if (worker.available) {
+              const task = this.taskQueue.shift();
+              worker.dispatch(task);
+              //使用 break 跳出循环
+              break;
+            }
+          }
+        }
+
+        //终止线程池
+        close() {
+          for (const worker of this.workers) {
+            worker.terminate();
+          }
+        }
+      }
+    </script>
+  </body>
+</html>

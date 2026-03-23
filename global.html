@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div></div>
+    </div>
+    <script>
+      //window方法
+      // window.alert("Hello alert");
+      // window.confirm("Hello confirm");
+      // window.prompt("Hello prompt");
+      // window.open("https://www.baidu.com"); //打开新窗口
+      // window.close(); //关闭当前窗口
+      // window.print(); //打印当前窗口
+      // window.moveTo(0, 0); //移动当前窗口
+      // window.resizeTo(500, 500); //改变当前窗口大小
+      // window.moveBy(0, 0); //改变当前窗口位置
+      // window.resizeBy(0, 0); //改变当前窗口大小
+      // window.scrollTo(0, 0); //滚动当前窗口
+      // window.scrollBy(0, 0); //滚动当前窗口
+      // window.setTimeout(function () {
+      //   alert("Hello setTimeout");
+      // }, 1000);
+
+      //eval
+      var a = 1;
+      eval("a = 2;");
+      eval("console.log(a);");
+      console.log(a);
+      eval("function fn() { console.log('Hello eval'); }");
+      fn();
+      eval("var b = 3;");
+      console.log(b);
+      eval = "hello  world";
+      console.log(eval);
+
+      //"use strict";
+      //eval("function fn() { console.log('Hello eval'); }");//eval is not a function
+      //fn();
+      //eval("var b = 3;");//eval is not a function
+      //console.log(b);
+      //eval = "hello  world"; //Unexpected eval or arguments in strict mode
+      //console.log(eval);
+
+      //获取Global对象
+      let global = (function () {
+        return this;
+      })();
+      console.log(global); //window
+
+      //Math.max()  获取最大值
+      console.log(Math.max(1, 2, 3, 4, 5));
+      let values = [1, 2, 3, 4, 5];
+      console.log(Math.max(...values));
+
+      //Math 4个舍入方法
+      let n = 3.5;
+      console.log(Math.ceil(n)); //向上取整
+      console.log(Math.floor(n)); //向下取整
+      console.log(Math.round(n)); //四舍五入
+      console.log(Math.fround(n)); //浮点数四舍五入
+
+      //window.crypto 获取随机数
+      //new Uint32Array(1))[0] 获取随机数
+      console.log(window.crypto.getRandomValues(new Uint32Array(1))[0]); //获取随机数
+    </script>
+  </body>
+</html>

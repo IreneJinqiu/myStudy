@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>
+        <div id="someElement">test</div>
+        <br />
+        <p>测试点击事件</p>
+        <br />
+        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Dignissimos quaerat officia ratione deserunt corporis sapiente, qui suscipit quas cumque quisquam esse incidunt doloremque quo dicta officiis nisi nobis cupiditate voluptas.</p>
+        <br />
+        <p>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Dolorem, corrupti maiores. Voluptates magnam saepe, repudiandae deserunt commodi distinctio consequuntur nobis recusandae animi fugiat, aliquam sint eligendi ipsam? Facilis, reiciendis quaerat?</p>
+        <br />
+        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Quo sunt adipisci neque! Ab error porro repellendus similique quas voluptatem quidem quo sequi a? Praesentium repudiandae pariatur eum libero sed voluptatum.</p>
+      </div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第10章 函数",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //箭头函数
+      //一个函数可以有多个名称。
+      // function fn() {
+      //   console.log("hello world");
+      // }
+      // let anotherFn = fn;
+      // anotherFn();
+      // fn = null;
+      // anotherFn();
+
+      // let arr1 = [1, 2, 3];
+      // let arr2 = arr1;
+      // arr1 = null;
+      // console.log(arr2); //[1,2,3]
+
+      // //可以在包装函数中把arguments对象提供给箭头函数。
+      // function foo() {
+      //   let bar = () => {
+      //     console.log(arguments[0], arguments[1]);
+      //   };
+      //   bar();
+      // }
+      // foo(3, 4);
+
+      // //扩展操作符
+      // var arr = [1, 2, 3, 4];
+      // function getSum(arr) {
+      //   let sum = 0;
+      //   for (let i = 0; i < arr.length; i++) {
+      //     console.log(i);
+      //     sum += arr[i];
+      //   }
+      //   return sum;
+      // }
+      // console.log(getSum(arr));
+
+      // let fn;
+      // function test(condition) {
+      //   if (condition) {
+      //     fn = () => {
+      //       console.log(1);
+      //     };
+      //   } else {
+      //     fn = () => {
+      //       console.log(2);
+      //     };
+      //   }
+      // }
+
+      // test(true);
+      // fn();
+      // test(false);
+      // fn();
+
+      // function test(condition) {
+      //   if (condition) {
+      //     function fn() {
+      //       console.log(1);
+      //     }
+      //   } else {
+      //     function fn() {
+      //       console.log(2);
+      //     }
+      //   }
+      // }
+
+      // test(true);
+      // fn(); //Uncaught ReferenceError: fn is not defined
+      // test(false);
+      // fn();
+
+      // (function () {
+      //   console.log("这是一个立即调用的匿名函数");
+      // })();
+
+      // //递归函数
+      // function factorial(n) {
+      //   if (n <= 1) {
+      //     return 1;
+      //   } else {
+      //     return n * factorial(n - 1);
+      //   }
+      // }
+      // console.log(factorial(4)); //24
+      // let anotherFn = factorial;
+      // console.log(anotherFn(4)); //24
+      // factorial = null;
+      // console.log(anotherFn(4)); //Uncaught TypeError: factorial is not a function
+
+      //编写递归函数时，arguments.callee（指向正在执行的函数的指针）是引用当前函数的首选。
+      // function factorial(n) {
+      //   if (n <= 1) {
+      //     return 1;
+      //   } else {
+      //     return n * arguments.callee(n - 1);
+      //   }
+      // }
+      // console.log(factorial(4)); //24
+      // let anotherFn = factorial;
+      // console.log(anotherFn(4)); //24
+      // factorial = null;
+      // console.log(anotherFn(4)); //24
+
+      //使用命名函数表达式
+      // let factorial = function f(n) {
+      //   if (n <= 1) {
+      //     return 1;
+      //   } else {
+      //     return n * f(n - 1);
+      //   }
+      // };
+      // console.log(factorial(4)); //24
+      // let anotherFn = factorial;
+      // console.log(anotherFn(4)); //24
+      // factorial = null;
+      // console.log(anotherFn(4)); //24
+
+      //尾调用，即外部函数的返回值是一个内部函数的返回值。
+      // function outerFn() {
+      //   return innerFn();
+      // }
+
+      //尾调用优化前
+      //通过递归计算斐波那契数列
+      // function fib(n) {
+      //   if (n < 2) {
+      //     return n;
+      //   }
+      //   return fib(n - 1) + fib(n - 2);
+      // }
+      // console.log(fib(10));//55
+
+      //尾调用优化后
+      // "use strict";
+      // //基础框架
+      // function fib(n) {
+      //   return fib_(0, 1, n);
+      // }
+
+      // function fib_(a, b, n) {
+      //   if (n === 0) {
+      //     return a;
+      //   }
+      //   return fib_(b, a + b, n - 1);
+      // }
+      // console.log(fib(10)); //55
+
+      //内存泄漏
+      // function assignHandler() {
+      //   let element = document.getElementById("someElement");
+      //   element.onclick = () => {
+      //     console.log(element.id);
+      //   };
+      // }
+      // assignHandler();
+      //优化
+      // function assignHandler() {
+      //   let element = document.getElementById("someElement");
+      //   // 保存element的id，消除循环引用。
+      //   let id = element.id;
+      //   element.onclick = () => {
+      //     console.log(id);
+      //   };
+      //   //将element设置为null，解除对COM对象的引用，以便内存回收。
+      //   element = null;
+      // }
+      // assignHandler();
+
+      //块级作用域
+      // function test() {
+      //   let ps = document.querySelectorAll("p");
+      //   for (let i = 0; i < ps.length; i++) {
+      //     ps[i].onclick = function () {
+      //       console.log(i);
+      //     };
+      //   }
+      // }
+      // test();
+
+      // function test() {
+      //   let ps = document.querySelectorAll("p");
+      //   for (var i = 0; i < ps.length; i++) {
+      //     ps[i].onclick = function () {
+      //       console.log(i);//使用var i，迭代变量的值是循环结束时的最终值。
+      //     };
+      //   }
+      // }
+      // test();
+
+      //使用立即调用的函数表达式
+      // function test() {
+      //   let ps = document.querySelectorAll("p");
+      //   for (var i = 0; i < ps.length; i++) {
+      //     ps[i].onclick = (function (i) {
+      //       console.log(i);
+      //     })(i);
+      //   }
+      // }
+      // test(); //立即执行，不等待点击。
+
+      //等待点击之后再执行
+      // function test() {
+      //   let ps = document.querySelectorAll("p");
+      //   for (var i = 0; i < ps.length; i++) {
+      //     ps[i].addEventListener(
+      //       "click",
+      //       (function (i) {
+      //         return function () {
+      //           console.log(i);
+      //         };
+      //       })(i)
+      //     );
+      //   }
+      // }
+      // test();
+
+      // //构造函数 特权方法
+      // function Myobject() {
+      //   //私有变量
+      //   let privateVariable = 10;
+      //   //私有函数
+      //   function privateFunction() {
+      //     return false;
+      //   }
+      //   //特权方法
+      //   this.publicMethod = function () {
+      //     privateVariable++; //使用私有变量
+      //     return privateFunction(); //使用私有函数
+      //   };
+      // }
+
+      // let myObject = new Myobject();
+      // //console.log(myObject.privateVariable);//undefined
+      // //console.log(myObject.privateFunction());//myObject.privateFunction is not a function
+      // console.log(myObject.publicMethod()); //false
+
+      //特权方法也可以通过使用私有作用域定义私有变量和函数来实现。
+      //立即调用的匿名函数创建了一个私有作用域
+      //实例共享 私有变量、私有函数、特权方法
+      //特权方法作为一个闭包，始终引用着包含它的作用域。
+      // (function () {
+      //   //私有变量和私有函数
+      //   let privateVariable = 10;
+      //   function privateFunction() {
+      //     return false;
+      //   }
+      //   //构造函数，使用函数表达式，没有使用函数声明，函数声明会创建内部函数。
+      //   //Myobject没有使用关键字声明，变成全局变量。严格模式下会导致错误。
+      //   Myobject = function () {};
+      //   //公有和特权方法
+      //   Myobject.prototype.publicMethod = function () {
+      //     privateVariable++; //使用私有变量
+      //     return privateFunction(); //使用私有函数
+      //   };
+      // })();
+
+      //创建静态私有变量利用原型重用代码，缺点：每个实例没有了自己的私有变量。
+      //name变成了静态变量，实例间共享。任何实例调用setName都会影响其他实例。
+      // (function () {
+      //   let name = "";
+      //   Person = function (value) {
+      //     name = value;
+      //   };
+      //   Person.prototype.getName = function () {
+      //     return name;
+      //   };
+      //   Person.prototype.setName = function (value) {
+      //     name = value;
+      //   };
+      // })();
+      // let person = new Person("张三");
+      // console.log(person.getName()); //张三
+      // person.setName("李四");
+      // console.log(person.getName()); //李四
+      // let person2 = new Person("王五");
+      // console.log(person2.getName()); //王五
+      // console.log(person.getName()); //王五
+
+      //单例对象
+      // let singleton = {
+      //   name: value,
+      //   method() {},
+      // };
+
+      //模块模式 使用匿名函数返回一个对象。
+      // let singleton = function () {
+      //   //私有变量
+      //   let privateVariable = 10;
+      //   //私有函数
+      //   function privateFunction() {
+      //     return false;
+      //   }
+      //   //特权/公有方法和属性
+      //   return {
+      //     //本质上，对象字面量定义了单例对象的公共接口。
+      //     publicProperty: true,
+      //     publicMethod() {
+      //       privateVariable++; //使用私有变量
+      //       return privateFunction(); //使用私有函数
+      //     },
+      //   };
+      // };
+
+      //使用单例对象管理应用程序级的信息。
+      //组件BaseComponent
+      // function BaseComponent() {}
+      // //application对象用于管理组件
+      // let application = function () {
+      //   //私有变量和私有函数
+      //   let components = [];
+      //   //初始化
+      //   components.push(new BaseComponent());
+      //   //公共接口
+      //   return {
+      //     //返回组件数量
+      //     getComponent() {
+      //       return components.length;
+      //     },
+      //     //注册新组件
+      //     addComponent(component) {
+      //       if (typeof component == "object") {
+      //         components.push(component);
+      //       }
+      //     },
+      //   };
+      // };
+
+      //单例模式是一种设计模式，确保一个类只有一个实例，并提供一个全局访问点。
+      //Singleton 类通过检查是否存在 Singleton.instance 来决定是否创建一个新的实例。如果已经存在，则返回现有的实例。这样就保证了整个应用程序中只有一个 Singleton 的实例。
+      // class Singleton {
+      //   constructor() {
+      //     //Singleton.instance 属性用于保存单例实例
+      //     if (Singleton.instance) {
+      //       return Singleton.instance;
+      //     }
+
+      //     this.data = "I am the instance data";
+
+      //     Singleton.instance = this;
+
+      //     return this;
+      //   }
+
+      //   getData() {
+      //     return this.data;
+      //   }
+
+      //   setData(data) {
+      //     this.data = data;
+      //   }
+      // }
+
+      // // 测试单例模式
+      // const instance1 = new Singleton();
+      // const instance2 = new Singleton();
+
+      // console.log(instance1.getData()); // 输出: I am the instance data
+      // console.log(instance2.getData()); // 输出: I am the instance data
+
+      // instance1.setData("Updated Data");
+
+      // console.log(instance2.getData()); // 输出: Updated Data
+
+      //使用单例对象管理应用程序级的信息。
+      //组件BaseComponent
+      function BaseComponent() {}
+      //application对象用于管理组件
+      //如果application对象必须是BaseComponent的实例
+      let application = (function () {
+        //私有变量和私有函数
+        let components = [];
+        //初始化
+        components.push(new BaseComponent());
+        //创建局部变量保存实例
+        let app = new BaseComponent();
+        //公共接口
+        app.getComponent = function () {
+          return components.length;
+        };
+        //注册新组件
+        app.addComponent = function (component) {
+          if (typeof component == "object") {
+            components.push(component);
+          }
+        };
+        //返回实例
+        return app;
+      })();
+    </script>
+  </body>
+</html>

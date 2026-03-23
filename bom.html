@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>
+        <div id="myDiv">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Eius incidunt dicta optio quae excepturi ipsa, architecto maiores quia fugit at tempora quasi ullam eos neque voluptatem, omnis voluptates ipsam laborum.</div>
+      </div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "BOM",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      // console.log(window.top); //获取顶层窗口对象
+      // console.log(window.parent); //获取父窗口对象
+      // console.log(window.self); //获取当前窗口对象
+      // //可以串联使用
+      // console.log(window.parent.parent);
+
+      //窗口向左移动50像素，向下移动100像素。
+      //window.moveBy(-50, 100);
+
+      //物理像素和CSS像素之间的转换比率
+      //console.log(window.devicePixelRatio); //1.5
+
+      // //返回浏览器窗口中页面视口的大小（不包含浏览器边框和工具栏）
+      // console.log(window.innerWidth); //771
+      // console.log(window.innerHeight); //951
+
+      // //返回浏览器窗口自身的大小（不管是在最外层的window或窗格<frame>中使用）
+      // console.log(window.outerWidth); //1680
+      // console.log(window.outerHeight); //1072
+
+      // //返回页面视口的宽度和高度
+      // //严格模式
+      // console.log(document.documentElement.clientWidth); //771
+      // console.log(document.documentElement.clientHeight); //951
+
+      //浏览器窗口自身的精确尺寸不好确定，可以确定页面视口的大小。
+      // function getPageSize() {
+      //   let pageWidth = window.innerWidth;
+      //   let pageHeight = window.innerHeight;
+      //   if (typeof pageWidth == "number") {
+      //     console.log("浏览器模式：" + document.compatMode);
+      //     if (document.compatMode == "CSS1Compat") {
+      //       //document.compatMode 是一个只读属性，用于返回文档的兼容性模式。它有两个可能的值：
+      //       //CSS1Compat 兼容模式
+      //       //BackCompat 怪异模式
+
+      //       //严格模式
+      //       pageWidth = document.documentElement.clientWidth;
+      //       pageHeight = document.documentElement.clientHeight;
+      //     } else {
+      //       //非严格模式
+      //       pageWidth = document.body.clientWidth;
+      //       pageHeight = document.body.clientHeight;
+      //     }
+      //     console.log("页面宽度：" + pageWidth); //771
+      //     console.log("页面高度：" + pageHeight); //951
+      //   } else {
+      //     console.log("出错了");
+      //   }
+      // }
+      // getPageSize();
+
+      //移动设备
+      //其他移动浏览器
+
+      // console.log(window.pageXOffset);
+      // console.log(window.pageYOffset);
+      // console.log(window.scrollX);
+      // console.log(window.scrollY);
+      // //滚动页面的方法
+      // window.scrollTo(0, 100);
+      // window.scrollBy(0, 100);
+      // window.scroll(0, 0);
+
+      //window.scrollTo()接收一个ScrollToOptions字典，除了提供偏移值，还可以通过behavior属性告诉浏览器是否平滑滚动。
+      // window.scrollTo({
+      //   top: 100,
+      //   left: 100,
+      //   behavior: "auto", //默认值
+      // });
+      // window.scrollTo({
+      //   top: 100,
+      //   left: 100,
+      //   behavior: "smooth", //平滑滚动,默认auto。
+      // });
+
+      //window.open() 如果第2个参数（目标窗口）是一个已经存在的窗口或窗格（frame）的名字，则会在对应的窗口或窗格中打开URL。
+      // //特殊窗口名称：
+      // // _self：当前窗口
+      // // _blank：新窗口
+      // // _parent：父窗口
+      // // _top：最顶层窗口
+      // window.open("https://www.bing.com", "_blank");
+      // //等同于 <a target="topFrame" href="https://www.bing.com"></a>
+      // // 如果有一个窗口名叫 topFrame ，则在这个窗口打开，否则会打开一个新窗口并将其命名为 topFrame。
+      // window.open("https://www.bing.com", "topFrame");
+
+      //window.open() 返回一个对新建窗口的引用。
+      // //这个对象跟普通的window对象一样，只是为了控制新窗口方便。
+      // //例如，某些浏览器不允许缩放或移动主窗口，但可能允许缩放或移动通过window.open() 创建的窗口。
+      // var newWindow = window.open("https://www.bing.com", "newWindow", "width=500,height=500,scrollbars=yes,top=100,left=100");
+      // newWindow.moveTo(300, 300);
+      // newWindow.resizeTo(500, 500);
+      // //window.close()方法只适用于通过window.open()创建的窗口。
+      // newWindow.close();
+      // //使用window.close() 关闭窗口后,窗口的引用还在，但只能用于检查其closed属性。
+      // console.log(newWindow.closed); //true
+      // //opener属性只在弹出窗口的最上层window对象（top）有定义，是指向调用window.open()打开它的窗口或窗格的指针。
+      // console.log(newWindow.opener === window); //true
+
+      //如果浏览器屏蔽程序阻止了弹窗，window.open() 可能返回null，通常会抛出错误。
+      // //检查window.open()返回值可以知道弹窗是否被屏蔽，并用try/catch语句处理错误。
+      // //设置target默认参数
+      // function checkWindow(url, target = "_self", str) {
+      //   try {
+      //     var newWindow = window.open(url, target, str);
+      //     if (newWindow == null) {
+      //       alert("请允许弹窗");
+      //     }
+      //   } catch (e) {
+      //     console.log(e);
+      //     alert("发生错误，请允许弹窗");
+      //   }
+      // }
+      // //弹窗打开，不覆盖当前页。
+      // //checkWindow("https://www.bing.com", "newWindow", "width=500,height=500,scrollbars=yes,top=100,left=100");
+      // //当前页打开新窗口，覆盖当前页。
+      // //如果打开的不是新窗口，会忽略第三个参数。
+      // //默认参数，给参数传undefined相当于没有传值。
+      // //checkWindow("https://www.bing.com", undefined, "width=500,height=500,scrollbars=yes,top=100,left=100");
+      // //弹窗打开，不覆盖当前页。
+      // checkWindow("https://www.bing.com", "_blank", "width=500,height=500,scrollbars=yes,top=100,left=100");
+
+      //location.search 返回以问号开头直到URL末尾的所有内容。
+      // //函数解析查询字符串，返回一个以每个查询参数为属性的对象。
+      // function getQueryStringArgs() {
+      //   //保存数据的对象
+      //   var args = {},
+      //     //获取查询字符串
+      //     //queryString = location.search.length > 0 ? location.search.substring(1) : "",
+      //     //测试
+      //     queryString = "name=mumu&age=18";
+      //   //把每个参数添加到args对象中
+      //   for (let item of queryString.split("&").map((kv) => kv.split("="))) {
+      //     //decodeURIComponent() 对使用 encodeURIComponent() 编码的 URI 组件进行解码，将十六进制转义序列转换回原始字符。
+      //     let name = decodeURIComponent(item[0]);
+      //     let value = decodeURIComponent(item[1]);
+      //     if (name.length) {
+      //       //name不为空
+      //       args[name] = value;
+      //     }
+      //   }
+      //   return args;
+      // }
+      // console.log(getQueryStringArgs());
+
+      //URLSearchParams()
+      // function getQueryStringArgs() {
+      //   let queryString = "?name=mumu&age=18&job=web";
+      //   //调用构造函数URLSearchParams()，参数:查询字符串，创建了一个实例，实例上暴露了get()、set()、has()、delete()方法。
+      //   //大多数支持URLSearchParams的浏览器也支持将URLSearchParams的实例用作可迭代对象。
+      //   let args = new URLSearchParams(queryString);
+      //   console.log(args.has("name")); //true
+      //   console.log(args.get("name")); //mumu
+      //   console.log(args.set("page", 3)); //undefined
+      //   console.log(args.delete("name")); //undefined
+      //   console.log(args.has("name")); //false
+      //   console.log(args.get("name")); //null
+      //   return args;
+      // }
+      // let args = getQueryStringArgs();
+      // console.log(args); //URLSearchParams {size: 3}
+
+      // console.log(...args); //['age', '18'] (2) ['job', 'web'] (2) ['page', '3']
+      // //Array.from 方法从类似数组或可迭代对象创建一个新的数组实例。它也可以接受一个映射函数作为第二个参数，在新数组生成过程中对每个元素进行处理。
+      // console.log(Array.from(args)); //[Array(2), Array(2), Array(2)]
+      // //console.log(Array.from(args).flat());
+      // //Array.of 方法根据传入的参数创建一个数组实例，无论参数的数量或类型是什么。与 Array 构造函数不同的是，当传入单个数字时，它不会被视为数组的长度而是当作唯一的数组元素。
+      // console.log(Array.of(args)); //[URLSearchParams]
+
+      //检测浏览器是否安装了某个插件式开发中常见的需求。
+      // //除IE10及更低版本外的浏览器，都可以通过plugins数组来确定。
+      // function hasPlugin(name) {
+      //   name = name.toLowerCase();
+      //   console.log(window.navigator.plugins);
+      //   for (let plugin of window.navigator.plugins) {
+      //     if (plugin.name.toLowerCase().indexOf(name) > -1) {
+      //       return true;
+      //     }
+      //   }
+      //   return false;
+      // }
+      // //检测Flash插件
+      // console.log(hasPlugin("Flash"));
+      // //PDF Viewer
+      // console.log(hasPlugin("PDF Viewer"));
+
+      //现代浏览器支持navigator上的registerProtocolHandler()方法。
+      //把一个web应用程序注册为默认邮件客户端。邮件地址通过指定的web应用程序打开。
+      //第二个参数是负责处理请求的URL，%s表示原始的请求。
+      //第三个参数：some mail client
+      //navigator.registerProtocolHandler("mailto", "https://mail.google.com/mail/?view=cm&fs=1&to=%s", "Gmail");
+
+      // 能力检测又称特性检测，即在JavaScript运行时中使用一套简单的检测逻辑，测试浏览器是否支持某种特性。
+      // 这种方式不要求事先知道特定的浏览器信息，只需检测自己关心的能力是否存在即可。
+      // 能力检测的基本模式如下：
+      if (window.localStorage) {
+        // 浏览器支持localStorage
+      } else {
+        // 浏览器不支持localStorage
+      }
+
+      //IE5之前的版本中没有document.getElementById()这个方法，可以通过document.all属性来获取元素。
+      function getElement(id) {
+        if (document.getElementById) {
+          // 浏览器支持getElementById
+          return document.getElementById(id);
+        } else if (document.all) {
+          // 浏览器支持all属性
+          return document.all[id];
+        } else {
+          throw new Error("浏览器不支持 getElementById 或 document.all");
+        }
+      }
+
+      //错误的能力检测：只检测能力是否存在
+      //sort排序功能检测
+      function isSortable(obj) {
+        return !!obj.sort;
+      }
+      function isSortable2(obj) {
+        return typeof obj.sort == "function";
+      }
+
+      //恰当地使用能力检测可以精准地分析运行代码的浏览器。
+      //如果需要使用特定的浏览器能力，最好集中检测所有能力，而不是等用到的时候再重复检测。
+      //保存在变量中的布尔值可以用在后面的条件语句中。
+      //检测浏览器是否支持某插件
+      let hasPlugins = !!(navigator.plugins && navigator.plugins.length && navigator.plugins["PDF Viewer"]);
+      //console.log(navigator.plugins);
+      //console.log(hasPlugins);
+
+      //检测浏览器是否具有DOM level 1能力
+      let hasFeature = !!(document.getElementById && document.createElement && document.getElementsByTagName);
+      //console.log(hasFeature);
+
+      //根据对浏览器特性的检测并和已知特性对比，确认用户使用的是什么浏览器。
+      //通用浏览器检测方法，检测浏览器范围的能力测试。随着浏览器变迁和发展，不断调整底层检测逻辑，主要API保持不变。
+      class BrowserDetector {
+        constructor() {
+          //测试条件编译
+          //IE6~10支持
+          this.isIE_Gte6Lte10 = /*@cc_on!@*/ false;
+          //测试documentMode
+          //IE7~11支持
+          this.isIE_Gte7Lte11 = !!document.documentMode;
+          //测试StyleMedia构造函数
+          //Edge 20+支持
+          this.isEdge_Gte20 = !!window.StyleMedia;
+          //测试Firefox专有扩展安装API
+          //所有版本的Firefox都支持
+          this.isFirefox_Gte1 = typeof InstallTrigger !== "undefined";
+          //测试Chrome对象及其webstore属性
+          //Opera的某些版本有window.chrome，但没有window.chrome.webstore
+          //所有版本的chrome都支持
+          this.isChrome_Gte1 = !!window.chrome && !!window.chrome.webstore;
+          //Safari早期版本会给构造函数的标签符追加 "Constructor" 字样，如 window.Element.toString() === "[object ElementConstructor]"
+          //Safari3~9.1支持
+          this.isSafari_Gte3Lte9_1 = /constructor/i.test(window.Element);
+          //推送通知API暴露在window对象上
+          //使用默认参数值以避免对undefined调用toString()
+          //Safari7.1及以上版本支持
+          this.isSafari_Gte7_1 = (({ pushNotification = {} } = {}) => {
+            pushNotification.toString() == "[object SafariRemoteNotification]";
+          })(window.safari);
+          //测试addons属性
+          //Opera 20 及以上版本支持
+          this.isOpera_Gte20 = !!window.opr && !!window.opr.addons;
+        }
+        isIE() {
+          return this.isIE_Gte6Lte10 || this.isIE_Gte7Lte11;
+        }
+        isEdge() {
+          return this.isEdge_Gte20 && !this.isIE();
+        }
+        isFirefox() {
+          return this.isFirefox_Gte1;
+        }
+        isChrome() {
+          return this.isChrome_Gte1;
+        }
+        isSafari() {
+          return this.isSafari_Gte3Lte9_1 || this.isSafari_Gte7_1;
+        }
+        isOpera() {
+          return this.isOpera_Gte20;
+        }
+      }
+
+      //不要这样做，不够特殊。
+      //过去使用navigator.vendorv和vnavigator.vendorSub来检测是否是火狐浏览器，后来Safari也实现了同样的属性。
+      let isFirefox = !!(navigator.vendor && navigator.vendorSub);
+
+      //nodeName/nodeValue保存着有关节点的信息。
+      //nodeName/nodeValue属性值取决于节点类型。
+      //使用nodeName/nodeValue之前先检测节点类型。
+      function testNode(node) {
+        if (node.nodeType == 1) {
+          // 节点是元素节点
+          console.log(node.nodeName);
+          console.log(node.nodeValue);
+        } else if (node.nodeType == 3) {
+          // 节点是文本节点
+          console.log(node.nodeName);
+          console.log(node.nodeValue);
+        }
+      }
+      let node1 = document.getElementById("myDiv");
+      testNode(node1);
+      let node2 = document.createTextNode("hello world");
+      testNode(node2);
+
+      //每个节点都有一个childNodes属性，其中包含一个NodeList的实例。
+      let nodes = document.getElementsByTagName("div");
+      let firstChild = nodes[0].childNodes[0];
+      console.log(firstChild.nodeName);
+      let secondChild = nodes[0].childNodes.item(1);
+      console.log(secondChild.nodeName);
+      let lastChild = nodes[0].childNodes[nodes[0].childNodes.length - 1];
+      console.log(lastChild.nodeName);
+      let count = nodes[0].childNodes.length;
+      console.log(count);
+      //NodeList转数组
+      //参数：NodeList
+      console.log("参数：" + nodes[0].childNodes); //object NodeList
+      console.log(nodes[0].childNodes);
+      console.log(...nodes[0].childNodes);
+      let arr = Array.prototype.slice.call(nodes[0].childNodes);
+      console.log(arr);
+      let arr2 = Array.prototype.slice.apply(nodes[0].childNodes);
+      console.log(arr2);
+      //使用ES6的Array.from()方法
+      let arr3 = Array.from(nodes[0].childNodes);
+      console.log(arr3);
+    </script>
+  </body>
+</html>

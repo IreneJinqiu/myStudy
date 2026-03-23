@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>css选择器的继承性</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      /* 可以使用 all 简写属性一次控制所有属性的继承，该属性将其值应用于所有属性。*/
+      /* 这会将 font 属性的样式恢复为用户代理（浏览器）的默认值，除非存在用户样式表，在这种情况下使用该样式表。然后它将字体大小加倍并应用 font-weight 属性 为"bold" */
+      /* font {
+        all: revert;
+        font-size: 200%;
+        font-weight: bold;
+      } */
+
+      table,
+      tr,
+      td {
+        border: 1px solid #ccc;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>css样式哪些可以继承，哪些不能继承</h1>
+      <article>
+        <p>在 css 中，每个CSS 属性定义的概述都指出了这个属性是默认继承的 ("Inherited: Yes") 还是默认不继承的 ("Inherited: no")。这决定了当你没有为元素的属性指定值时该如何计算值。</p>
+        <p>当元素的一个继承属性（inherited property）没有指定值时，则取父元素的同属性的计算值 computed value。只有文档根元素取该属性的概述中给定的初始值（initial value）</p>
+        <p>继承属性的一个典型例子就是 color 属性。</p>
+        <br />
+        <p>当元素的一个非继承属性(在 Mozilla code 里有时称之为reset property ) 没有指定值时，则取属性的初始值 initial value（该值在该属性的概述里被指定）。</p>
+        <p>非继承属性的一个典型例子就是 border 属性。</p>
+        <br />
+        <p>inherit 关键字允许显式的声明继承性，它对继承和非继承属性都生效。</p>
+        <p>可以使用 all 简写属性一次控制所有属性的继承，该属性将其值应用于所有属性。</p>
+        <h2>常见易混淆属性总结</h2>
+        <table>
+          <tr>
+            <td>会继承</td>
+            <td>
+              <ul>
+                <li>font、color</li>
+                <li>visibility</li>
+                <li>line-height</li>
+                <li>text-align、text-indent</li>
+                <li>cursor</li>
+                <li>list-style</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td>不继承</td>
+            <td>
+              <ul>
+                <li>display</li>
+                <li>box-sizing</li>
+                <li>vertical-align</li>
+                <li>width、height</li>
+                <li>margin、padding</li>
+                <li>border</li>
+                <li>background、background-color</li>
+                <li>float、clear、position、overflow</li>
+                <li>z-index</li>
+              </ul>
+            </td>
+          </tr>
+        </table>
+      </article>
+      <!-- undo：将页尾参考部分抽象为组件 -->
+      <div class="aside">
+        <p>（正文完）</p>
+        <aside>
+          <h2>参考</h2>
+          <div>
+            <ul>
+              <li>
+                <a href="https://www.w3school.com.cn/cssref/index.asp" target="_blank">CSS参考手册</a>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </body>
+</html>

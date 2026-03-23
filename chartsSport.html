@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      canvas {
+        max-width: 100%;
+      }
+    </style>
+    <!-- 图表资源 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <h1>运动记录</h1>
+      <div>
+        <section>
+          <h2>跳绳记录</h2>
+          <canvas id="myChart1"></canvas>
+        </section>
+        <section>
+          <h2>体重记录</h2>
+          <canvas id="myChart2"></canvas>
+        </section>
+      </div>
+    </div>
+    <script>
+      //图表通用日期
+      const myDate = ["2025-05-06", "2025-05-07", "2025-05-08", "2025-05-09"];
+      var dom = document;
+      //DOMContentLoaded 当 HTML 文档完全加载并解析完成时立即触发，‌不等待‌样式表、图片、子框架等外部资源加载完成。
+      dom.addEventListener("DOMContentLoaded", function () {
+        // 图表配置
+        const chartConfig1 = {
+          type: "line",
+          data: {
+            labels: myDate,
+            datasets: [
+              {
+                label: "跳绳（个）",
+                data: [1000, 1200, 1311],
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: {
+                beginAtZero: false,
+                title: {
+                  display: true,
+                  text: "跳绳（个）",
+                },
+              },
+              x: {
+                title: {
+                  display: true,
+                  text: "日期",
+                },
+              },
+            },
+          },
+        };
+        //混合图表 折线图+柱状图
+        const chartConfig2 = {
+          type: "bar",
+          data: {
+            labels: myDate,
+            datasets: [
+              {
+                label: "体重（斤）",
+                data: [143.4, 143.9, 142.8],
+                tension: 0.1,
+              },
+              {
+                label: "体重（斤）",
+                data: [143.4, 143.9, 142.8],
+                tension: 0.1,
+                type: "line",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: {
+                //beginAtZero：设置为 true 会确保 Y 轴以0开始，这在很多情况下很有用，特别是在显示百分比或比率时。
+                //如果你想要设置一个非零的起始值，可以设置为 false 并使用 min 和 max 来具体指定。
+                //min 和 max：这些属性允许你精确控制 Y 轴的显示范围。确保你的 max 值大于 min 值，否则图表可能不会正确显示。
+                //Chart.js 的不同版本可能在配置上有所不同。例如，较新版本使用 y 而旧版本使用 yAxes。
+                beginAtZero: false,
+                min: 125, // 设置Y轴的最小值
+                max: 145, // 设置Y轴的最大值
+                //调整 options 中的 y 轴配置来格式化数字，使用 ticks 来设置格式。
+                ticks: {
+                  callback: function (value, index, values) {
+                    return value.toFixed(1); // 设置小数点后1位显示
+                  },
+                },
+                title: {
+                  display: true,
+                  text: "体重（斤）",
+                },
+              },
+              x: {
+                title: {
+                  display: true,
+                  text: "日期",
+                },
+              },
+            },
+          },
+        };
+        //debugger;
+        // 创建图表
+        const myChart1 = new Chart(dom.getElementById("myChart1"), chartConfig1);
+        const myChart2 = new Chart(dom.getElementById("myChart2"), chartConfig2);
+      });
+    </script>
+  </body>
+</html>

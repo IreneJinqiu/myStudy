@@ -1,0 +1,21 @@
+<!DOCTYPE >
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>可编辑的空白页</title>
+  </head>
+  <style>
+    iframe {
+      width: 400px;
+      height: 400px;
+    }
+  </style>
+  <body>
+    <iframe name="richedit" title="可编辑的空白页"></iframe>
+    <script>
+      window.onload = function () {
+        frames["richedit"].document.designMode = "on";
+      };
+    </script>
+  </body>
+</html>

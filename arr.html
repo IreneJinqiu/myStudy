@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div></div>
+    </div>
+    <script>
+      let arr = ["a", "b", "c", "d"];
+      for (const [idx, ele] of arr.entries()) {
+        console.log(idx, ele);
+      }
+
+      //数组拼接
+      let arr1 = ["a", "b", "c"];
+      let arr2 = ["d", "e", "f", ["g", "h"]];
+      let arr3 = arr1.concat("test", ["g", "h"]);
+      console.log(arr3);
+      //数组默认打平
+      let arr4 = arr1.concat("test", arr2);
+      console.log(arr4);
+      ///强制不打平数组
+      arr2[Symbol.isConcatSpreadable] = false;
+      let arr5 = arr1.concat(arr2);
+      console.log(arr5);
+
+      //flat() 方法会按照一个可指定的深度递归遍历数组，并将所有元素与遍历到的子数组中的元素合并为一个新数组返回。
+      //depth 可选 指定要提取嵌套数组的结构深度，默认值为 1。
+      let arr6 = arr5.flat(2);
+      console.log(arr6);
+
+      //强制打平类数组对象
+      let testArr = {
+        [Symbol.isConcatSpreadable]: true,
+        0: "aa",
+        1: "bb",
+        2: "cc",
+        length: 3,
+      };
+      //类数组对象默认不打平
+      let arr7 = arr1.concat(testArr);
+      console.log(arr7);
+
+      //利用 filter，可以巧妙地去除Array的重复元素：
+      // var arr = ['apple', 'strawberry', 'banana', 'pear', 'apple', 'orange', 'orange', 'strawberry'];
+      var arr8 = [2, 22, 2222, 2, 22, 222];
+      let r = arr8.filter(function (element, index, self) {
+        return self.indexOf(element) === index;
+      });
+      console.log(r);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JavaScript 数组和字符串同名方法对比</title>
+    <style>
+      :root {
+        --primary: #4361ee;
+        --secondary: #3a0ca3;
+        --accent: #4cc9f0;
+        --light: #f8f9fa;
+        --dark: #212529;
+        --success: #4bb543;
+        --danger: #dc3545;
+        --warning: #ffc107;
+        --info: #17a2b8;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+        color: var(--dark);
+        line-height: 1.6;
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .subtitle {
+        font-size: 1.2rem;
+        color: #6c757d;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .comparison-section {
+        margin-bottom: 40px;
+      }
+
+      .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 25px 0;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      .comparison-table th {
+        background: var(--primary);
+        color: white;
+        text-align: center;
+        padding: 20px;
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+
+      .comparison-table td {
+        padding: 18px;
+        border-bottom: 1px solid #f0f0f0;
+        vertical-align: top;
+      }
+
+      .comparison-table tr:nth-child(even) {
+        background: #f9f9f9;
+      }
+
+      .comparison-table tr:hover {
+        background: #f0f7ff;
+      }
+
+      .method-name {
+        font-weight: 700;
+        color: var(--secondary);
+        font-family: "Consolas", monospace;
+        font-size: 1.1rem;
+        text-align: center;
+      }
+
+      .signature {
+        background: #2d2d2d;
+        color: #f8f8f2;
+        border-radius: 8px;
+        padding: 12px;
+        margin: 10px 0;
+        font-family: "Consolas", "Monaco", monospace;
+        font-size: 0.9rem;
+        display: none;
+      }
+
+      .example-container {
+        background: #2d2d2d;
+        color: #f8f8f2;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 10px 0;
+        overflow-x: auto;
+        font-family: "Consolas", "Monaco", monospace;
+        font-size: 0.85rem;
+        line-height: 1.4;
+        display: none;
+      }
+
+      .yes {
+        color: var(--success);
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .no {
+        color: var(--danger);
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .warning {
+        color: var(--warning);
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .highlight {
+        background: #fff9e6;
+        padding: 20px;
+        border-radius: 10px;
+        margin: 30px 0;
+        border-left: 4px solid var(--warning);
+      }
+
+      .highlight h3 {
+        color: #e6a700;
+        margin-bottom: 10px;
+      }
+
+      .test-area {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        margin-top: 40px;
+      }
+
+      .test-title {
+        font-size: 1.5rem;
+        color: var(--primary);
+        margin-bottom: 20px;
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--dark);
+      }
+
+      .input-group select,
+      .input-group input,
+      .input-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .input-group input:focus,
+      .input-group textarea:focus,
+      .input-group select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+      }
+
+      .btn {
+        display: inline-block;
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background 0.3s ease, transform 0.2s ease;
+        margin-right: 10px;
+        margin-bottom: 10px;
+      }
+
+      .btn:hover {
+        background: var(--secondary);
+        transform: translateY(-2px);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .result-container {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 20px;
+        border-left: 4px solid var(--primary);
+      }
+
+      .result-title {
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: var(--primary);
+      }
+
+      .method-category {
+        background: #e8f4fd;
+        border-radius: 10px;
+        padding: 25px;
+        margin: 30px 0;
+        border-left: 4px solid var(--accent);
+      }
+
+      .method-category h3 {
+        color: var(--primary);
+        margin-bottom: 15px;
+      }
+
+      .behavior-diff {
+        background: #ffe6e6;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 15px 0;
+        border-left: 4px solid var(--danger);
+      }
+
+      .behavior-same {
+        background: #e6ffe6;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 15px 0;
+        border-left: 4px solid var(--success);
+      }
+
+      .code-comment {
+        color: #6a9955;
+      }
+
+      .array-display {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 10px 0;
+      }
+
+      .array-item {
+        background: var(--primary);
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-family: "Consolas", monospace;
+      }
+
+      .new-badge {
+        display: inline-block;
+        background: var(--success);
+        color: white;
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-radius: 10px;
+        margin-left: 10px;
+        vertical-align: middle;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>JavaScript 数组和字符串同名方法对比</h1>
+        <p class="subtitle">全面比较数组和字符串中名称相同但行为可能不同的方法</p>
+      </header>
+
+      <div class="method-category">
+        <h3>📊 同名方法概览</h3>
+        <p>JavaScript 中数组和字符串有以下同名方法：</p>
+        <ul>
+          <li>
+            <strong>at()</strong>
+            <span class="new-badge">ES2022</span>
+            - 通过索引访问元素
+          </li>
+          <li>
+            <strong>concat()</strong>
+            - 连接多个值
+          </li>
+          <li>
+            <strong>includes()</strong>
+            - 检查是否包含某个元素
+          </li>
+          <li>
+            <strong>indexOf()</strong>
+            - 查找元素位置
+          </li>
+          <li>
+            <strong>lastIndexOf()</strong>
+            - 从后向前查找元素位置
+          </li>
+          <li>
+            <strong>slice()</strong>
+            - 提取部分内容
+          </li>
+          <li>
+            <strong>toString()</strong>
+            - 转换为字符串
+          </li>
+          <li>
+            <strong>valueOf()</strong>
+            - 返回原始值
+          </li>
+        </ul>
+      </div>
+
+      <div class="comparison-section">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th width="15%">方法名称</th>
+              <th width="20%">数组版本</th>
+              <th width="20%">字符串版本</th>
+              <th width="22%">数组示例</th>
+              <th width="23%">字符串示例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- at -->
+            <tr>
+              <td class="method-name">
+                at()
+                <span class="new-badge">ES2022</span>
+              </td>
+              <td>
+                <div class="signature">arr.at(index)</div>
+                <p>通过索引访问元素，支持负数</p>
+                <p class="yes">不修改原数组</p>
+              </td>
+              <td>
+                <div class="signature">str.at(index)</div>
+                <p>通过索引访问字符，支持负数</p>
+                <p class="yes">不修改原字符串</p>
+              </td>
+              <td>
+                <div class="example-container">const arr = [1,2,3]; arr.at(1) // 2 arr.at(-1) // 3 arr.at(5) // undefined</div>
+              </td>
+              <td>
+                <div class="example-container">const str = 'Hello'; str.at(1) // 'e' str.at(-1) // 'o' str.at(10) // undefined</div>
+              </td>
+            </tr>
+
+            <!-- concat -->
+            <tr>
+              <td class="method-name">concat()</td>
+              <td>
+                <div class="signature">arr.concat(value1, value2, ...)</div>
+                <p>连接数组，返回新数组</p>
+                <p class="yes">不修改原数组</p>
+              </td>
+              <td>
+                <div class="signature">str.concat(str1, str2, ...)</div>
+                <p>连接字符串，返回新字符串</p>
+                <p class="yes">不修改原字符串</p>
+              </td>
+              <td>
+                <div class="example-container">
+                  [1,2].concat([3,4])
+                  <br />
+                  <span class="code-comment">// [1, 2, 3, 4]</span>
+                </div>
+              </td>
+              <td>
+                <div class="example-container">
+                  'Hello'.concat(' World')
+                  <br />
+                  <span class="code-comment">// "Hello World"</span>
+                </div>
+              </td>
+            </tr>
+
+            <!-- includes -->
+            <tr>
+              <td class="method-name">includes()</td>
+              <td>
+                <div class="signature">arr.includes(value, fromIndex?)</div>
+                <p>检查数组是否包含某个值</p>
+                <p class="yes">严格相等比较</p>
+              </td>
+              <td>
+                <div class="signature">str.includes(searchString, position?)</div>
+                <p>检查字符串是否包含子串</p>
+                <p class="yes">区分大小写</p>
+              </td>
+              <td>
+                <div class="example-container">
+                  [1,2,3].includes(2)
+                  <br />
+                  <span class="code-comment">// true</span>
+                </div>
+              </td>
+              <td>
+                <div class="example-container">
+                  'Hello'.includes('ell')
+                  <br />
+                  <span class="code-comment">// true</span>
+                </div>
+              </td>
+            </tr>
+
+            <!-- indexOf -->
+            <tr>
+              <td class="method-name">indexOf()</td>
+              <td>
+                <div class="signature">arr.indexOf(element, fromIndex?)</div>
+                <p>返回元素首次出现的索引</p>
+                <p class="yes">未找到返回 -1</p>
+              </td>
+              <td>
+                <div class="signature">str.indexOf(searchValue, fromIndex?)</div>
+                <p>返回子串首次出现的索引</p>
+                <p class="yes">未找到返回 -1</p>
+              </td>
+              <td>
+                <div class="example-container">
+                  [1,2,3,2].indexOf(2)
+                  <br />
+                  <span class="code-comment">// 1</span>
+                </div>
+              </td>
+              <td>
+                <div class="example-container">
+                  'hello'.indexOf('l')
+                  <br />
+                  <span class="code-comment">// 2</span>
+                </div>
+              </td>
+            </tr>
+
+            <!-- lastIndexOf -->
+            <tr>
+              <td class="method-name">lastIndexOf()</td>
+              <td>
+                <div class="signature">arr.lastIndexOf(element, fromIndex?)</div>
+                <p>返回元素最后一次出现的索引</p>
+                <p class="yes">从后向前搜索</p>
+              </td>
+              <td>
+                <div class="signature">str.lastIndexOf(searchValue, fromIndex?)</div>
+                <p>返回子串最后一次出现的索引</p>
+                <p class="yes">从后向前搜索</p>
+              </td>
+              <td>
+                <div class="example-container">
+                  [1,2,3,2].lastIndexOf(2)
+                  <br />
+                  <span class="code-comment">// 3</span>
+                </div>
+              </td>
+              <td>
+                <div class="example-container">
+                  'hello'.lastIndexOf('l')
+                  <br />
+                  <span class="code-comment">// 3</span>
+                </div>
+              </td>
+            </tr>
+
+            <!-- slice -->
+            <tr>
+              <td class="method-name">slice()</td>
+              <td>
+                <div class="signature">arr.slice(start?, end?)</div>
+                <p>提取数组片段，返回新数组</p>
+                <p class="yes">不修改原数组</p>
+              </td>
+              <td>
+                <div class="signature">str.slice(start?, end?)</div>
+                <p>提取字符串片段，返回新字符串</p>
+                <p class="yes">不修改原字符串</p>
+              </td>
+              <td>
+                <div class="example-container">
+                  [1,2,3,4,5].slice(1,3)
+                  <br />
+                  <span class="code-comment">// [2, 3]</span>
+                </div>
+              </td>
+              <td>
+                <div class="example-container">
+                  'Hello'.slice(1,4)
+                  <br />
+                  <span class="code-comment">// "ell"</span>
+                </div>
+              </td>
+            </tr>
+
+            <!-- toString -->
+            <tr>
+              <td class="method-name">toString()</td>
+              <td>
+                <div class="signature">arr.toString()</div>
+                <p>将数组转换为字符串</p>
+                <p class="yes">元素用逗号连接</p>
+              </td>
+              <td>
+                <div class="signature">str.toString()</div>
+                <p>返回字符串本身</p>
+                <p class="yes">通常无需调用</p>
+              </td>
+              <td>
+                <div class="example-container">
+                  [1,2,3].toString()
+                  <br />
+                  <span class="code-comment">// "1,2,3"</span>
+                </div>
+              </td>
+              <td>
+                <div class="example-container">
+                  'Hello'.toString()
+                  <br />
+                  <span class="code-comment">// "Hello"</span>
+                </div>
+              </td>
+            </tr>
+
+            <!-- valueOf -->
+            <tr>
+              <td class="method-name">valueOf()</td>
+              <td>
+                <div class="signature">arr.valueOf()</div>
+                <p>返回数组本身</p>
+                <p class="warning">通常无需显式调用</p>
+              </td>
+              <td>
+                <div class="signature">str.valueOf()</div>
+                <p>返回字符串本身</p>
+                <p class="warning">通常无需显式调用</p>
+              </td>
+              <td>
+                <div class="example-container">
+                  [1,2,3].valueOf()
+                  <br />
+                  <span class="code-comment">// [1, 2, 3]</span>
+                </div>
+              </td>
+              <td>
+                <div class="example-container">
+                  'Hello'.valueOf()
+                  <br />
+                  <span class="code-comment">// "Hello"</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="behavior-same">
+        <h3>✅ 行为相同的方法</h3>
+        <p>以下方法在数组和字符串中的行为基本一致：</p>
+        <ul>
+          <li>
+            <strong>at()</strong>
+            - 都支持正负索引访问，越界返回 undefined
+          </li>
+          <li>
+            <strong>concat()</strong>
+            - 都是连接操作，返回新值，不修改原值
+          </li>
+          <li>
+            <strong>includes()</strong>
+            - 都是检查包含性，返回布尔值
+          </li>
+          <li>
+            <strong>indexOf()</strong>
+            - 都是查找位置，返回索引或 -1
+          </li>
+          <li>
+            <strong>lastIndexOf()</strong>
+            - 都是从后向前查找位置
+          </li>
+          <li>
+            <strong>slice()</strong>
+            - 都是提取片段，返回新值
+          </li>
+        </ul>
+      </div>
+
+      <div class="behavior-diff">
+        <h3>⚠️ 行为有差异的方法</h3>
+        <p>以下方法虽然同名，但在细节上有所不同：</p>
+        <ul>
+          <li>
+            <strong>toString()</strong>
+            - 数组会格式化输出，字符串返回本身
+          </li>
+          <li>
+            <strong>valueOf()</strong>
+            - 数组返回数组引用，字符串返回字符串值
+          </li>
+        </ul>
+      </div>
+
+      <div class="test-area">
+        <h2 class="test-title">同名方法实时测试</h2>
+
+        <div class="input-group">
+          <label for="methodSelect">选择方法：</label>
+          <select id="methodSelect">
+            <option value="at">at()</option>
+            <option value="concat">concat()</option>
+            <option value="includes">includes()</option>
+            <option value="indexOf">indexOf()</option>
+            <option value="lastIndexOf">lastIndexOf()</option>
+            <option value="slice">slice()</option>
+            <option value="toString">toString()</option>
+            <option value="valueOf">valueOf()</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="arrayInput">数组输入：</label>
+          <input type="text" id="arrayInput" value="[1, 2, 3, 4, 5]" placeholder="例如：[1, 2, 3]" />
+        </div>
+
+        <div class="input-group">
+          <label for="stringInput">字符串输入：</label>
+          <input type="text" id="stringInput" value="Hello World" placeholder="例如：Hello World" />
+        </div>
+
+        <div class="input-group">
+          <label for="paramInput">方法参数：</label>
+          <input type="text" id="paramInput" placeholder="例如：对于 at(-1) 输入 -1" />
+        </div>
+
+        <button class="btn" onclick="testMethod()">测试方法</button>
+        <button class="btn" onclick="testAllMethods()">测试所有方法</button>
+        <button class="btn" onclick="testAtMethod()">重点测试 at()</button>
+
+        <div class="result-container">
+          <div class="result-title">测试结果：</div>
+          <div id="testResult">选择方法并点击测试</div>
+        </div>
+      </div>
+
+      <div class="highlight">
+        <h3>💡 at() 方法特别说明</h3>
+        <p><strong>1. 负索引支持</strong></p>
+        <p>at() 方法最大的特点是支持负索引，-1 表示最后一个元素，-2 表示倒数第二个，依此类推。</p>
+
+        <p><strong>2. 与方括号语法的区别</strong></p>
+        <p>arr[arr.length - 1] 等价于 arr.at(-1)，但 at() 语法更简洁直观。</p>
+
+        <p><strong>3. 浏览器兼容性</strong></p>
+        <p>at() 是 ES2022 新特性，现代浏览器都支持，但旧版本浏览器可能需要 polyfill。</p>
+
+        <p><strong>4. 越界处理</strong></p>
+        <p>当索引超出范围时，at() 返回 undefined，而不会报错。</p>
+      </div>
+    </div>
+
+    <script>
+      function testMethod() {
+        const method = document.getElementById("methodSelect").value;
+        const arrayInput = document.getElementById("arrayInput").value;
+        const stringInput = document.getElementById("stringInput").value;
+        const paramInput = document.getElementById("paramInput").value;
+        const resultElement = document.getElementById("testResult");
+
+        try {
+          // 解析数组输入
+          let array;
+          try {
+            array = JSON.parse(arrayInput);
+            if (!Array.isArray(array)) {
+              throw new Error("请输入有效的数组");
+            }
+          } catch (e) {
+            resultElement.innerHTML = `<p style="color: var(--danger);">数组格式错误: ${e.message}</p>`;
+            return;
+          }
+
+          // 解析参数
+          const params = paramInput
+            ? paramInput.split(",").map((p) => {
+                p = p.trim();
+                // 尝试转换为数字
+                if (!isNaN(p) && p !== "") {
+                  return Number(p);
+                }
+                // 尝试转换为布尔值
+                if (p === "true") return true;
+                if (p === "false") return false;
+                // 尝试解析为JSON（对于数组参数）
+                try {
+                  return JSON.parse(p);
+                } catch {
+                  return p;
+                }
+              })
+            : [];
+
+          let resultHTML = `<h3>测试 ${method}() 方法</h3>`;
+          resultHTML += `<hr>`;
+
+          // 测试数组版本
+          resultHTML += `<h4>数组版本:</h4>`;
+          resultHTML += `<p><strong>原数组:</strong> ${JSON.stringify(array)}</p>`;
+
+          let arrayResult;
+          try {
+            arrayResult = array[method](...params);
+            resultHTML += `<p><strong>结果:</strong> ${JSON.stringify(arrayResult)}</p>`;
+            resultHTML += `<p><strong>原数组是否改变:</strong> ${JSON.stringify(array) === JSON.stringify(JSON.parse(arrayInput)) ? "否" : "是"}</p>`;
+          } catch (error) {
+            resultHTML += `<p style="color: var(--danger);"><strong>错误:</strong> ${error.message}</p>`;
+          }
+
+          // 测试字符串版本
+          resultHTML += `<h4>字符串版本:</h4>`;
+          resultHTML += `<p><strong>原字符串:</strong> "${stringInput}"</p>`;
+
+          let stringResult;
+          try {
+            stringResult = stringInput[method](...params);
+            resultHTML += `<p><strong>结果:</strong> "${stringResult}"</p>`;
+            resultHTML += `<p><strong>原字符串是否改变:</strong> ${stringInput === document.getElementById("stringInput").value ? "否" : "是"}</p>`;
+          } catch (error) {
+            resultHTML += `<p style="color: var(--danger);"><strong>错误:</strong> ${error.message}</p>`;
+          }
+
+          resultElement.innerHTML = resultHTML;
+        } catch (error) {
+          resultElement.innerHTML = `<p style="color: var(--danger);"><strong>错误:</strong> ${error.message}</p>`;
+        }
+      }
+
+      function testAllMethods() {
+        const arrayInput = document.getElementById("arrayInput").value;
+        const stringInput = document.getElementById("stringInput").value;
+        const resultElement = document.getElementById("testResult");
+
+        try {
+          // 解析数组输入
+          let array;
+          try {
+            array = JSON.parse(arrayInput);
+            if (!Array.isArray(array)) {
+              throw new Error("请输入有效的数组");
+            }
+          } catch (e) {
+            resultElement.innerHTML = `<p style="color: var(--danger);">数组格式错误: ${e.message}</p>`;
+            return;
+          }
+
+          const methods = [
+            { name: "at", params: ["-1"] },
+            { name: "concat", params: ["[6,7]"] },
+            { name: "includes", params: ["3"] },
+            { name: "indexOf", params: ["3"] },
+            { name: "lastIndexOf", params: ["3"] },
+            { name: "slice", params: ["1", "3"] },
+            { name: "toString", params: [] },
+            { name: "valueOf", params: [] },
+          ];
+
+          let resultHTML = `<h3>所有同名方法测试结果</h3>`;
+          resultHTML += `<p><strong>测试数组:</strong> ${JSON.stringify(array)}</p>`;
+          resultHTML += `<p><strong>测试字符串:</strong> "${stringInput}"</p>`;
+          resultHTML += `<hr>`;
+
+          methods.forEach((method) => {
+            resultHTML += `<h4>${method.name}()</h4>`;
+
+            // 解析参数
+            const params = method.params.map((p) => {
+              try {
+                return JSON.parse(p);
+              } catch {
+                return p;
+              }
+            });
+
+            // 测试数组
+            try {
+              const arrayResult = array[method.name](...params);
+              resultHTML += `<p><strong>数组结果:</strong> ${JSON.stringify(arrayResult)}</p>`;
+            } catch (error) {
+              resultHTML += `<p style="color: var(--danger);"><strong>数组错误:</strong> ${error.message}</p>`;
+            }
+
+            // 测试字符串
+            try {
+              const stringResult = stringInput[method.name](...params);
+              resultHTML += `<p><strong>字符串结果:</strong> "${stringResult}"</p>`;
+            } catch (error) {
+              resultHTML += `<p style="color: var(--danger);"><strong>字符串错误:</strong> ${error.message}</p>`;
+            }
+
+            resultHTML += `<br>`;
+          });
+
+          resultElement.innerHTML = resultHTML;
+        } catch (error) {
+          resultElement.innerHTML = `<p style="color: var(--danger);"><strong>错误:</strong> ${error.message}</p>`;
+        }
+      }
+
+      function testAtMethod() {
+        const arrayInput = document.getElementById("arrayInput").value;
+        const stringInput = document.getElementById("stringInput").value;
+        const resultElement = document.getElementById("testResult");
+
+        try {
+          // 解析数组输入
+          let array;
+          try {
+            array = JSON.parse(arrayInput);
+            if (!Array.isArray(array)) {
+              throw new Error("请输入有效的数组");
+            }
+          } catch (e) {
+            resultElement.innerHTML = `<p style="color: var(--danger);">数组格式错误: ${e.message}</p>`;
+            return;
+          }
+
+          let resultHTML = `<h3>at() 方法详细测试</h3>`;
+          resultHTML += `<p><strong>测试数组:</strong> ${JSON.stringify(array)}</p>`;
+          resultHTML += `<p><strong>测试字符串:</strong> "${stringInput}"</p>`;
+          resultHTML += `<hr>`;
+
+          // 测试各种索引情况
+          const testCases = [
+            { index: 0, description: "第一个元素" },
+            { index: 1, description: "第二个元素" },
+            { index: -1, description: "最后一个元素" },
+            { index: -2, description: "倒数第二个元素" },
+            { index: 10, description: "超出正范围" },
+            { index: -10, description: "超出负范围" },
+          ];
+
+          resultHTML += `<h4>数组 at() 测试:</h4>`;
+          testCases.forEach((testCase) => {
+            const result = array.at(testCase.index);
+            resultHTML += `<p><strong>at(${testCase.index})</strong> - ${testCase.description}: ${JSON.stringify(result)}</p>`;
+          });
+
+          resultHTML += `<h4>字符串 at() 测试:</h4>`;
+          testCases.forEach((testCase) => {
+            const result = stringInput.at(testCase.index);
+            resultHTML += `<p><strong>at(${testCase.index})</strong> - ${testCase.description}: "${result}"</p>`;
+          });
+
+          resultHTML += `<div class="highlight" style="margin-top: 20px;">`;
+          resultHTML += `<p><strong>总结:</strong> at() 方法在数组和字符串中的行为完全一致，都支持正负索引，越界时返回 undefined。</p>`;
+          resultHTML += `</div>`;
+
+          resultElement.innerHTML = resultHTML;
+        } catch (error) {
+          resultElement.innerHTML = `<p style="color: var(--danger);"><strong>错误:</strong> ${error.message}</p>`;
+        }
+      }
+
+      // 初始化示例
+      document.addEventListener("DOMContentLoaded", function () {
+        // 设置默认值
+        document.getElementById("arrayInput").value = "[1, 2, 3, 4, 5]";
+        document.getElementById("stringInput").value = "Hello World";
+      });
+
+      //总结
+      // JavaScript 中数组和字符串的同名方法主要有：
+
+      // 完全同名且行为相似的方法：
+      // concat() - 连接操作，返回新值
+
+      // includes() - 检查包含性
+
+      // indexOf() - 查找元素位置
+
+      // lastIndexOf() - 从后向前查找位置
+
+      // slice() - 提取片段
+
+      // 同名但行为有细微差异的方法：
+      // toString()
+
+      // 数组：将元素用逗号连接成字符串
+
+      // 字符串：返回字符串本身
+
+      // valueOf()
+
+      // 数组：返回数组引用
+
+      // 字符串：返回字符串原始值
+
+      // 共同特点：
+      // 所有方法都不修改原值，而是返回新值
+
+      // 参数格式和使用方式基本一致
+
+      // 都是ES标准方法，兼容性良好
+
+      //新增的 at() 方法（ES2022）：
+      // 数组：arr.at(index) - 通过索引访问元素，支持负数
+
+      // 字符串：str.at(index) - 通过索引访问字符，支持负数
+
+      // at() 方法特点：
+      // 支持负索引：-1 表示最后一个元素，-2 表示倒数第二个
+
+      // 越界安全：索引超出范围时返回 undefined，不会报错
+
+      // 语法简洁：比 arr[arr.length - 1] 更直观
+
+      // 行为一致：在数组和字符串中的行为完全相同
+
+      // 完整的同名方法列表（8个）：
+      // at() - 索引访问（ES2022）
+
+      // concat() - 连接操作
+
+      // includes() - 检查包含性
+
+      // indexOf() - 查找位置
+
+      // lastIndexOf() - 反向查找位置
+
+      // slice() - 提取片段
+
+      // toString() - 转换为字符串
+
+      // valueOf() - 返回原始值
+    </script>
+  </body>
+</html>

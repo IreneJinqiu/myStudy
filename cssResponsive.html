@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>响应式设计实用技巧</title>
+    <style>
+      /* CSS变量定义 */
+      :root {
+        --primary-color: #2563eb;
+        --secondary-color: #7c3aed;
+        --accent-color: #f59e0b;
+        --text-color: #1f2937;
+        --bg-color: #f8fafc;
+        --card-bg: #ffffff;
+        --border-radius: 12px;
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s ease;
+
+        /* 间距系统 */
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-5: 1.25rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+        --space-10: 2.5rem;
+        --space-12: 3rem;
+
+        /* 断点变量 */
+        --mobile: 480px;
+        --tablet: 768px;
+        --desktop: 1024px;
+        --wide: 1200px;
+      }
+
+      /* 基础重置和样式 */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        line-height: 1.6;
+        padding: var(--space-4);
+      }
+
+      /* 容器 */
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      /* 标题区域 */
+      .hero {
+        text-align: center;
+        padding: var(--space-12) var(--space-6);
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border-radius: var(--border-radius);
+        margin-bottom: var(--space-8);
+        box-shadow: var(--shadow);
+      }
+
+      .hero h1 {
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        margin-bottom: var(--space-4);
+        font-weight: 800;
+      }
+
+      .hero p {
+        font-size: clamp(1rem, 2vw, 1.25rem);
+        opacity: 0.9;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      /* 响应式网格布局 */
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--space-6);
+        margin: var(--space-8) 0;
+      }
+
+      .feature-card {
+        background: var(--card-bg);
+        padding: var(--space-6);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+      }
+
+      .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 25px -5px rgba(0, 0, 0, 0.15);
+      }
+
+      .feature-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: var(--space-4);
+        color: white;
+        font-size: 1.5rem;
+      }
+
+      /* 响应式导航示例 */
+      .responsive-nav {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: var(--space-4);
+        margin: var(--space-8) 0;
+        box-shadow: var(--shadow);
+      }
+
+      .nav-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+      }
+
+      .logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+      }
+
+      .nav-menu {
+        display: flex;
+        gap: var(--space-4);
+        list-style: none;
+      }
+
+      .nav-menu a {
+        text-decoration: none;
+        color: var(--text-color);
+        padding: var(--space-2) var(--space-3);
+        border-radius: 6px;
+        transition: var(--transition);
+        font-weight: 500;
+      }
+
+      .nav-menu a:hover {
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--primary-color);
+      }
+
+      .nav-toggle {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--text-color);
+      }
+
+      /* 响应式图片示例 */
+      .responsive-image-demo {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: var(--space-6);
+        margin: var(--space-8) 0;
+        box-shadow: var(--shadow);
+      }
+
+      .image-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: var(--space-4);
+        margin-top: var(--space-4);
+      }
+
+      .responsive-img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+      }
+
+      .responsive-img:hover {
+        transform: scale(1.02);
+      }
+
+      /* 容器查询示例 */
+      .container-query-demo {
+        container-type: inline-size;
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: var(--space-6);
+        margin: var(--space-8) 0;
+        box-shadow: var(--shadow);
+      }
+
+      .query-content {
+        display: flex;
+        gap: var(--space-6);
+        align-items: center;
+      }
+
+      .query-content img {
+        width: 120px;
+        height: 120px;
+        object-fit: cover;
+        border-radius: var(--border-radius);
+        flex-shrink: 0;
+      }
+
+      @container (max-width: 500px) {
+        .query-content {
+          flex-direction: column;
+          text-align: center;
+        }
+
+        .query-content img {
+          width: 100%;
+          height: 200px;
+        }
+      }
+
+      /* 响应式表格 */
+      .responsive-table {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: var(--space-6);
+        margin: var(--space-8) 0;
+        box-shadow: var(--shadow);
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+      }
+
+      th,
+      td {
+        padding: var(--space-3) var(--space-4);
+        text-align: left;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      }
+
+      th {
+        background: rgba(37, 99, 235, 0.05);
+        font-weight: 600;
+        color: var(--primary-color);
+      }
+
+      /* 断点指示器 */
+      .breakpoint-indicator {
+        position: fixed;
+        top: var(--space-4);
+        right: var(--space-4);
+        background: var(--primary-color);
+        color: white;
+        padding: var(--space-2) var(--space-3);
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        z-index: 1000;
+        box-shadow: var(--shadow);
+      }
+
+      /* 实用工具类 */
+      .text-responsive {
+        font-size: clamp(1rem, 2vw, 1.25rem);
+      }
+
+      .spacing-responsive {
+        padding: clamp(var(--space-4), 3vw, var(--space-8));
+      }
+
+      /* 代码块样式 */
+      .code-block {
+        background: #1a1b26;
+        color: #c0caf5;
+        padding: var(--space-4);
+        border-radius: var(--border-radius);
+        font-family: "Fira Code", monospace;
+        font-size: 0.875rem;
+        overflow-x: auto;
+        margin: var(--space-4) 0;
+        border: 1px solid #2a2b3c;
+      }
+
+      .code-comment {
+        color: #565f89;
+      }
+      .code-property {
+        color: #7dcfff;
+      }
+      .code-value {
+        color: #9ece6a;
+      }
+      .code-selector {
+        color: #bb9af7;
+      }
+
+      /* 响应式工具展示 */
+      .tools-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: var(--space-6);
+        margin: var(--space-8) 0;
+      }
+
+      .tool-card {
+        background: var(--card-bg);
+        padding: var(--space-6);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+      }
+
+      /* 媒体查询 */
+      @media (max-width: 768px) {
+        .nav-menu {
+          display: none;
+          width: 100%;
+          flex-direction: column;
+          margin-top: var(--space-4);
+        }
+
+        .nav-menu.active {
+          display: flex;
+        }
+
+        .nav-toggle {
+          display: block;
+        }
+
+        .hero {
+          padding: var(--space-8) var(--space-4);
+        }
+      }
+
+      @media (max-width: 480px) {
+        body {
+          padding: var(--space-2);
+        }
+
+        .feature-card {
+          padding: var(--space-4);
+        }
+
+        .features-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* 子网格示例 */
+      .subgrid-demo {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--space-4);
+        margin: var(--space-6) 0;
+      }
+
+      .subgrid-item {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: var(--space-4);
+        border-radius: var(--border-radius);
+        text-align: center;
+      }
+
+      /* 响应式间距演示 */
+      .spacing-demo {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: var(--space-6);
+        margin: var(--space-8) 0;
+        box-shadow: var(--shadow);
+      }
+
+      .spacing-box {
+        background: var(--primary-color);
+        color: white;
+        padding: var(--space-4);
+        border-radius: 6px;
+        margin-bottom: var(--space-4);
+        text-align: center;
+        transition: var(--transition);
+      }
+
+      .spacing-box:hover {
+        transform: scale(1.02);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="breakpoint-indicator" id="breakpointIndicator">桌面端</div>
+
+    <div class="container">
+      <header class="hero">
+        <h1>响应式设计实用技巧</h1>
+        <p>掌握现代响应式网页设计的核心技术和最佳实践</p>
+      </header>
+
+      <!-- 响应式导航示例 -->
+      <section class="responsive-nav">
+        <h2>响应式导航菜单</h2>
+        <p>在不同屏幕尺寸下自动调整布局的导航示例</p>
+
+        <nav class="nav-container">
+          <div class="logo">Logo</div>
+          <button class="nav-toggle" id="navToggle">☰</button>
+          <ul class="nav-menu" id="navMenu">
+            <li><a href="#">首页</a></li>
+            <li><a href="#">产品</a></li>
+            <li><a href="#">服务</a></li>
+            <li><a href="#">关于我们</a></li>
+            <li><a href="#">联系我们</a></li>
+          </ul>
+        </nav>
+      </section>
+
+      <!-- 核心特性网格 -->
+      <section class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <h3>移动优先设计</h3>
+          <p>从小屏幕开始设计，逐步增强到大屏幕，确保移动设备上的最佳体验。</p>
+          <div class="code-block">
+            <span class="code-comment">/* 移动优先的媒体查询 */</span>
+            <br />
+            <span class="code-selector">.element</span>
+            {
+            <br />
+            &nbsp;&nbsp;
+            <span class="code-property">padding</span>
+            :
+            <span class="code-value">1rem</span>
+            ;
+            <br />
+            }
+            <br />
+            <br />
+            @media (
+            <span class="code-property">min-width</span>
+            :
+            <span class="code-value">768px</span>
+            ) {
+            <br />
+            &nbsp;&nbsp;
+            <span class="code-selector">.element</span>
+            {
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;
+            <span class="code-property">padding</span>
+            :
+            <span class="code-value">2rem</span>
+            ;
+            <br />
+            &nbsp;&nbsp;}
+            <br />
+            }
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📐</div>
+          <h3>弹性网格布局</h3>
+          <p>使用CSS Grid和Flexbox创建自适应的布局系统，自动适应不同屏幕尺寸。</p>
+          <div class="code-block">
+            <span class="code-comment">/* 响应式网格 */</span>
+            <br />
+            <span class="code-selector">.grid</span>
+            {
+            <br />
+            &nbsp;&nbsp;
+            <span class="code-property">display</span>
+            :
+            <span class="code-value">grid</span>
+            ;
+            <br />
+            &nbsp;&nbsp;
+            <span class="code-property">grid-template-columns</span>
+            :
+            <span class="code-value">repeat(auto-fit, minmax(250px, 1fr))</span>
+            ;
+            <br />
+            &nbsp;&nbsp;
+            <span class="code-property">gap</span>
+            :
+            <span class="code-value">1rem</span>
+            ;
+            <br />
+            }
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🖼️</div>
+          <h3>响应式图片</h3>
+          <p>使用srcset、sizes属性和picture元素，为不同设备提供合适的图片资源。</p>
+          <div class="code-block">
+            <span class="code-comment">&lt;!-- 响应式图片示例 --&gt;</span>
+            <br />
+            &lt;
+            <span class="code-property">img</span>
+            <span class="code-value">srcset</span>
+            ="small.jpg 480w, medium.jpg 768w, large.jpg 1200w"
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+            <span class="code-value">sizes</span>
+            ="(max-width: 600px) 480px, (max-width: 1200px) 768px, 1200px"
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+            <span class="code-value">src</span>
+            ="fallback.jpg"
+            <span class="code-value">alt</span>
+            ="示例图片"&gt;
+          </div>
+        </div>
+      </section>
+
+      <!-- 容器查询示例 -->
+      <section class="container-query-demo">
+        <h2>容器查询</h2>
+        <p>基于元素容器尺寸而非视口应用样式</p>
+
+        <div class="query-content">
+          <img src="https://picsum.photos/400/300" alt="示例图片" />
+          <div>
+            <h3>自适应内容卡片</h3>
+            <p>这个卡片会根据其容器的宽度自动调整布局。尝试调整浏览器窗口大小或容器宽度来观察效果。</p>
+            <p>在小容器中，图片会移动到顶部并占据全宽；在大容器中，图片和文本会并排显示。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 响应式图片示例 -->
+      <section class="responsive-image-demo">
+        <h2>响应式图片技术</h2>
+        <p>使用现代技术实现图片的智能响应</p>
+
+        <div class="image-container">
+          <img src="https://picsum.photos/400/300?random=1" alt="示例图片1" class="responsive-img" />
+          <img src="https://picsum.photos/400/300?random=2" alt="示例图片2" class="responsive-img" />
+          <img src="https://picsum.photos/400/300?random=3" alt="示例图片3" class="responsive-img" />
+        </div>
+
+        <div class="code-block">
+          <span class="code-comment">/* 响应式图片基础CSS */</span>
+          <br />
+          <span class="code-selector">.responsive-img</span>
+          {
+          <br />
+          &nbsp;&nbsp;
+          <span class="code-property">width</span>
+          :
+          <span class="code-value">100%</span>
+          ;
+          <br />
+          &nbsp;&nbsp;
+          <span class="code-property">height</span>
+          :
+          <span class="code-value">auto</span>
+          ;
+          <br />
+          &nbsp;&nbsp;
+          <span class="code-property">object-fit</span>
+          :
+          <span class="code-value">cover</span>
+          ;
+          <br />
+          &nbsp;&nbsp;
+          <span class="code-property">aspect-ratio</span>
+          :
+          <span class="code-value">4 / 3</span>
+          ;
+          <br />
+          }
+        </div>
+      </section>
+
+      <!-- 实用工具展示 -->
+      <section class="tools-grid">
+        <div class="tool-card">
+          <h3>Clamp() 函数</h3>
+          <p>创建响应式字体大小和间距</p>
+          <div class="code-block">
+            <span class="code-selector">.responsive-text</span>
+            {
+            <br />
+            &nbsp;&nbsp;
+            <span class="code-property">font-size</span>
+            :
+            <span class="code-value">clamp(1rem, 2.5vw, 2rem)</span>
+            ;
+            <br />
+            &nbsp;&nbsp;
+            <span class="code-property">padding</span>
+            :
+            <span class="code-value">clamp(1rem, 3vw, 2rem)</span>
+            ;
+            <br />
+            }
+          </div>
+          <p class="text-responsive">这个文本使用clamp()函数，会根据视口大小自动调整。</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>CSS Grid 子网格</h3>
+          <p>创建复杂的嵌套网格布局</p>
+          <div class="subgrid-demo">
+            <div class="subgrid-item">项目 1</div>
+            <div class="subgrid-item">项目 2</div>
+            <div class="subgrid-item">项目 3</div>
+            <div class="subgrid-item">项目 4</div>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <h3>响应式间距</h3>
+          <p>使用CSS变量和媒体查询创建一致的间距系统</p>
+          <div class="spacing-demo">
+            <div class="spacing-box">间距示例 1</div>
+            <div class="spacing-box">间距示例 2</div>
+            <div class="spacing-box">间距示例 3</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 响应式表格 -->
+      <section class="responsive-table">
+        <h2>响应式表格</h2>
+        <p>在小屏幕上自动添加水平滚动</p>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>产品名称</th>
+                <th>类别</th>
+                <th>价格</th>
+                <th>库存</th>
+                <th>评分</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>智能手机</td>
+                <td>电子产品</td>
+                <td>¥3,999</td>
+                <td>25</td>
+                <td>4.8</td>
+                <td><button>查看</button></td>
+              </tr>
+              <tr>
+                <td>笔记本电脑</td>
+                <td>电子产品</td>
+                <td>¥6,999</td>
+                <td>12</td>
+                <td>4.6</td>
+                <td><button>查看</button></td>
+              </tr>
+              <tr>
+                <td>无线耳机</td>
+                <td>音频设备</td>
+                <td>¥899</td>
+                <td>50</td>
+                <td>4.9</td>
+                <td><button>查看</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      // 响应式设计实用技巧示例
+      // 我将创建一个展示响应式设计高级技巧的交互式页面，包含多种实用技术和最佳实践。
+
+      // 设计思路
+      // 展示响应式图片、布局、导航等核心技巧
+      // 包含现代CSS特性如容器查询、CSS Grid子网格等
+      // 添加交互演示和实时预览
+      // 提供代码示例和最佳实践说明
+
+      // 功能说明
+      // 这个页面展示了以下响应式设计实用技巧：
+
+      // 核心特性
+      // 移动优先设计 - 从小屏幕开始，逐步增强
+      // 弹性网格布局 - 使用CSS Grid自动适应
+      // 响应式图片 - 智能加载合适尺寸的图片
+
+      // 现代CSS技术
+      // 容器查询 - 基于元素容器而非视口的响应式设计
+      // Clamp()函数 - 创建流畅的响应式尺寸
+      // CSS Grid子网格 - 复杂的嵌套布局
+      // CSS变量 - 统一的间距和颜色系统
+
+      // 交互功能
+      // 实时断点指示器 - 显示当前屏幕分类
+
+      // 响应式导航 - 移动端汉堡菜单
+      // 动态间距演示 - 展示clamp()函数效果
+      // 容器查询示例 - 自适应内容布局
+
+      // 实用组件
+      // 响应式表格 - 小屏幕自动水平滚动
+      // 弹性图片网格 - 自动调整图片布局
+      // 工具类展示 - 常用响应式工具代码示例
+
+      // 这个页面本身也是响应式的，您可以通过调整浏览器窗口大小来观察各种技巧的实际效果！
+
+      // 导航菜单切换
+      const navToggle = document.getElementById("navToggle");
+      const navMenu = document.getElementById("navMenu");
+
+      navToggle.addEventListener("click", () => {
+        navMenu.classList.toggle("active");
+      });
+
+      // 断点指示器
+      const breakpointIndicator = document.getElementById("breakpointIndicator");
+
+      function updateBreakpointIndicator() {
+        const width = window.innerWidth;
+
+        if (width < 480) {
+          breakpointIndicator.textContent = "手机端";
+          breakpointIndicator.style.background = "#ef4444";
+        } else if (width < 768) {
+          breakpointIndicator.textContent = "小平板";
+          breakpointIndicator.style.background = "#f59e0b";
+        } else if (width < 1024) {
+          breakpointIndicator.textContent = "平板端";
+          breakpointIndicator.style.background = "#10b981";
+        } else if (width < 1200) {
+          breakpointIndicator.textContent = "桌面端";
+          breakpointIndicator.style.background = "#3b82f6";
+        } else {
+          breakpointIndicator.textContent = "大桌面";
+          breakpointIndicator.style.background = "#8b5cf6";
+        }
+      }
+
+      // 初始化
+      updateBreakpointIndicator();
+      window.addEventListener("resize", updateBreakpointIndicator);
+
+      // 动态间距演示
+      const spacingBoxes = document.querySelectorAll(".spacing-box");
+      spacingBoxes.forEach((box, index) => {
+        const basePadding = 16;
+        const responsivePadding = `clamp(${basePadding}px, ${(index + 2) * 2}vw, ${basePadding * 2}px)`;
+        box.style.padding = responsivePadding;
+        box.textContent += ` - 间距: ${responsivePadding}`;
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div></div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第二十六章：模块",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //为按照模块模式提供必要的封装，ES6之前的模块有时候会使用函数作用域和立即调用函数表达式将模块定义封装在匿名闭包中。
+      //如果把这个模块的返回值赋给一个变量，那么实际上就为模块创建了命名空间。
+      // var Foo = (function () {
+      //   //模块代码
+      //   console.log("模块代码");
+      // })();
+      // //为了暴露公共API，模块IIFE会返回一个对象，其属性就是模块命名空间中的公共成员。
+      // var Foo = (function () {
+      //   //模块代码
+      //   console.log("模块代码");
+      //   return {
+      //     //公共API
+      //     publicAPI: function () {
+      //       console.log("这是公共API");
+      //     },
+      //   };
+      // })();
+      // //还有一种模式“泄漏模块模式”（revealing module pattern）。这种模式只返回一个对象，其属性是私有数据和成员的引用。
+      // var Foo = (function () {
+      //   var privateVariable = "这是私有变量";
+      //   function privateMethod() {
+      //     console.log("这是私有方法");
+      //   }
+      //   return {
+      //     privateVariable: privateVariable,
+      //     privateMethod: privateMethod,
+      //   };
+      // })();
+
+      // //在模块内部可以定义模块，这样可以实现命名空间嵌套。
+      // Foo.baz = (function () {
+      //   console.log("嵌套模块代码");
+      //   return {
+      //     nestedPublicAPI: function () {
+      //       console.log("嵌套模块的公共API");
+      //     },
+      //   };
+      // })();
+      // //为了让模块正确使用外部的值，可以将它们作为参数传给IIFE。
+      // var Bar = "这是外部值";
+      // var Foo = (function (bar) {
+      //   return {
+      //     bar: bar,
+      //   };
+      // })(Bar);
+
+      //因为这里的模块实现其实就是在创建JavaScript对象的实例，所以可以在定义之后再扩展模块。
+      //原始的Foo
+      // var Foo = (function () {
+      //   return {
+      //     bar: "baz",
+      //   };
+      // })();
+      // //无论模块是否存在，配置模块扩展以执行扩展也很有用。
+      // var Foo = (function (FooModule) {
+      //   FooModule.baz = function () {
+      //     console.log(FooModule.bar);
+      //   };
+      //   return FooModule;
+      // })(Foo || {});
+      // console.log(Foo.bar); //输出 "baz"
+      // Foo.baz(); //输出 "baz"
+
+      //无论一个模块在require()中被引用多少次，模块永远是单例。
+      // let a1 = require("./moduleA.js");
+      // let a2 = require("./moduleA.js");
+      // console.log(a1 === a2); // true
+
+      //module.exports对象非常灵活，有多种使用方式。
+      //module.exports导出一个实体
+      // module.exports = "foo";
+      // //导出多个值
+      // module.exports = {
+      //   foo: "foo",
+      //   bar: "bar",
+      // };
+      // //模块的一个主要用途是托管类定义
+      // class A {}
+      // module.exports = A;
+      // var A = require("./moduleA.js");
+      // var a = new A();
+      // //也可以将类实例作为导出值
+      // class B {}
+      // module.exports = new B();
+      // //CommonJs也支持动态依赖
+      // if (condition) {
+      //   var moduleA = require("./moduleA.js");
+      // }
+
+      //Chrome DevTools 查看闭包作用域
+      function createClosure() {
+        const secret = "hidden";
+        return function () {
+          //debugger; // 在这里暂停，查看Scope
+          console.log(secret);
+        };
+      }
+
+      const closureFn = createClosure();
+      closureFn();
+
+      //AMD也支持require和module.exports对象，通过它们可以在AMD模式工厂函数内部定义CommonJS风格的模块。这样可以像请求模块一样请求它们，但AMD加载器会将它们识别为原生AMD结构，而不是模块定义。
+      //define 参数说明
+      //第一个参数：模块的名称，可选。如果省略，模块名称由加载器推断。
+      //第二个参数：依赖项的数组，可选。如果省略，默认依赖项为require、exports和module。
+      //第三个参数：工厂函数，必需。该函数会在模块加载时执行。它的返回值就是模块的导出值。
+      define("moduleA", ["require", "exports"], function (require, exports) {
+        var moduleB = require("moduleB");
+        //stuff是moduleA模块的一个导出成员
+        //doStuff是moduleB模块的一个方法
+        exports.stuff = moduleB.doStuff();
+      });
+      //动态依赖也是通过这种方式支持的
+      define("moduleA", ["require"], function (require) {
+        if (condition) {
+          var moduleB = require("moduleB");
+        }
+      });
+
+      //注意避免全局 define 的命名冲突，可通过模块检测（UMD）解决兼容性问题。
+      (function (root, factory) {
+        if (typeof define === "function" && define.amd) {
+          define(["exports"], factory);
+        } else if (typeof exports === "object") {
+          factory(exports);
+        } else {
+          factory((root.myModule = {}));
+        }
+      })(this, function (exports) {
+        exports.method = function () {
+          console.log("Hello World");
+        };
+      });
+
+      //exports关键字用于声明一个值为命名导出。导出语句必须在模块顶级，不能嵌套在某个块中。
+      //导出变量
+      // export var foo = "foo";
+      // if (condition) {
+      //   //块级作用域
+      //   //不允许添加导出语句
+      //   export var bar = "bar";
+      // }
+
+      //exports甚至可以出现在它要导出的值之前（不推荐，应避免）。
+      // export { foo };
+      // var foo = "foo";
+      //行内命名导出，可以在同一行执行变量声明。
+      // export const bar = "bar";
+      // //变量声明和导出可以不在一行
+      // var baz = "baz";
+      // export { baz };
+
+      // //导出时也可以提供别名，别名必须在export子句的大括号语法中指定。因此，声明值、导出值和为导出值提供别名不能在一行完成。
+      // var qux = "qux";
+      // export { qux as quux };
+
+      //导出多个值是常见操作
+      // var alpha = "alpha";
+      // var beta = "beta";
+      // var gamma = "gamma";
+      // //支持导出多个值
+      // export { alpha, beta, gamma };
+      // //支持导出分组，为部分或全部导出指定别名
+      // export { alpha, beta as b, gamma };
+
+      //每个模块只能有一个默认导出，重复的默认导出会导致SyntaxError。
+      // var foo = "foo";
+      // export default foo;
+      // //ES6模块系统会识别作为别名提供的default关键字。此时，虽然对应的值是使用命名语法导出的，实际上则会认为是默认导出。
+      // var bar = "bar";
+      // export { bar as default };
+      // //等同于
+      // export default bar;
+      //因为命名导出和默认导出并不冲突，所以ES6支持在一个模块中同时定义这两种导出。
+      // var foo = "foo";
+      // export { foo };
+      // var bar = "bar";
+      // export default bar;
+      // //等同于
+      // export { bar as default,foo };
+
+      // 在使用*执行批量导入时，赋值给别名的命名导出就像使用Object.freeze()冻结过一样。
+      // 直接修改导出的值是不可能的，但可以修改导出对象的属性。
+      // 同样也不能给导出的集合添加或删除导出的属性。
+      // 要修改导出的值，必须使用有内部变量的属性访问权限的导出方法。
+      // import foo, * as Foo from "./foo.js";
+      // foo = "new foo"; //错误
+      // Foo.foo = "new foo"; //错误
+      // Foo.bar = "bar"; //正确，可以修改导出对象的属性
+
+      //命名导出可以使用*批量获取并赋值给保存导出集合的别名，而无须列出每个标识符。
+      // const foo = "foo",
+      //   bar = "bar",
+      //   baz = "baz";
+      // export { foo, bar, baz };
+
+      // import * as Foo from "./foo.js";
+      // console.log(Foo.foo); // "foo"
+      // console.log(Foo.bar); // "bar"
+      // console.log(Foo.baz); // "baz"
+
+      //要指名导入，需要把标识符放在import子句中，使用import子句为导入的值指定别名。
+      // import { foo, bar, baz as myBaz } from "./foo.js";
+      // console.log(foo); // "foo"
+      // console.log(bar); // "bar"
+      // console.log(myBaz); // "baz"
+
+      // import "./foo.js"; //仅执行模块代码，但不导入任何值。
+
+      //默认导出就好像整个模块就是导出值一样。使用default关键字并提供别名来导入。
+      //可以不使用大括号，此时指定的标识符就是默认导出的别名。
+      import { default as foo } from "./foo.js";
+      //等同于
+      import foo from "./foo.js";
+
+      //如果模块同时导出了命名导出和默认导出，则可以在import语句中同时取得它们。可以依次列出特定导出的标识符来取得，也可以使用*来取得。
+      import { foo, bar, baz as myBaz, default as fooDefault } from "./foo.js";
+      import foo, * as Foo from "./foo.js";
+
+      // // ✅ 推荐的项目入口结构
+      // // src/index.js
+
+      // // 1. 工具函数 - 选择性重导出
+      // export { debounce, throttle, formatDate } from "./utils/helpers.js";
+
+      // // 2. 组件 - 重命名避免冲突
+      // export { Button as PrimaryButton } from "./components/Button.js";
+      // export { Button as SecondaryButton } from "./components/SpecialButton.js";
+
+      // // 3. 服务 - 默认导出转为命名导出
+      // export { default as httpService } from "./services/http.js";
+      // export { default as authService } from "./services/auth.js";
+
+      // // 4. 类型定义 - 直接重导出
+      // export * from "./types/index.js";
+
+      // // 5. 主应用 - 保留为默认导出
+      // export { default } from "./App.js";
+
+      // ES6模块与Worker实例完全兼容。
+      // 在实例化时，可以给工作者传入一个指向模块文件的路径，与传入常规脚本文件一样。
+      // Worker构造函数接收第二个参数，用于说明传入的是模块文件。
+      //第二个参数是一个选项对象，其中type属性指定为"classic"或"module"。默认值是"classic"。
+      const scriptWorker = new Worker("scriptWorker.js", {
+        type: "classic",
+      });
+      const moduleWorker = new Worker("moduleWorker.js", {
+        type: "module",
+      });
+    </script>
+
+    <!-- <script type="module">
+      //模块可以嵌入在网页中，也可以作为外部文件引入。
+    </script>
+    <script type="module" src="module.js"></script> -->
+  </body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      body {
+        background-color: #000;
+        width: 100%;
+        height: 100%;
+      }
+      h1 {
+        margin: 0;
+        color: #fff;
+      }
+
+      div.header {
+        box-sizing: border-box;
+        height: 80px;
+        line-height: 80px;
+      }
+
+      header {
+        text-indent: 10px;
+      }
+
+      div.main {
+        /* height: calc(100% - 94px); */
+        /* margin-top: 10px; */
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+      }
+
+      nav.nav {
+        width: 300px;
+        height: 100%;
+        min-height: 804px;
+        /* 当标题内容过多时会导致屏幕右侧出现滚动条，而iframe也自带滚动条，双滚动条太难看了，所以决定改版，放弃iframe。
+        使用链接跳转的方法做博客框架。参考：https://panjiachen.github.io/vue-element-admin-site/zh/guide/#%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84
+        使用开源的博客框架vuePress。 */
+        /* overflow-y: scroll; */
+        /* bottom: 0; */
+        background-color: #f7f7f7;
+      }
+
+      nav.nav h2 {
+        text-indent: 10px;
+      }
+
+      nav ul > li {
+        /* list-style: none; */
+        margin: 10px auto;
+        cursor: pointer;
+      }
+
+      nav ul > li.active {
+        font-weight: bold;
+        color: red;
+      }
+
+      div.article {
+        width: 82%;
+        /* height: 100%; */
+        /* min-width: 800px; */
+        margin-left: 4px;
+        background-color: #f7f7f7;
+      }
+
+      article {
+        /* height: 100%; */
+        /* color: red !important; */
+      }
+
+      iframe {
+        width: 100%;
+        height: 100%;
+        min-height: 874px;
+        /* z-index: 2; */
+      }
+    </style>
+  </head>
+  <body>
+    <div class="containerBox">
+      <div class="header">
+        <header>
+          <h1>木木的学习笔记</h1>
+        </header>
+      </div>
+      <div class="main">
+        <nav class="nav">
+          <!-- 目录结构如下 -->
+          <!-- <div>
+            <h2>HTML</h2>
+          </div>
+          <div>
+            <h2>CSS</h2>
+            <div>
+              <ul>
+                <li class="catalogue" data-src="./css_selector.html">css选择器的继承性</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <h2>Dom</h2>
+            <div>
+              <ul>
+                <li class="catalogue" data-src="./dom_data_type.html">DOM基本数据类型</li>
+                <li class="catalogue" data-src="./dom_search_element.html">DOM查找元素的方法总结</li>
+                <li class="catalogue" data-src="./dom_addEventListener.html">addEventListener</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <h2>JavaScript</h2>
+            <div>
+              <ul>
+                <li class="catalogue active" data-src="./javascript_history.html">JavaScript的发展史</li>
+              </ul>
+            </div>
+          </div> -->
+        </nav>
+        <div class="article">
+          <article>
+            <!-- JavaScript跨域？ 外部网站不能直接跳转知乎 -->
+            <!-- <iframe src="https://zhuanlan.zhihu.com/p/81271098" frameborder="0" title="JavaScript 的发展史"></iframe> -->
+            <!-- 浏览器可以打开，iframe直接访问mhtml文件不行 -->
+            <!-- <iframe src="./JavaScript_history_zhihu.mhtml" frameborder="0" title="JavaScript 的发展史"></iframe> -->
+            <!-- 竟然可以访问，这样不涉及跨域吗 -->
+            <!-- <iframe src="http://www.cnblogs.com/Contents/MHtml/mhtmltest.mht" frameborder="0" title="测试"></iframe> -->
+
+            <!-- 点击目录，js动态切换iframe中的src属性 -->
+            <iframe src="" frameborder="0" title="notes"></iframe>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      var dom = document;
+      //目录数据
+      //默认展示的文章 active
+      var catalogueList = [
+        {
+          first_level_directory: "HTML",
+          second_level_directory: [
+            { title: "标签元素", class: "catalogue", src: "./form.html" },
+            { title: "使用<a>标签的 download 属性将 <canvas> 保存为 PNG 格式", class: "catalogue", src: "./a.html" },
+            { title: "图表-电子病历", class: "catalogue", src: "./chartsEMR.html" },
+            { title: "图表-运动记录", class: "catalogue", src: "./chartsSport.html" },
+            { title: "7个可以增强用户体验的属性", class: "catalogue", src: "./attribute.html" },
+          ],
+        },
+        {
+          first_level_directory: "CSS",
+          second_level_directory: [
+            { title: "css选择器", class: "catalogue", src: "./css_select.html" },
+            { title: "css样式的继承性", class: "catalogue", src: "./css_property.html" },
+            { title: "css使用技巧总结", class: "catalogue", src: "./css_use.html" },
+            { title: "scss语法", class: "catalogue", src: "./scss.html" },
+            { title: "css动画", class: "catalogue", src: "./animate.html" },
+          ],
+        },
+        {
+          first_level_directory: "Dom",
+          second_level_directory: [
+            { title: "DOM基本数据类型", class: "catalogue", src: "./dom_data_type.html" },
+            { title: "DOM查找元素的方法总结", class: "catalogue", src: "./dom_search_element.html" },
+            { title: "addEventListener", class: "catalogue", src: "./dom_addEventListener.html" },
+            { title: "console的使用", class: "catalogue", src: "./console.html" },
+          ],
+        },
+        {
+          first_level_directory: "JavaScript",
+          second_level_directory: [
+            { title: "JavaScript的发展史", class: "catalogue", src: "./javascript_history.html" },
+            { title: "变量和模板字面量标签函数", class: "catalogue", src: "./javascript_var.html" },
+            { title: "符号Symbol", class: "catalogue", src: "./symbol.html" },
+            { title: "循环", class: "catalogue", src: "./for.html" },
+            { title: "JavaScript中如何获取脚本内容的cryptographic hash", class: "catalogue", src: "./cryptographic.html" },
+            { title: "闭包", class: "catalogue", src: "./bibao.html" },
+            { title: "call apply bind", class: "catalogue", src: "./apply.html" },
+            { title: "Date", class: "catalogue", src: "./date.html" },
+            { title: "字符串", class: "catalogue active", src: "./str.html" },
+          ],
+        },
+      ];
+
+      window.onload = (event) => {
+        //动态加载导航目录
+        catalogueList.forEach((element) => {
+          var navBox = dom.getElementsByClassName("nav")[0];
+          //一级目录
+          let newDiv1 = dom.createElement("div");
+          let newH2 = dom.createElement("h2");
+          newH2.appendChild(dom.createTextNode(element.first_level_directory));
+          newDiv1.appendChild(newH2);
+          navBox.appendChild(newDiv1);
+
+          if (element.second_level_directory.length > 0) {
+            //二级目录
+            //undo 代码优化 使用``代码片段来简化 innerHTML
+            let newDiv2 = dom.createElement("div");
+            let newUl = dom.createElement("ul");
+            element.second_level_directory.forEach((ele) => {
+              let newLi = dom.createElement("li");
+              newLi.appendChild(dom.createTextNode(ele.title));
+              newLi.setAttribute("class", ele.class);
+              newLi.setAttribute("data-src", ele.src);
+              newUl.appendChild(newLi);
+              //检查是否是默认展示的文章
+              if (ele.class === "catalogue active") {
+                //重置iframe路由
+                changeIframe(ele.src, ele.title);
+              }
+            });
+            newDiv2.appendChild(newUl);
+            newDiv1.appendChild(newDiv2);
+          }
+        });
+
+        //动态切换导航目录样式
+        //var catalogue = dom.getElementsByClassName("nav.nav li.catalogue");
+        //catalogue.forEach is not a function
+        var catalogueNodeList = dom.querySelectorAll("nav.nav li.catalogue");
+        catalogueNodeList.forEach((element) => {
+          element.addEventListener("click", changeArticle, false);
+        });
+
+        function changeArticle(e) {
+          //重置所有目录样式
+          catalogueNodeList.forEach((element) => {
+            element.setAttribute("class", "catalogue");
+          });
+          //console.dir(e);
+          //获取点击的目录li
+          var ele = e.srcElement;
+          //修改当前目录样式
+          ele.setAttribute("class", "catalogue active");
+          var articleSrc = ele.getAttribute("data-src");
+          var articleTitle = ele.textContent;
+          console.log(ele.textContent); //object
+          //console.log(ele.value); //0
+          changeIframe(articleSrc, articleTitle);
+        }
+
+        //重置iframe路由
+        function changeIframe(src, title) {
+          //获取文章链接并设置iframe链接
+          var iframeBox = dom.getElementsByTagName("iframe")[0];
+          iframeBox.setAttribute("src", src);
+          iframeBox.setAttribute("title", title);
+        }
+      };
+    </script>
+  </body>
+</html>

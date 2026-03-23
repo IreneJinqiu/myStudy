@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+  </head>
+  <body>
+    <div class="container">
+      <form id="form" name="myForm">
+        <!-- 选择框列表 select 列表 -->
+        <select name="mySelect" id="mySelect" multiple title="请选择">
+          <option value="1">a</option>
+          <option value="2">b</option>
+          <option value="3">c</option>
+          <option value="">d</option>
+          <option>e</option>
+        </select>
+      </form>
+    </div>
+    <script>
+      //给select列表添加option的3种方式
+      let select = document.getElementById("mySelect");
+      // DOM方法
+      let option = document.createElement("option");
+      //option.appendChild(document.createTextNode("新增的选项"));
+      //option.setAttribute("value", "newValue");
+      option.text = "新增的选项1";
+      option.value = "newValue1";
+      select.appendChild(option);
+      // 使用Option构造函数
+      let option2 = new Option("新增的选项2", "newValue2");
+      select.appendChild(option2);
+      // 使用选择框的add()方法
+      let option3 = new Option("新增的选项3", "newValue3");
+      //添加到指定索引位置
+      //select.add(option3, select.options[0]);
+      // 添加到末尾
+      select.add(option3, undefined); //最佳方案
+
+      // 循环移除所有项
+      // 你提供的代码片段中使用了错误的循环方式来删除选择框的所有选项，这是导致无法完全删除所有选项的原因。
+      // 动态集合变化：select.options 是一个动态的 HTMLCollection，当你删除选项时，这个集合会实时变化
+      // 循环变量与操作不匹配：虽然你遍历了 option，但每次都删除索引为 0 的选项
+      // 长度变化导致循环提前结束：随着选项被删除，集合长度减少，可能导致循环提前结束
+      // for (let option of select.options) {
+      //   select.remove(0);
+      //   console.log(select.options.length);
+      // }
+
+      // 推荐方式1：反向循环
+      function removeAllOptions1() {
+        for (let i = select.options.length - 1; i >= 0; i--) {
+          select.remove(i);
+        }
+      }
+
+      // 推荐方式2：while循环
+      function removeAllOptions2() {
+        while (select.options.length > 0) {
+          //移除第一项会自动将所有选项向前移一位。
+          select.remove(0);
+        }
+      }
+
+      // 推荐方式3：直接设置长度
+      function removeAllOptions3() {
+        select.options.length = 0;
+      }
+
+      // 方法4：使用 removeAll() 方法（如果支持）
+      function removeAllOptions4() {
+        select.innerHTML = "";
+      }
+
+      // 测试
+      console.log("删除前选项数量:", select.options.length);
+      //removeAllOptions4();
+      console.log("删除后选项数量:", select.options.length);
+    </script>
+  </body>
+</html>

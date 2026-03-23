@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <style>
+      * {
+        border: 1px solid yellowgreen;
+        margin: 20px;
+        padding: 20px;
+      }
+      /* 没有指定父级 */
+      p:first-of-type {
+        color: red;
+      }
+      /* 指定父级为div.testP */
+      div.testP > p:first-of-type {
+        color: green;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <article>html元素层层嵌套，父子关系都是相对的。</article>
+      <div class="testP">
+        testP
+        <div>
+          testP的子代div
+          <p>testP的后代p</p>
+        </div>
+        <p>testP的子代p</p>
+      </div>
+    </div>
+  </body>
+</html>

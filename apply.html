@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>call，apply，bind</h1>
+      <div>
+        <button class="test">测试</button>
+      </div>
+    </div>
+    <script>
+      function sum(a, b) {
+        console.log(this.value + a + b);
+      }
+
+      const obj = { value: 10 };
+
+      //call接受多个参数列表，第一个参数是 this 的指向对象，后续参数依次作为函数的实参。
+      sum.call(obj, 20, 30); // 输出 60（this 指向 obj，参数 20 和 30 传递给 a 和 b）
+
+      //apply接受一个参数数组，第一个参数是 this 的指向对象，第二个参数是包含所有实参的数组或类数组对象。
+      sum.apply(obj, [20, 30]); // 输出 60（参数数组  传递给 a 和 b）
+
+      const arr = [1, 2, 3];
+      //apply处理类数组对象（如 NodeList、arguments）时更方便。
+      console.log(Math.max.apply(null, arr)); // 输出 3（将数组展开为参数列表）
+
+      //apply 可以直接处理类数组对象（如 arguments、NodeList），而 call 需要手动展开参数。
+      function logArgs() {
+        console.log(arguments);
+        //截取数组 slice，返回截取的数组。
+        console.log(this.name, Array.prototype.slice.call(arguments));
+      }
+      const obj2 = { name: "Alice" };
+      logArgs.call(obj2, 1, 2, 3);
+      logArgs.apply(obj2, [1, 2, 3]);
+
+      //调用一个对象的方法，并以另一个对象替换当前对象（改变this指向）
+      //通过call，apply间接调用函数
+      function fna() {
+        this.name = "a";
+        this.introduce = function () {
+          console.log(this.name);
+        };
+      }
+
+      function fnb() {
+        this.name = "b";
+      }
+
+      let a1 = new fna();
+      let b1 = new fnb();
+      //对对象b1调用a1的introduce方法
+      a1.introduce.call(b1);
+
+      const obj3 = { name: "Alice" };
+      function greet() {
+        console.log(`Hello,${this.name}`);
+      }
+      const boundGreet = greet.bind(obj3);
+      boundGreet(); // 输出 "Hello, Alice"
+
+      function fn(y, z) {
+        console.log(arguments); // 2 3
+        console.log(this.x);
+        console.log(y);
+        console.log(z);
+        return this.x + y;
+      }
+      //bind可固定部分参数，生成新函数供后续使用
+      var test = fn.bind({ x: 1 }, 2); //  x=1 y=2 z=undefined
+      console.log(test(3)); //z = 3
+
+      //预设参数与柯里化
+      function add(a, b) {
+        return a + b;
+      }
+      //bind可固定部分参数，生成新函数供后续使用
+      const newAdd = add.bind(null, 5);
+      console.log(newAdd(3)); // 输出 8（等价于 add(5, 3)）
+
+      //事件处理与类方法绑定
+      //在事件处理函数中确保 this 指向正确实例
+      class Button {
+        constructor() {
+          this.text = "Click me";
+          this.newHandleClick = this.handleClick.bind(this); // 绑定 this
+          //如果不使用 .bind(this)，当 handleClick 被作为事件监听器调用时，this 会指向触发事件的元素（即 <button>），而不是 Button 实例，从而导致 this.text 为 undefined。
+          document.querySelector("button.test").addEventListener("click", this.newHandleClick);
+
+          //利用了箭头函数不绑定自己的 this 的特性，直接继承外层作用域的 this，也达到了相同的效果。
+          //document.querySelector("button.test").addEventListener("click", () => {this.handleClick();});
+        }
+        handleClick() {
+          console.log(this.text);
+        }
+      }
+
+      let testButton = new Button();
+      //点击button也可以输出 "Click me"
+      testButton.handleClick(); // 正确输出 "Click me"
+
+      //bind 的预设参数与后续调用的参数按顺序合并。
+      function log(a, b, c) {
+        console.log(a, b, c);
+      }
+      const boundLog = log.bind(null, 1, 2);
+      boundLog(3); // 输出 1, 2, 3
+      boundLog(3, 4); // 输出 1, 2, 4（预设参数覆盖）
+
+      //若通过 new 调用 bind 返回的函数，其 this 值会被忽略，但仍会继承原函数的原型链。
+      function Person(name) {
+        console.log(name);
+        console.log(this.name);
+      }
+      //const BoundPerson = Person.bind(null, "Alice");
+      const BoundPerson = Person.bind({ name: "test" }, "Alice");
+      BoundPerson();
+      //const person = new BoundPerson(); // name 为 "Alice"
+
+      //以下是一个简化的 bind 实现，包含 this 绑定、参数合并和原型链处理：
+      // 关键步骤：
+      // 保存原函数和预设参数。
+      // 创建新函数，合并预设参数与后续参数。
+      // 处理 new 调用时的 this 指向。
+      // 继承原函数的原型链以支持继承。
+      Function.prototype.myBind = function (context) {
+        const self = this;
+        const args = Array.prototype.slice.call(arguments, 1);
+        const bound = function () {
+          const newArgs = args.concat(Array.prototype.slice.call(arguments));
+          return self.apply(this instanceof bound ? this : context, newArgs);
+        };
+        // 继承原函数的原型链
+        bound.prototype = Object.create(self.prototype);
+        return bound;
+      };
+
+      //caller是JavaScript中函数对象的一个属性，它指向调用当前函数的函数。
+      //在函数内部，可以通过caller属性获取调用者的信息。
+      //如果函数是在全局作用域中被调用的，caller属性将返回null。
+      function outerFunction() {
+        innerFunction();
+      }
+
+      function innerFunction() {
+        console.log(innerFunction.caller); // 输出outerFunction的源代码
+      }
+
+      outerFunction();
+      console.log(outerFunction.caller); //null
+
+      //super是JavaScript中的一个关键字，用于在子类中访问父类的构造函数、属性和方法。
+      // 它在ES6引入的class语法中扮演着重要的角色，使得面向对象编程的继承机制更加清晰和简洁。
+      // 在子类的构造函数中，必须使用super()来调用父类的构造函数，以确保父类得到正确的初始化。
+      // super()必须在子类构造函数中使用this关键字之前调用。
+      class Animal {
+        constructor(name) {
+          this.name = name;
+        }
+        speak() {
+          console.log("Animal makes a sound.");
+        }
+        static info() {
+          console.log("This is an animal.");
+        }
+      }
+
+      class Dog extends Animal {
+        constructor(name, breed) {
+          // 调用父类的构造函数
+          super(name);
+          this.breed = breed;
+        }
+        //在子类的方法中，可以使用super.methodName()来调用父类的同名方法，这允许子类在扩展父类方法的同时，保留父类的行为。
+        speak() {
+          super.speak(); // 调用父类的speak方法
+          console.log("Dog barks.");
+        }
+        //super也可以用于调用父类的静态方法。
+        static info() {
+          super.info(); // 调用父类的静态方法
+          console.log("This is a dog.");
+        }
+      }
+
+      //JavaScript 剩余操作符（Rest Operator）是一种使用三个点 ... 的语法，主要用于在函数参数或解构赋值中收集不确定数量的参数或对象属性，并将它们合并成一个数组或对象。
+      //函数参数收集：在函数定义中，剩余操作符允许接收任意数量的参数，并将它们收集到一个数组中。这对于处理不确定数量的参数非常有用。
+      function sum(a, b, ...args) {
+        console.log(args.length); // 输出传入参数的个数
+        let s = a + b;
+        if (args.length > 0) {
+          // 检查是否有额外参数
+          args.forEach((i) => (s += i));
+        }
+        return s;
+      }
+
+      sum(1, 2, 3, 4, 5); // 结果为15，因为所有参数都被累加
+
+      // 数组解构
+      let array = [1, 2, 3, 4];
+      let [aa, bb, ...rest] = array;
+      console.log(aa); // 1
+      console.log(bb); // 2
+      console.log(rest); //[3, 4]
+
+      // 对象解构
+      let obj4 = { a: 1, b: 2, c: 3, d: 4 };
+      let { a, b, ...others } = obj4;
+      console.log(a); // 1
+      console.log(b); // 2
+      console.log(others); // { c: 3, d: 4 }
+
+      //扩展运算符用于将数组元素或对象属性展开到某个地方。它也可以用于将字符串展开为字符数组。扩展运算符同样使用三个点号 `...` 表示。
+
+      const arr1 = [1, 2, 3];
+      const arr2 = [...arr1, 4, 5];
+      console.log(arr2); // 输出: [1, 2, 3, 4, 5]
+
+      const obj11 = { foo: "bar", x: 42 };
+      const obj22 = { foo: "baz", y: 13 };
+      const clonedObj = { ...obj11 };
+      const mergedObj = { ...obj11, ...obj22 };
+      console.log(clonedObj); // 输出: { foo: 'bar', x: 42 }
+      console.log(mergedObj); // 输出: 属性覆盖{ foo: 'baz', x: 42, y: 13 }
+
+      const str = "hello";
+      const chars = [...str];
+      console.log(chars); // 输出: ['h', 'e', 'l', 'l', 'o']
+
+      function Person(name) {
+        this.name = name; // this 指向新创建的对象
+      }
+
+      const person = new Person("Alice"); // 创建一个新对象
+      console.log(person.name); // 输出 "Alice"
+    </script>
+  </body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div>
+        <!-- 
+        浏览器兼容性说明
+XMLHttpRequest:
+
+IE 7+ 及所有现代浏览器原生支持
+IE 5-6 需要使用 ActiveXObject
+Fetch API:
+
+Chrome 42+, Firefox 39+, Edge 14+, Safari 10+
+IE 不支持
+实际项目建议:
+
+现代项目可以直接使用 fetch
+需要支持老浏览器时使用 XMLHttpRequest
+可以使用 polyfill 来增强兼容性
+大多数现代浏览器（2010年后）都支持 Ajax 技术，除非你需要支持非常老的浏览器（如 IE 6 及以下），否则不需要过于担心兼容性问题。
+         -->
+      </div>
+    </div>
+    <script>
+      // 检测基本 XMLHttpRequest 支持
+      function supportsXMLHttpRequest() {
+        return typeof XMLHttpRequest !== "undefined";
+      }
+
+      // 检测 ActiveXObject（IE 老版本）
+      function supportsActiveXObject() {
+        try {
+          new ActiveXObject("Microsoft.XMLHTTP");
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // 综合检测 XMLHttpRequest 支持
+      function supportsAjax() {
+        return supportsXMLHttpRequest() || supportsActiveXObject();
+      }
+
+      // 使用示例
+      if (supportsAjax()) {
+        console.log("浏览器支持 Ajax");
+      } else {
+        console.log("浏览器不支持 Ajax");
+      }
+
+      //创建兼容的 XMLHttpRequest 对象
+      function createXMLHttpRequest() {
+        if (typeof XMLHttpRequest !== "undefined") {
+          // 现代浏览器
+          return new XMLHttpRequest();
+        } else if (typeof ActiveXObject !== "undefined") {
+          // IE 老版本
+          try {
+            return new ActiveXObject("Msxml2.XMLHTTP");
+          } catch (e) {
+            try {
+              return new ActiveXObject("Microsoft.XMLHTTP");
+            } catch (e) {
+              return null;
+            }
+          }
+        }
+        return null;
+      }
+
+      // 使用示例
+      var xhr = createXMLHttpRequest();
+      if (xhr) {
+        console.log("成功创建 XMLHttpRequest 对象");
+      } else {
+        console.log("无法创建 XMLHttpRequest 对象");
+      }
+
+      //检测 Fetch API 支持
+      // 检测 Fetch API 支持
+      function supportsFetch() {
+        return typeof fetch !== "undefined" && typeof Headers !== "undefined";
+      }
+
+      // 使用示例
+      if (supportsFetch()) {
+        console.log("浏览器支持 Fetch API");
+      } else {
+        console.log("浏览器不支持 Fetch API");
+      }
+
+      //综合检测函数
+      // 完整的 Ajax 支持检测
+      function detectAjaxSupport() {
+        const support = {
+          xhr: false,
+          fetch: false,
+          activeX: false,
+        };
+
+        // 检测 XMLHttpRequest
+        if (typeof XMLHttpRequest !== "undefined") {
+          support.xhr = true;
+        }
+
+        // 检测 Fetch API
+        if (typeof fetch !== "undefined" && typeof Headers !== "undefined") {
+          support.fetch = true;
+        }
+
+        // 检测 ActiveXObject (IE)
+        if (typeof ActiveXObject !== "undefined") {
+          try {
+            new ActiveXObject("Microsoft.XMLHTTP");
+            support.activeX = true;
+          } catch (e) {
+            // 不支持
+          }
+        }
+
+        return support;
+      }
+
+      // 使用示例
+      const ajaxSupport = detectAjaxSupport();
+      console.log("Ajax 支持情况:", ajaxSupport);
+
+      if (ajaxSupport.xhr || ajaxSupport.activeX || ajaxSupport.fetch) {
+        console.log("浏览器支持 Ajax");
+      } else {
+        console.log("浏览器不支持 Ajax");
+      }
+
+      //实用的 Ajax 兼容函数
+      // 创建一个兼容的 Ajax 请求函数
+      function makeAjaxRequest(url, callback) {
+        // 优先使用 Fetch API
+        if (typeof fetch !== "undefined") {
+          fetch(url)
+            .then((response) => response.text())
+            .then((data) => callback(null, data))
+            .catch((error) => callback(error, null));
+          return;
+        }
+
+        // 使用 XMLHttpRequest
+        var xhr = createXMLHttpRequest();
+        if (!xhr) {
+          callback(new Error("Ajax not supported"), null);
+          return;
+        }
+
+        xhr.open("GET", url, true);
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4) {
+            if (xhr.status === 200) {
+              callback(null, xhr.responseText);
+            } else {
+              callback(new Error("Request failed with status: " + xhr.status), null);
+            }
+          }
+        };
+        xhr.send();
+      }
+
+      // 使用示例
+      makeAjaxRequest("https://api.example.com/data", function (error, data) {
+        if (error) {
+          console.error("请求失败:", error.message);
+        } else {
+          console.log("请求成功:", data);
+        }
+      });
+
+      //简化的现代检测方法
+      // 现代浏览器检测（ES6+）
+      const isAjaxSupported = () => {
+        return "XMLHttpRequest" in window || "ActiveXObject" in window || "fetch" in window;
+      };
+
+      // 更严格的检测
+      const isModernAjaxSupported = () => {
+        return typeof fetch !== "undefined" && typeof Promise !== "undefined";
+      };
+
+      console.log("Ajax 支持:", isAjaxSupported());
+      console.log("现代 Ajax 支持:", isModernAjaxSupported());
+    </script>
+  </body>
+</html>

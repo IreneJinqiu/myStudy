@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTML中支持title属性的标签及其优化显示</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        color: #333;
+        line-height: 1.6;
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 15px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        p {
+          /* text-indent: 2rem; */
+          /* text-align: left; */
+          color: #7f8c8d;
+          max-width: 800px;
+          margin: 0 auto;
+          font-size: 1.1rem;
+        }
+      }
+
+      h1 {
+        color: #2c3e50;
+        margin-bottom: 15px;
+        font-size: 2.5rem;
+      }
+
+      .category {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      }
+
+      .category-title {
+        color: #3498db;
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-size: 1.8rem;
+      }
+
+      .tag-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+      }
+
+      .tag-card {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.3s ease;
+        border-left: 5px solid #3498db;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .tag-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .tag-name {
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 12px;
+        font-size: 1.3rem;
+      }
+
+      .tag-desc {
+        color: #7f8c8d;
+        margin-bottom: 15px;
+        font-size: 1rem;
+      }
+
+      .tag-example {
+        background: #eef2f7;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 15px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        border-left: 3px solid #3498db;
+      }
+
+      .demo-area {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        margin-top: 40px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      }
+
+      .demo-title {
+        color: #3498db;
+        margin-bottom: 25px;
+        font-size: 1.8rem;
+      }
+
+      .demo-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+        margin-bottom: 30px;
+      }
+
+      .demo-item {
+        padding: 18px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        text-align: center;
+        min-width: 140px;
+        transition: all 0.3s;
+        cursor: pointer;
+        position: relative;
+        border: 2px solid transparent;
+      }
+
+      .demo-item:hover {
+        background: #e3f2fd;
+        border-color: #3498db;
+      }
+
+      /* 自定义tooltip样式 */
+      .custom-tooltip {
+        position: absolute;
+        background: rgba(0, 0, 0, 0.85);
+        color: white;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        z-index: 1000;
+        max-width: 300px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        transition: opacity 0.3s, transform 0.3s;
+        pointer-events: none;
+        transform: translateY(10px);
+      }
+
+      .custom-tooltip.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .custom-tooltip::after {
+        content: "";
+        position: absolute;
+        top: -6px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-width: 0 6px 6px 6px;
+        border-style: solid;
+        border-color: transparent transparent rgba(0, 0, 0, 0.85) transparent;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 40px;
+        padding: 25px;
+        color: #7f8c8d;
+        font-size: 1rem;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 15px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      }
+
+      .note {
+        background: #fff8e1;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 25px;
+        border-left: 5px solid #ffc107;
+        font-size: 1rem;
+      }
+
+      .tooltip-controls {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .tooltip-btn {
+        padding: 10px 20px;
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.3s;
+        font-size: 1rem;
+      }
+
+      .tooltip-btn:hover {
+        background: #2980b9;
+      }
+
+      @media (max-width: 768px) {
+        .tag-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .demo-container {
+          flex-direction: column;
+          align-items: center;
+        }
+
+        h1 {
+          font-size: 2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>HTML中支持title属性的标签</h1>
+        <p>title属性是HTML中的一个全局属性，几乎可以用于所有HTML元素。</p>
+        <p>当用户将鼠标悬停在元素上时，会显示一个包含title文本的工具提示。</p>
+        <p>本页面展示了支持title属性的常见标签，并优化了tooltip的显示效果。</p>
+      </header>
+
+      <section class="category">
+        <h2 class="category-title">文本与内容标签</h2>
+        <div class="tag-grid">
+          <div class="tag-card">
+            <div class="tag-name">&lt;a&gt; - 超链接</div>
+            <div class="tag-desc">用于创建超链接，title属性可以提供链接的额外信息。</div>
+            <div class="tag-example">&lt;a href="#" title="点击访问示例网站"&gt;示例链接&lt;/a&gt;</div>
+          </div>
+
+          <div class="tag-card">
+            <div class="tag-name">&lt;abbr&gt; - 缩写</div>
+            <div class="tag-desc">用于表示缩写，title属性通常包含缩写的完整形式。</div>
+            <div class="tag-example">&lt;abbr title="HyperText Markup Language"&gt;HTML&lt;/abbr&gt;</div>
+          </div>
+
+          <div class="tag-card">
+            <div class="tag-name">&lt;span&gt; - 行内元素</div>
+            <div class="tag-desc">用于对行内元素进行分组，title属性可以提供额外信息。</div>
+            <div class="tag-example">&lt;span title="这是一段额外信息"&gt;高亮文本&lt;/span&gt;</div>
+          </div>
+
+          <div class="tag-card">
+            <div class="tag-name">&lt;p&gt; - 段落</div>
+            <div class="tag-desc">用于定义段落，title属性可以提供段落的额外说明。</div>
+            <div class="tag-example">&lt;p title="这段文字有额外说明"&gt;这是一个段落&lt;/p&gt;</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="category">
+        <h2 class="category-title">媒体与嵌入标签</h2>
+        <div class="tag-grid">
+          <div class="tag-card">
+            <div class="tag-name">&lt;img&gt; - 图像</div>
+            <div class="tag-desc">用于嵌入图像，title属性可以提供图像的描述信息。</div>
+            <div class="tag-example">&lt;img src="image.jpg" alt="示例图片" title="这是一张美丽的风景图"&gt;</div>
+          </div>
+
+          <div class="tag-card">
+            <div class="tag-name">&lt;iframe&gt; - 内联框架</div>
+            <div class="tag-desc">用于嵌入另一个HTML页面，title属性可以描述框架内容。</div>
+            <div class="tag-example">&lt;iframe src="page.html" title="嵌入页面"&gt;&lt;/iframe&gt;</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="category">
+        <h2 class="category-title">表单与输入标签</h2>
+        <div class="tag-grid">
+          <div class="tag-card">
+            <div class="tag-name">&lt;input&gt; - 输入字段</div>
+            <div class="tag-desc">用于创建输入控件，title属性可以提供输入提示。</div>
+            <div class="tag-example">&lt;input type="text" title="请输入您的用户名"&gt;</div>
+          </div>
+
+          <div class="tag-card">
+            <div class="tag-name">&lt;button&gt; - 按钮</div>
+            <div class="tag-desc">用于创建按钮，title属性可以描述按钮功能。</div>
+            <div class="tag-example">&lt;button title="点击提交表单"&gt;提交&lt;/button&gt;</div>
+          </div>
+
+          <div class="tag-card">
+            <div class="tag-name">&lt;textarea&gt; - 文本区域</div>
+            <div class="tag-desc">用于创建多行文本输入，title属性可以提供输入提示。</div>
+            <div class="tag-example">&lt;textarea title="请输入您的反馈"&gt;&lt;/textarea&gt;</div>
+          </div>
+
+          <div class="tag-card">
+            <div class="tag-name">&lt;select&gt; - 下拉列表</div>
+            <div class="tag-desc">用于创建下拉列表，title属性可以描述选择目的。</div>
+            <div class="tag-example">&lt;select title="请选择您的国家"&gt;&lt;option&gt;中国&lt;/option&gt;&lt;/select&gt;</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="demo-area">
+        <h2 class="demo-title">优化后的Tooltip演示</h2>
+        <div class="demo-container">
+          <div class="demo-item" data-tooltip="这是一个链接的提示信息，使用了自定义样式">
+            <a href="#" style="text-decoration: none; color: inherit">链接示例</a>
+          </div>
+
+          <div class="demo-item" data-tooltip="这是一个段落的额外说明，可以包含更多详细信息">段落示例</div>
+
+          <div class="demo-item" data-tooltip="CSS是层叠样式表的缩写，用于描述网页的样式">
+            <abbr>CSS</abbr>
+          </div>
+
+          <div class="demo-item" data-tooltip="请输入您的真实姓名，长度在2-20个字符之间">
+            <input type="text" placeholder="输入框" />
+          </div>
+
+          <div class="demo-item" data-tooltip="点击此按钮将保存所有更改并提交表单">
+            <button>按钮示例</button>
+          </div>
+
+          <div class="demo-item" data-tooltip="这是一张示例图片，展示了自定义tooltip的效果">
+            <img
+              src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMzQ5OEZGIj48cGF0aCBkPSJNMTIgMkM2LjQ4IDIgMiA2LjQ4IDIgMTJzNC40OCAxMCAxMCAxMCAxMC00LjQ4IDEwLTEwUzE3LjUyIDIgMTIgMnptMCAxOGMtNC40MSAwLTgtMy41OS04LThzMy41OS04IDgtOCA4IDMuNTkgOCA4LTMuNTkgOC04IDh6Ii8+PHBhdGggZD0iTTAgMGgyNHYyNEgweiIgZmlsbD0ibm9uZSIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iOCIgcj0iMiIvPjxwYXRoIGQ9Ik0xMiAxNGMtMi42NyAwLTggMS4zNC04IDR2MmgxNnYtMmMwLTIuNjYtNS4zMy00LTgtNHoiLz48L3N2Zz4="
+              alt="示例图片"
+              width="40"
+              height="40"
+            />
+          </div>
+        </div>
+
+        <div class="tooltip-controls">
+          <button class="tooltip-btn" id="toggleTooltips">切换Tooltip显示</button>
+          <button class="tooltip-btn" id="changeStyle">更改Tooltip样式</button>
+        </div>
+
+        <div class="note">
+          <strong>优化说明：</strong>
+          本页面使用JavaScript和CSS创建了自定义的tooltip，替代了浏览器默认的title显示。这些自定义tooltip具有更好的视觉效果，包括平滑的动画、阴影、圆角和自定义颜色。同时，我们还添加了控制按钮，可以切换tooltip的显示和更改其样式。
+        </div>
+      </section>
+
+      <footer>
+        <p>© 2023 HTML属性示例 | 鼠标悬停在上述元素上查看优化的title效果</p>
+      </footer>
+    </div>
+
+    <script>
+      // HTML中支持title属性的标签及其优化显示
+      // 我将创建一个展示HTML中支持title属性的标签页面，并优化title的显示样式，使其更加美观和实用。
+
+      // 设计思路
+      // 使用卡片式布局展示各种标签
+      // 实现自定义的tooltip样式，替代浏览器默认的title显示
+      // 添加交互效果和动画
+      // 提供实际可操作的演示区域
+
+      // 优化说明
+      // 自定义Tooltip样式：
+      // 使用CSS创建了美观的tooltip，替代了浏览器默认的title显示
+      // 添加了平滑的淡入淡出动画和位置调整
+      // 设计了带有阴影和圆角的现代外观
+
+      // 交互控制：
+      // 添加了控制按钮，可以切换tooltip的显示/隐藏
+      // 提供了多种tooltip样式选择
+
+      // 响应式设计：
+      // 确保在各种屏幕尺寸上都能正常显示
+      // tooltip位置会自动调整，避免超出屏幕边界
+
+      // 视觉增强：
+      // 使用卡片式布局和阴影效果提升整体视觉体验
+      // 添加了悬停动画和过渡效果
+
+      // 这个页面不仅展示了HTML中支持title属性的常见标签，还通过自定义tooltip实现了更美观、更实用的title显示效果。
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // 创建自定义tooltip元素
+        const tooltip = document.createElement("div");
+        tooltip.className = "custom-tooltip";
+        document.body.appendChild(tooltip);
+
+        // 获取所有具有data-tooltip属性的元素
+        const tooltipElements = document.querySelectorAll("[data-tooltip]");
+        let tooltipsEnabled = true;
+        let currentStyle = 1;
+
+        // 为每个元素添加事件监听器
+        tooltipElements.forEach((element) => {
+          element.addEventListener("mouseenter", function (e) {
+            if (!tooltipsEnabled) return;
+
+            const tooltipText = this.getAttribute("data-tooltip");
+            tooltip.textContent = tooltipText;
+            tooltip.classList.add("show");
+
+            // 定位tooltip
+            const rect = this.getBoundingClientRect();
+            const tooltipRect = tooltip.getBoundingClientRect();
+
+            let top = rect.top - tooltipRect.height - 10;
+            let left = rect.left + rect.width / 2 - tooltipRect.width / 2;
+
+            // 确保tooltip不会超出屏幕
+            if (top < 10) top = rect.bottom + 10;
+            if (left < 10) left = 10;
+            if (left + tooltipRect.width > window.innerWidth - 10) {
+              left = window.innerWidth - tooltipRect.width - 10;
+            }
+
+            tooltip.style.top = `${top + window.scrollY}px`;
+            tooltip.style.left = `${left}px`;
+          });
+
+          element.addEventListener("mouseleave", function () {
+            tooltip.classList.remove("show");
+          });
+        });
+
+        // 切换tooltip显示
+        document.getElementById("toggleTooltips").addEventListener("click", function () {
+          tooltipsEnabled = !tooltipsEnabled;
+          this.textContent = tooltipsEnabled ? "隐藏Tooltip" : "显示Tooltip";
+
+          if (!tooltipsEnabled) {
+            tooltip.classList.remove("show");
+          }
+        });
+
+        // 更改tooltip样式
+        document.getElementById("changeStyle").addEventListener("click", function () {
+          currentStyle = (currentStyle % 3) + 1;
+
+          // 移除现有样式类
+          tooltip.classList.remove("style-1", "style-2", "style-3");
+
+          // 添加新样式类
+          tooltip.classList.add(`style-${currentStyle}`);
+
+          // 根据样式更改tooltip外观
+          switch (currentStyle) {
+            case 1:
+              tooltip.style.background = "rgba(0, 0, 0, 0.85)";
+              tooltip.style.color = "white";
+              break;
+            case 2:
+              tooltip.style.background = "rgba(52, 152, 219, 0.95)";
+              tooltip.style.color = "white";
+              break;
+            case 3:
+              tooltip.style.background = "rgba(46, 204, 113, 0.95)";
+              tooltip.style.color = "white";
+              break;
+          }
+
+          this.textContent = `样式 ${currentStyle}`;
+        });
+      });
+    </script>
+  </body>
+</html>

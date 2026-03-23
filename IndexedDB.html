@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div></div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      // IndexedDB数据存储结构
+      // 1. 基本存储结构
+      // IndexedDB使用**对象存储（Object Store）**来存储数据，这是一种键值对存储结构，类似于NoSQL数据库。每个对象存储可以看作是关系数据库中的表，但更加灵活。
+
+      // 2. 数据类型支持
+      // IndexedDB可以存储各种JavaScript数据类型，包括：
+
+      // 简单数据类型（字符串、数字、布尔值等）
+      // JavaScript对象（包括嵌套对象）
+      // 数组
+      // 二进制数据（Blob、ArrayBuffer等）
+      // 3. 对象存储的特点
+      // 每个对象存储具有以下特点：
+
+      // 数据以键值对形式存储
+      // 每条记录都有一个唯一的主键
+      // 可以为对象的任何属性创建索引
+      // 支持复杂嵌套对象的存储
+
+      // 创建数据库和对象存储
+      const request = indexedDB.open("myDatabase", 1);
+
+      request.onupgradeneeded = function (event) {
+        const db = event.target.result;
+
+        // 创建对象存储
+        const objectStore = db.createObjectStore("users", { keyPath: "id", autoIncrement: true });
+
+        // 为name属性创建索引
+        //unique: false 表示该索引允许重复值，即多个用户可以有相同的名字。
+        objectStore.createIndex("name", "name", { unique: false });
+        // 为email属性创建唯一索引
+        //唯一索引确保每个电子邮件地址在数据库中是唯一的，防止重复注册或存储相同的电子邮件地址。
+        objectStore.createIndex("email", "email", { unique: true });
+      };
+
+      request.onsuccess = function (event) {
+        const db = event.target.result;
+
+        // 开始事务
+        const transaction = db.transaction(["users"], "readwrite");
+        // 获取对象存储
+        const objectStore = transaction.objectStore("users");
+
+        // 存储简单对象
+        objectStore.add({
+          name: "张三",
+          email: "zhangsan@example.com",
+        });
+
+        // 存储嵌套对象
+        objectStore.add({
+          name: "李四",
+          email: "lisi@example.com",
+          address: {
+            city: "北京",
+            street: "长安街100号",
+            zipcode: "100000",
+          },
+          hobbies: ["读书", "游泳", "编程"],
+        });
+
+        // 存储包含数组和复杂结构的对象
+        objectStore.add({
+          name: "王五",
+          email: "wangwu@example.com",
+          profile: {
+            age: 30,
+            education: [
+              { school: "清华大学", degree: "学士", year: 2015 },
+              { school: "北京大学", degree: "硕士", year: 2018 },
+            ],
+            skills: {
+              programming: ["JavaScript", "Python", "Java"],
+              languages: ["中文", "英语"],
+            },
+          },
+        });
+      };
+
+      // 数据结构特点
+      // 1. 键值对存储
+      // 每个对象都有一个键（key）和值（value）
+      // 键可以是：
+      // - 显式指定（keyPath）
+      // - 自动生成（autoIncrement）
+      // - 手动提供（add方法的第二个参数）
+      // 2. 支持嵌套对象
+      // IndexedDB完全支持存储嵌套的JavaScript对象，不需要额外的序列化处理：
+      const complexObject = {
+        id: 1,
+        personalInfo: {
+          name: "张三",
+          address: {
+            country: "中国",
+            city: "上海",
+            details: {
+              street: "南京路",
+              building: "123号",
+              apt: "456室",
+            },
+          },
+        },
+        orders: [
+          { id: 101, product: "手机", price: 5000 },
+          { id: 102, product: "电脑", price: 8000 },
+        ],
+        preferences: {
+          theme: "dark",
+          notifications: {
+            email: true,
+            sms: false,
+            push: true,
+          },
+        },
+      };
+
+      // 可以直接存储，无需额外处理
+      objectStore.add(complexObject);
+      // 3. 索引支持
+      // 可以为嵌套对象的属性创建索引：
+      // 为嵌套属性创建索引（需要使用点表示法或函数）
+      // createIndex 的第一个参数是索引的名称，第二个参数是对象属性的路径，使用点表示法来指定嵌套属性。
+      objectStore.createIndex("city", "personalInfo.address.city");
+      objectStore.createIndex("theme", "preferences.theme");
+
+      // 总结
+      // IndexedDB的数据存储结构是：
+
+      // 键值对存储：数据以键值对形式存储在对象存储中
+      // 支持复杂结构：可以存储包括嵌套对象、数组、二进制数据等各种JavaScript数据类型
+      // 无需预定义模式：不像关系数据库需要预定义表结构，可以灵活存储各种结构的对象
+      // 索引机制：可以为对象的任何属性创建索引以提高查询效率
+      // 事务性：所有操作都在事务中进行，确保数据一致性
+      // 所以，IndexedDB确实可以存储嵌套的对象，而且对嵌套结构的支持非常好，这是它相比LocalStorage等简单键值存储的一大优势。
+
+      // IndexedDB中的一个对象存储（Object Store）与传统关系型数据库中的表（Table）有一些相似之处，但也有很多重要的区别。
+      // 相似之处
+      // 存储数据的容器：对象存储和表都是存储数据的容器
+      // 可以有多个：一个数据库中可以有多个对象存储，就像一个数据库中可以有多张表
+      // 可以建立索引：两者都支持创建索引以提高查询性能
+      // 有唯一标识：对象存储有名称，表有表名
+      // 重要区别
+      // 1. 数据结构
+      // 对象存储：存储的是键值对，值可以是任意JavaScript对象，包括嵌套对象和数组
+      // 数据库表：有固定的列结构，每行数据必须符合预定义的列格式
+      // 2. 模式灵活性
+      // 对象存储：不需要预定义严格的结构，可以存储各种不同结构的对象
+      // 数据库表：需要预先定义表结构（列名和数据类型）
+      // 3. 数据表示
+      // 对象存储：每条记录是一个完整的JavaScript对象
+      // 数据库表：每行数据是按列分割的值
+      // 4. 查询方式
+      // 对象存储：通过索引和游标进行查询，不支持SQL
+      // 数据库表：支持SQL查询语言，功能更丰富
+
+      // 总结
+      // 虽然在概念上可以将IndexedDB的对象存储类比为传统数据库的表，但它们在实现和使用上有显著差异：
+
+      // 对象存储更灵活：不需要预定义严格的模式
+      // 数据结构更丰富：可以直接存储复杂的嵌套对象
+      // 查询方式不同：使用索引和游标而不是SQL
+      // 属于NoSQL类型：与传统的关系型数据库有本质区别
+      // 因此，虽然可以将对象存储视为类似于表的概念来理解，但在实际使用中要注意它们之间的根本差异。对象存储提供了更大的灵活性，但也缺少了关系型数据库的一些特性，如关联查询、约束等。
+    </script>
+  </body>
+</html>

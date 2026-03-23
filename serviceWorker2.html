@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+  </head>
+  <body>
+    <h1>Service Worker 缓存清理示例</h1>
+    <button onclick="checkCache()">查看缓存状态</button>
+    <button onclick="clearAllCache()">清除所有缓存</button>
+    <div id="status"></div>
+
+    <script>
+      // 注册 Service Worker
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+          .register("/serviceWorker2.js")
+          .then((registration) => {
+            console.log("Service Worker 注册成功");
+
+            // 监听激活事件
+            registration.addEventListener("updatefound", () => {
+              console.log("发现新版本 Service Worker");
+            });
+
+            // 监听控制器变更
+            navigator.serviceWorker.addEventListener("controllerchange", () => {
+              console.log("Service Worker 控制器已变更");
+              document.getElementById("status").innerHTML = `<p style="color: green;">✅ 新版本已激活！</p>`;
+            });
+          })
+          .catch((error) => {
+            console.error("Service Worker 注册失败:", error);
+          });
+      }
+
+      // 检查缓存状态
+      async function checkCache() {
+        if ("caches" in window) {
+          const cacheNames = await caches.keys();
+          const statusDiv = document.getElementById("status");
+          statusDiv.innerHTML = `
+          <h3>当前缓存 (${cacheNames.length}个):</h3>
+          <ul>
+            ${cacheNames.map((name) => `<li>${name}</li>`).join("")}
+          </ul>
+        `;
+        }
+      }
+
+      // 清除所有缓存
+      async function clearAllCache() {
+        if ("caches" in window) {
+          const cacheNames = await caches.keys();
+          await Promise.all(cacheNames.map((name) => caches.delete(name)));
+          alert(`已清除 ${cacheNames.length} 个缓存`);
+          checkCache();
+        }
+      }
+
+      // 检查当前状态
+      console.log("当前 Service Worker 状态:", navigator.serviceWorker.controller ? "已控制" : "未控制");
+      let reg = navigator.serviceWorker.getRegistration();
+      console.log("注册的 Service Worker:", reg);
+    </script>
+  </body>
+</html>

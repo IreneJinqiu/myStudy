@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js"
+        }
+      }
+    </script>
+    <style></style>
+  </head>
+  <body>
+    <!-- vue.esm-browser.js:2298 [Vue warn]: Component is missing template or render function -->
+    <!-- 错误信息显示组件缺少模板(template)或渲染(render)函数，这是因为在Vue 3应用中没有定义任何模板或渲染函数。 -->
+    <div id="app">
+      <div>
+        <h1>{{ message }}</h1>
+        <p>欢迎来到 Vue 3 学习笔记</p>
+      </div>
+      <div>
+        <p>Vue 基于标准 HTML、CSS 和 JavaScript 构建，并提供了一套声明式的、组件化的编程模型，帮助你高效地开发用户界面。</p>
+        <hr />
+        <h2>Vue 的两个核心功能：</h2>
+        <p>声明式渲染：Vue 基于标准 HTML 拓展了一套模板语法，使得我们可以声明式地描述最终输出的 HTML 和 JavaScript 状态之间的关系。</p>
+        <p>响应性：Vue 会自动跟踪 JavaScript 状态并在其发生变化时响应式地更新 DOM。</p>
+        <hr />
+        <h2>可以用不同的方式使用 Vue</h2>
+        <h3>无需构建步骤，渐进式增强静态的 HTML</h3>
+        <p>Vue 可以以一个单独 JS 文件的形式使用，无需构建步骤！如果你的后端框架已经渲染了大部分的 HTML，或者你的前端逻辑并不复杂，不需要构建步骤，这是最简单的使用 Vue 的方式。在这些场景中你可以将 Vue 看作一个更加声明式的 jQuery 替代品。</p>
+        <p>petite-vue 的替代发行版，该版本专门针对渐进增强现有 HTML 进行了优化。然而 petite-vue 已不再积极维护，其最后发布的版本适配于 Vue 3.2.27。</p>
+        <hr />
+        <h3>在任何页面中作为 Web Components 嵌入</h3>
+        <p>你可以用 Vue 来构建标准的 Web Component，这些 Web Component 可以嵌入到任何 HTML 页面中，无论它们是如何被渲染的。这个方式让你能够在不需要顾虑最终使用场景的情况下使用 Vue：因为生成的 Web Component 可以嵌入到旧应用、静态 HTML，甚至用其他框架构建的应用中。</p>
+        <hr />
+        <h3>单页应用 (SPA)</h3>
+        <p>在大多数启用了构建工具的 Vue 项目中，我们可以使用一种类似 HTML 格式的文件来书写 Vue 组件，它被称为单文件组件 (也被称为 *.vue 文件，英文 Single-File Components，缩写为 SFC)。顾名思义，Vue 的单文件组件会将一个组件的逻辑 (JavaScript)，模板 (HTML) 和样式 (CSS) 封装在同一个文件里。</p>
+        <p>单文件组件是 Vue 的标志性功能。如果你的用例需要进行构建，我们推荐用它来编写 Vue 组件。</p>
+        <p>一些应用在前端需要具有丰富的交互性、较深的会话和复杂的状态逻辑。构建这类应用的最佳方法是使用这样一种架构：Vue 不仅控制整个页面，还负责处理抓取新数据，并在无需重新加载的前提下处理页面切换。这种类型的应用通常称为单页应用 (Single-Page application，缩写为 SPA)。</p>
+        <p>Vue 提供了核心功能库和全面的工具链支持，为现代 SPA 提供了极佳的开发体验，覆盖以下方面。</p>
+        <p>
+          <ul>
+            <li>客户端路由</li>
+            <li>极其快速的构建工具</li>
+            <li>IDE 支持</li>
+            <li>浏览器开发工具</li>
+            <li>TypeScript 支持</li>
+            <li>测试工具</li>
+          </ul>
+        </p>
+        <p>SPA 一般要求后端提供 API 数据接口，但你也可以将 Vue 和如 Inertia.js 之类的解决方案搭配使用，在保留侧重服务端的开发模型的同时获得 SPA 的益处。</p>
+        <hr />
+        <h3>全栈 / 服务端渲染 (SSR)</h3>
+        <p>纯客户端的 SPA 在首屏加载和 SEO 方面有显著的问题，因为浏览器会收到一个巨大的 HTML 空页面，只有等到 JavaScript 加载完毕才会渲染出内容。</p>
+        <p>Vue 提供了一系列 API，支持将一个 Vue 应用在服务端渲染成 HTML 字符串。这能让服务器直接返回渲染好的 HTML，让用户在 JavaScript 下载完毕前就看到页面内容。Vue 之后会在客户端对应用进行“激活 (hydrate)”使其重获可交互性。这被称为服务端渲染 (SSR)，它能够极大地改善应用在 Web 核心指标上的性能表现，如最大内容绘制 (LCP)。</p>
+        <p>Vue 生态中有一些针对此类场景的、基于 Vue 的上层框架，比如 NuxtJS，能让你用 Vue 和 JavaScript 开发一个全栈应用。</p>
+        <hr />
+        <h3>Jamstack / 静态站点生成 (SSG)</h3>
+        <p>如果所需的数据是静态的，那么服务端渲染可以提前完成。这意味着我们可以将整个应用预渲染为 HTML，并将其作为静态文件部署。这增强了站点的性能表现，也使部署变得更容易，因为我们无需根据请求动态地渲染页面。Vue 仍可通过激活在客户端提供交互。这一技术通常被称为静态站点生成 (SSG)，也被称为 JAMStack。</p>
+        <p>SSG 有两种风格：单页和多页。这两种风格都能将站点预渲染为静态 HTML，区别在于：</p>
+        <ul>
+          <li>单页 SSG 在初始页面加载后将其“激活”为 SPA。这需要更多的前期 JS 加载和激活成本，但后续的导航将更快，因为它只需要部分地更新页面内容，而无需重新加载整个页面。</li>
+          <li>多页 SSG 每次导航都会加载一个新页面。好处是它可以仅需最少的 JS——或者如果页面无需交互则根本不需要 JS！一些多页面 SSG 框架，如 Astro 也支持“部分激活”——它允许你通过 Vue 组件在静态 HTML 中创建交互式的“孤岛”。</li>
+        </ul>    
+        <p>单页 SSG 更适合于重交互、深会话的场景，或需要在导航之间持久化元素或状态。否则，多页 SSG 将是更好的选择。</p>
+        <p>Vue 团队也维护了一个名为 VitePress 的静态站点生成器，Vue3文档就是基于它构建的！VitePress 支持两种形式的 SSG。另外，NuxtJS 也支持 SSG。你甚至可以在同一个 Nuxt 应用中通过不同的路由提供 SSR 和 SSG。</p>
+        <hr />
+        <h3>开发桌面端、移动端、WebGL，甚至是命令行终端中的界面</h3>
+        <p>尽管 Vue 主要是为构建 Web 应用而设计的，但它绝不仅仅局限于浏览器。</p>
+        <ul>
+          <li>配合 Electron 或 Wails 构建桌面应用</li>
+          <li>配合 Ionic Vue 构建移动端应用</li>
+          <li>使用 Quasar 或 Tauri 用同一套代码同时开发桌面端和移动端应用</li>
+          <li>使用 TresJS 构建 3D WebGL 体验</li>
+          <li>使用 Vue 的自定义渲染 API 来构建自定义渲染器，比如针对终端命令行的！</li>
+        </ul>
+        <hr />
+        <h2>Vue 的组件可以按两种不同的风格书写：选项式 API 和组合式 API。</h2>
+        <h3>选项式 API (Options API)</h3>
+        <p>使用选项式 API，我们可以用包含多个选项的对象来描述组件的逻辑，例如 data、methods 和 mounted。选项所定义的属性都会暴露在函数内部的 this 上，它会指向当前的组件实例。</p>
+        <h3>组合式 API (Composition API)</h3>
+        <p>
+          通过组合式 API，我们可以使用导入的 API 函数来描述组件逻辑。在单文件组件中，组合式 API 通常会与 script setup 搭配使用。这个 setup attribute 是一个标识，告诉 Vue 需要在编译时进行一些处理，让我们可以更简洁地使用组合式 API。比如，script setup 中的导入和顶层变量/函数都能够在模板中直接使用。
+        </p>
+        <hr />
+        <p>两种 API 风格都能够覆盖大部分的应用场景。它们只是同一个底层系统所提供的两套不同的接口。实际上，选项式 API 是在组合式 API 的基础上实现的！关于 Vue 的基础概念和知识在它们之间都是通用的。</p>
+        <p>选项式 API 以“组件实例”的概念为中心 (即上述例子中的 this)，对于有面向对象语言背景的用户来说，这通常与基于类的心智模型更为一致。同时，它将响应性相关的细节抽象出来，并强制按照选项来组织代码，从而对初学者而言更为友好。</p>
+        <p>组合式 API 的核心思想是直接在函数作用域内定义响应式状态变量，并将从多个函数中得到的状态组合起来处理复杂问题。这种形式更加自由，也需要你对 Vue 的响应式系统有更深的理解才能高效使用。相应的，它的灵活性也使得组织和重用逻辑的模式变得更加强大。</p>
+        <hr />
+        <p>当你不需要使用构建工具，或者打算主要在低复杂度的场景中使用 Vue，例如渐进增强的应用场景，推荐采用选项式 API。</p>
+        <p>当你打算用 Vue 构建完整的单页应用，推荐采用组合式 API + 单文件组件。</p>
+      </div>
+    </div>
+    <!-- vue3 -->
+    <script src="../js/vue.global.js"></script>
+    <!-- type="module" 引入的模块是 ES 模块，而不是 CommonJS 模块。 -->
+    <script type="module">
+      import { createApp, ref } from "vue";
+
+      createApp({
+        setup() {
+          const message = ref("Hello Vue 3!");
+          return { message };
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>

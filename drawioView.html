@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Draw.io 文件查看器</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        color: #333;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      header {
+        background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+        color: white;
+        padding: 25px 30px;
+        text-align: center;
+      }
+
+      h1 {
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+      }
+
+      .subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+      }
+
+      .main-content {
+        display: flex;
+        flex-direction: column;
+        padding: 30px;
+      }
+
+      .upload-section {
+        background: #f8f9fa;
+        border: 2px dashed #4b6cb7;
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        margin-bottom: 30px;
+        transition: all 0.3s;
+      }
+
+      .upload-section:hover {
+        background: #eef2ff;
+        border-color: #182848;
+      }
+
+      .upload-icon {
+        font-size: 60px;
+        color: #4b6cb7;
+        margin-bottom: 15px;
+      }
+
+      .file-input {
+        display: none;
+      }
+
+      .file-label {
+        background: #4b6cb7;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 6px;
+        cursor: pointer;
+        display: inline-block;
+        font-weight: 600;
+        transition: background 0.3s;
+      }
+
+      .file-label:hover {
+        background: #3a5999;
+      }
+
+      .file-info {
+        margin-top: 15px;
+        font-size: 0.9rem;
+        color: #666;
+      }
+
+      .viewer-section {
+        display: none;
+        flex-direction: column;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        overflow: hidden;
+        height: 600px;
+      }
+
+      .viewer-header {
+        background: #f1f5f9;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      .viewer-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+
+      .viewer-controls {
+        display: flex;
+        gap: 10px;
+      }
+
+      .control-btn {
+        background: white;
+        border: 1px solid #d0d7de;
+        border-radius: 5px;
+        padding: 8px 15px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.2s;
+      }
+
+      .control-btn:hover {
+        background: #f0f4f8;
+        border-color: #4b6cb7;
+      }
+
+      .viewer-content {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+      }
+
+      #diagramFrame {
+        width: 100%;
+        height: 100%;
+        border: none;
+      }
+
+      .instructions {
+        background: #e8f4fd;
+        border-left: 4px solid #4b6cb7;
+        padding: 20px;
+        border-radius: 0 8px 8px 0;
+        margin-top: 30px;
+      }
+
+      .instructions h3 {
+        color: #182848;
+        margin-bottom: 10px;
+      }
+
+      .instructions ol {
+        margin-left: 20px;
+      }
+
+      .instructions li {
+        margin-bottom: 8px;
+        line-height: 1.5;
+      }
+
+      .error-message {
+        color: #d93025;
+        background: #fce8e6;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+        display: none;
+      }
+
+      .loading {
+        display: none;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .spinner {
+        border: 4px solid rgba(0, 0, 0, 0.1);
+        border-left-color: #4b6cb7;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 15px;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .main-content {
+          padding: 20px;
+        }
+
+        .viewer-header {
+          flex-direction: column;
+          gap: 15px;
+          align-items: flex-start;
+        }
+
+        .viewer-controls {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .viewer-section {
+          height: 500px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Draw.io 文件查看器</h1>
+        <p class="subtitle">使用官方Viewer显示您的.drawio图表文件</p>
+      </header>
+
+      <div class="main-content">
+        <div class="upload-section" id="uploadSection">
+          <div class="upload-icon">📊</div>
+          <h2>上传.drawio文件</h2>
+          <p>选择您的.drawio文件以在浏览器中查看图表</p>
+          <input type="file" id="fileInput" class="file-input" accept=".drawio,.xml" />
+          <label for="fileInput" class="file-label">选择文件</label>
+          <p class="file-info">支持.drawio和.xml格式文件</p>
+        </div>
+
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <p>正在加载图表...</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="viewer-section" id="viewerSection">
+          <div class="viewer-header">
+            <div class="viewer-title" id="fileName">未选择文件</div>
+            <div class="viewer-controls">
+              <button class="control-btn" id="fullscreenBtn">全屏查看</button>
+              <button class="control-btn" id="newFileBtn">新文件</button>
+            </div>
+          </div>
+          <div class="viewer-content">
+            <iframe id="diagramFrame" title="Draw.io图表查看器"></iframe>
+          </div>
+        </div>
+
+        <div class="instructions">
+          <h3>使用说明</h3>
+          <ol>
+            <li>点击"选择文件"按钮上传您的.drawio文件</li>
+            <li>图表将自动在Draw.io官方查看器中渲染</li>
+            <li>使用全屏查看按钮获得更好的浏览体验</li>
+            <li>使用新文件按钮可以重新选择文件</li>
+            <li>在查看器中可以使用鼠标滚轮进行缩放，拖动来移动图表</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Deepseek 实现逻辑
+      // 创建一个使用Draw.io官方viewer的Web应用，通过iframe嵌入方式显示本地.drawio文件。
+
+      // 实现思路
+      // 使用FileReader API读取用户上传的.drawio文件
+      // 将文件内容转换为数据URL或直接传递给Draw.io viewer
+      // 使用Draw.io官方提供的嵌入方法显示图表
+      // 添加响应式设计和用户友好的界面
+
+      // 功能说明
+      // 文件上传：用户可以通过点击"选择文件"按钮上传.drawio文件
+      // Draw.io Viewer嵌入：使用官方的viewer.diagrams.net服务显示图表
+      // 全屏查看：提供全屏查看功能以获得更好的浏览体验
+      // 重新选择文件：可以随时选择新文件进行查看
+
+      // 技术细节
+      // 使用FileReader API读取用户上传的文件
+      // 将XML内容转换为Base64编码
+      // 通过URL参数将内容传递给Draw.io官方查看器
+      // 使用iframe嵌入Draw.io查看器
+
+      // 注意事项
+      // 此解决方案需要网络连接，因为它依赖Draw.io官方服务
+      // 对于敏感数据，请注意使用官方服务可能存在的隐私问题
+      // 如果需要在离线环境中使用，可以考虑自托管Draw.io实例
+
+      // 这个实现使用了Draw.io官方提供的查看器服务，确保了对.drawio文件的完整兼容性和功能支持。
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const fileInput = document.getElementById("fileInput");
+        const uploadSection = document.getElementById("uploadSection");
+        const viewerSection = document.getElementById("viewerSection");
+        const fileName = document.getElementById("fileName");
+        const diagramFrame = document.getElementById("diagramFrame");
+        const fullscreenBtn = document.getElementById("fullscreenBtn");
+        const newFileBtn = document.getElementById("newFileBtn");
+        const errorMessage = document.getElementById("errorMessage");
+        const loading = document.getElementById("loading");
+
+        // 文件上传处理
+        fileInput.addEventListener("change", function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+
+          // 验证文件类型
+          if (!file.name.match(/\.(drawio|xml)$/)) {
+            showError("请选择.drawio或.xml格式的文件");
+            return;
+          }
+
+          fileName.textContent = file.name;
+          loading.style.display = "block";
+
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            try {
+              const content = e.target.result;
+              displayDrawIOFile(content);
+              viewerSection.style.display = "flex";
+              uploadSection.style.display = "none";
+              errorMessage.style.display = "none";
+              loading.style.display = "none";
+            } catch (error) {
+              console.error("处理文件时出错:", error);
+              showError("无法处理文件，请确保文件格式正确");
+              loading.style.display = "none";
+            }
+          };
+
+          reader.onerror = function () {
+            showError("读取文件时出错，请重试");
+            loading.style.display = "none";
+          };
+
+          reader.readAsText(file);
+        });
+
+        // 使用Draw.io Viewer显示文件
+        function displayDrawIOFile(xmlContent) {
+          // 使用Draw.io的官方嵌入查看器
+          // 注意：这里我们使用viewer.diagrams.net，这是Draw.io的官方查看器
+          const base64Content = btoa(unescape(encodeURIComponent(xmlContent)));
+
+          // 构建查看器URL
+          // 使用embed=1参数隐藏界面元素，focus=0防止自动聚焦
+          const viewerUrl = `https://viewer.diagrams.net/?embed=1&ui=atlas&spin=1&modified=unsavedChanges&proto=json&noSaveBtn=1&noExitBtn=1&xml=${encodeURIComponent(base64Content)}`;
+
+          diagramFrame.src = viewerUrl;
+        }
+
+        // 全屏功能
+        fullscreenBtn.addEventListener("click", function () {
+          if (diagramFrame.requestFullscreen) {
+            diagramFrame.requestFullscreen();
+          } else if (diagramFrame.webkitRequestFullscreen) {
+            diagramFrame.webkitRequestFullscreen();
+          } else if (diagramFrame.msRequestFullscreen) {
+            diagramFrame.msRequestFullscreen();
+          }
+        });
+
+        // 新文件按钮
+        newFileBtn.addEventListener("click", function () {
+          viewerSection.style.display = "none";
+          uploadSection.style.display = "block";
+          fileInput.value = "";
+        });
+
+        // 错误处理
+        function showError(message) {
+          errorMessage.textContent = message;
+          errorMessage.style.display = "block";
+        }
+
+        // 监听iframe加载完成
+        diagramFrame.addEventListener("load", function () {
+          loading.style.display = "none";
+        });
+      });
+    </script>
+  </body>
+</html>

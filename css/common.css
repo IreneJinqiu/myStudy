@@ -1,0 +1,87 @@
+/* 代码格式化 */
+html {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+h1,h2,h3,h4,h5,h6{
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 16px;
+  color: #2c3e50;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  /* iframe页面专用样式 overflow-x margin-top index页面已重写样式覆盖*/
+  overflow-x: hidden;
+  /* undo 滚动条在不需要的时候（内容未超出）也出现了 */
+  overflow-y: auto;
+}
+
+a:link{
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+}
+a:visited{
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+}
+a:hover{
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+}
+a:active{
+  cursor: pointer;
+}
+
+p{
+  /* 文字/字母间距 */
+  letter-spacing: normal;
+  /* 单词间距 */
+  word-spacing: normal;
+}
+
+/* iframe 内部样式 */
+/* 因为背景色问题，所以分开设置container 下面元素的 padding */
+/* background-color 没有继承性 */
+div.container {
+  width: 100%;
+  height: 100%;
+  padding: 10px 20px;
+  /* margin-left:70px; */
+  box-sizing: border-box;
+}
+
+div.container article{
+  padding:0 10px;
+  background-color: #f7f7f7;
+}
+
+/* 页尾参考样式 */
+div.aside {
+  padding:80px 10px 60px 10px;
+  width: 100%;
+  background-color: #f7f7f7;
+}
+div.aside > p {
+  text-align: center;
+}
+div.aside aside {
+  margin-top: 80px;
+}
+div.aside aside ul > li {
+  margin: 10px auto 0;
+}

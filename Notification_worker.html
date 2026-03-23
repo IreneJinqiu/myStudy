@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+  </head>
+  <body>
+    <div>
+      <button onclick="sendMessage()">发送消息</button>
+      <button onclick="setReminder()">设置提醒</button>
+      <button onclick="requestPermission()">请求通知权限</button>
+    </div>
+
+    <script>
+      //注意事项：
+      // 用户交互要求：大多数浏览器要求Notification.requestPermission()必须在用户交互（点击、触摸）中调用
+
+      // 权限持久性：用户的选择会被记住
+
+      // 页面状态：new Notification()只在页面打开时有效，关闭页面则通知消失
+
+      // 移动端限制：移动端浏览器的支持可能有限
+
+      // 声音控制：浏览器可能会忽略sound属性，使用系统通知设置
+
+      // 消息应用中的通知
+      function sendMessage() {
+        const message = prompt("输入要发送的消息:");
+        if (message) {
+          showNotification("新消息发送", {
+            body: `已发送: ${message}`,
+            icon: "/message-icon.png",
+          });
+        }
+      }
+
+      // 日历提醒
+      function setReminder() {
+        const minutes = parseInt(prompt("多少分钟后提醒？", 5));
+        if (minutes) {
+          showNotification("提醒已设置", {
+            body: `${minutes}分钟后会提醒您`,
+            icon: "/calendar-icon.png",
+          });
+
+          // 设置定时提醒
+          setTimeout(() => {
+            showNotification("时间到！", {
+              body: "您设置的提醒时间到了",
+              icon: "/alarm-icon.png",
+              requireInteraction: true,
+            });
+          }, minutes * 60000);
+        }
+      }
+
+      // 统一的显示函数
+      function showNotification(title, options = {}) {
+        if (Notification.permission === "granted") {
+          const notification = new Notification(title, {
+            icon: "/default-icon.png",
+            ...options,
+          });
+
+          notification.onclick = () => {
+            window.focus();
+            notification.close();
+          };
+
+          return notification;
+        } else {
+          console.warn("没有通知权限");
+          // 降级方案：使用页面内提示
+          //showFallbackAlert(title, options.body);
+        }
+      }
+
+      // 请求权限的更好用户体验
+      function requestPermission() {
+        if (Notification.permission === "default") {
+          // 先解释用途
+          if (confirm("我们想向您发送通知以便及时提醒重要信息，是否允许？")) {
+            Notification.requestPermission().then((permission) => {
+              if (permission === "granted") {
+                showNotification("感谢授权", {
+                  body: "现在您将及时收到我们的重要通知",
+                  icon: "/success-icon.png",
+                });
+              }
+            });
+          }
+        } else if (Notification.permission === "denied") {
+          alert("您已拒绝通知权限，如需开启请到浏览器设置中修改");
+        } else {
+          alert("您已拥有通知权限");
+        }
+      }
+    </script>
+  </body>
+</html>

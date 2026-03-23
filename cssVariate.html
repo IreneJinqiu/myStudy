@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSS变量和现代特性</title>
+    <style>
+      /* 基础样式和CSS变量定义 */
+      :root {
+        /* 颜色变量 */
+        --primary-color: #6a11cb;
+        --secondary-color: #2575fc;
+        --accent-color: #ff6b6b;
+        --success-color: #4ecdc4;
+        --warning-color: #ffa502;
+        --text-color: #333;
+        --bg-color: #f5f7fa;
+        --card-bg: #ffffff;
+        --border-radius: 8px;
+        --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s ease;
+
+        /* 间距变量 */
+        --space-xs: 0.25rem;
+        --space-sm: 0.5rem;
+        --space-md: 1rem;
+        --space-lg: 1.5rem;
+        --space-xl: 2rem;
+
+        /* 字体大小变量 */
+        --text-sm: 0.875rem;
+        --text-base: 1rem;
+        --text-lg: 1.125rem;
+        --text-xl: 1.25rem;
+        --text-2xl: 1.5rem;
+        --text-3xl: 2rem;
+      }
+
+      /* 暗色主题变量 */
+      .dark-theme {
+        --primary-color: #8b5cf6;
+        --secondary-color: #3b82f6;
+        --text-color: #f8fafc;
+        --bg-color: #1e293b;
+        --card-bg: #334155;
+      }
+
+      /* 基础样式 */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        line-height: 1.6;
+        padding: var(--space-md);
+        transition: var(--transition);
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: var(--space-xl);
+        padding: var(--space-xl);
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        color: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+      }
+
+      h1 {
+        font-size: var(--text-3xl);
+        margin-bottom: var(--space-sm);
+      }
+
+      .subtitle {
+        font-size: var(--text-lg);
+        opacity: 0.9;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .intro {
+        background-color: var(--card-bg);
+        padding: var(--space-lg);
+        border-radius: var(--border-radius);
+        margin-bottom: var(--space-xl);
+        box-shadow: var(--shadow);
+        line-height: 1.8;
+        transition: var(--transition);
+      }
+
+      .intro h2 {
+        color: var(--primary-color);
+        margin-bottom: var(--space-md);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: var(--space-lg);
+        margin-bottom: var(--space-xl);
+      }
+
+      .card {
+        background-color: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: var(--space-lg);
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+      }
+
+      .card h3 {
+        color: var(--primary-color);
+        margin-bottom: var(--space-md);
+        padding-bottom: var(--space-sm);
+        border-bottom: 2px solid var(--secondary-color);
+      }
+
+      .code-block {
+        background-color: #2d2d2d;
+        color: #f8f8f2;
+        padding: var(--space-md);
+        border-radius: var(--border-radius);
+        font-family: "Courier New", monospace;
+        font-size: var(--text-sm);
+        overflow-x: auto;
+        margin: var(--space-md) 0;
+      }
+
+      /* CSS变量控制区域 */
+      .variables-controls {
+        background-color: var(--card-bg);
+        padding: var(--space-lg);
+        border-radius: var(--border-radius);
+        margin-bottom: var(--space-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .controls-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--space-md);
+        margin-top: var(--space-md);
+      }
+
+      .control-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .control-group label {
+        font-weight: bold;
+        margin-bottom: var(--space-xs);
+        color: var(--text-color);
+      }
+
+      input[type="color"],
+      input[type="range"],
+      select,
+      button {
+        padding: var(--space-sm);
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: var(--text-base);
+      }
+
+      button {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+
+      button:hover {
+        background-color: var(--secondary-color);
+      }
+
+      /* 现代特性示例 */
+      .modern-features {
+        margin: var(--space-xl) 0;
+      }
+
+      .feature-demo {
+        background-color: var(--card-bg);
+        padding: var(--space-lg);
+        border-radius: var(--border-radius);
+        margin-bottom: var(--space-lg);
+        box-shadow: var(--shadow);
+      }
+
+      /* 容器查询示例 */
+      .container-query-demo {
+        container-type: inline-size;
+        container-name: card-container;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        padding: var(--space-lg);
+        border-radius: var(--border-radius);
+        color: white;
+        margin: var(--space-md) 0;
+      }
+
+      @container card-container (max-width: 400px) {
+        .container-query-demo {
+          text-align: center;
+          background: linear-gradient(135deg, var(--accent-color), var(--warning-color));
+        }
+      }
+
+      /* :has() 选择器示例 */
+      .has-selector-demo {
+        border: 2px solid transparent;
+        padding: var(--space-md);
+        border-radius: var(--border-radius);
+        margin: var(--space-md) 0;
+        transition: var(--transition);
+      }
+
+      .has-selector-demo:has(.important) {
+        border-color: var(--accent-color);
+        background-color: rgba(255, 107, 107, 0.1);
+      }
+
+      /* 嵌套示例 */
+      .nesting-demo {
+        & .demo-item {
+          padding: var(--space-md);
+          margin: var(--space-sm) 0;
+          background-color: var(--primary-color);
+          color: white;
+          border-radius: var(--border-radius);
+
+          &:hover {
+            background-color: var(--secondary-color);
+          }
+
+          &.special {
+            background-color: var(--accent-color);
+          }
+        }
+      }
+
+      /* 颜色混合示例 */
+      .color-mix-demo {
+        background-color: color-mix(in srgb, var(--primary-color) 70%, white);
+        padding: var(--space-lg);
+        border-radius: var(--border-radius);
+        margin: var(--space-md) 0;
+        color: var(--text-color);
+        border: 1px solid color-mix(in srgb, var(--primary-color) 30%, transparent);
+      }
+
+      /* @layer 示例 */
+      @layer base, components, utilities;
+
+      @layer base {
+        .layer-demo {
+          color: var(--text-color);
+          padding: var(--space-md);
+        }
+      }
+
+      @layer components {
+        .layer-demo {
+          background-color: var(--card-bg);
+          border-radius: var(--border-radius);
+        }
+      }
+
+      @layer utilities {
+        .layer-demo {
+          box-shadow: var(--shadow);
+          margin: var(--space-md) 0;
+        }
+      }
+
+      /* 代码预览样式 */
+      .code-preview {
+        background-color: #2d2d2d;
+        color: #f8f8f2;
+        padding: var(--space-md);
+        border-radius: var(--border-radius);
+        font-family: "Courier New", monospace;
+        font-size: var(--text-sm);
+        overflow-x: auto;
+        margin-top: var(--space-md);
+      }
+
+      .property-name {
+        color: #ff79c6;
+      }
+
+      .property-value {
+        color: #50fa7b;
+      }
+
+      .comment {
+        color: #6272a4;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: var(--space-xl);
+        padding: var(--space-lg);
+        color: var(--text-color);
+        font-size: var(--text-sm);
+      }
+
+      /* 响应式设计 */
+      @media (max-width: 768px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .controls-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* 主题切换按钮 */
+      .theme-toggle {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        z-index: 1000;
+      }
+
+      .theme-toggle:hover {
+        transform: scale(1.1);
+      }
+
+      /* 动画示例使用CSS变量 */
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          background-color: var(--primary-color);
+        }
+        50% {
+          transform: scale(1.05);
+          background-color: var(--secondary-color);
+        }
+        100% {
+          transform: scale(1);
+          background-color: var(--primary-color);
+        }
+      }
+
+      .animated-box {
+        width: 100px;
+        height: 100px;
+        border-radius: var(--border-radius);
+        animation: pulse 2s infinite;
+        margin: var(--space-md) auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <button class="theme-toggle" id="themeToggle">🌓</button>
+
+    <div class="container">
+      <header>
+        <h1>CSS变量和现代特性</h1>
+        <p class="subtitle">探索CSS自定义属性和其他前沿功能</p>
+      </header>
+
+      <section class="intro">
+        <h2>什么是CSS变量？</h2>
+        <p>
+          CSS变量（自定义属性）允许我们在样式表中存储特定的值，并在整个文档中重复使用它们。它们使用
+          <code>--*</code>
+          的命名约定，并通过
+          <code>var()</code>
+          函数访问。
+        </p>
+        <p>现代CSS还引入了许多强大的新特性，如容器查询、:has()选择器、嵌套规则等，让CSS更加强大和灵活。</p>
+      </section>
+
+      <div class="variables-controls">
+        <h2>CSS变量控制面板</h2>
+        <p>调整下面的值来实时查看CSS变量的效果：</p>
+
+        <div class="controls-grid">
+          <div class="control-group">
+            <label for="primaryColor">主色</label>
+            <input type="color" id="primaryColor" value="#6a11cb" />
+          </div>
+
+          <div class="control-group">
+            <label for="secondaryColor">辅助色</label>
+            <input type="color" id="secondaryColor" value="#2575fc" />
+          </div>
+
+          <div class="control-group">
+            <label for="accentColor">强调色</label>
+            <input type="color" id="accentColor" value="#ff6b6b" />
+          </div>
+
+          <div class="control-group">
+            <label for="borderRadius">圆角半径</label>
+            <input type="range" id="borderRadius" min="0" max="20" value="8" />
+            <span id="borderRadiusValue">8px</span>
+          </div>
+
+          <div class="control-group">
+            <label for="shadowIntensity">阴影强度</label>
+            <input type="range" id="shadowIntensity" min="0" max="20" value="4" />
+            <span id="shadowValue">4px</span>
+          </div>
+        </div>
+
+        <div class="code-preview" id="cssVariablesCode">
+          <span class="comment">/* CSS变量定义 */</span>
+          <br />
+          :root {
+          <br />
+          &nbsp;&nbsp;
+          <span class="property-name">--primary-color</span>
+          :
+          <span class="property-value" id="primaryCode">#6a11cb</span>
+          ;
+          <br />
+          &nbsp;&nbsp;
+          <span class="property-name">--secondary-color</span>
+          :
+          <span class="property-value" id="secondaryCode">#2575fc</span>
+          ;
+          <br />
+          &nbsp;&nbsp;
+          <span class="property-name">--accent-color</span>
+          :
+          <span class="property-value" id="accentCode">#ff6b6b</span>
+          ;
+          <br />
+          &nbsp;&nbsp;
+          <span class="property-name">--border-radius</span>
+          :
+          <span class="property-value" id="radiusCode">8px</span>
+          ;
+          <br />
+          &nbsp;&nbsp;
+          <span class="property-name">--shadow</span>
+          :
+          <span class="property-value" id="shadowCode">0 4px 6px rgba(0, 0, 0, 0.1)</span>
+          ;
+          <br />
+          }
+        </div>
+      </div>
+
+      <h2 class="example-title">现代CSS特性示例</h2>
+
+      <div class="grid">
+        <div class="card">
+          <h3>CSS变量使用</h3>
+          <p>使用CSS变量创建一致的样式系统：</p>
+          <div class="animated-box">动画盒子</div>
+          <div class="code-block">
+            :root {
+            <br />
+            &nbsp;&nbsp;--primary-color: #6a11cb;
+            <br />
+            &nbsp;&nbsp;--border-radius: 8px;
+            <br />
+            }
+            <br />
+            <br />
+            .element {
+            <br />
+            &nbsp;&nbsp;background-color: var(--primary-color);
+            <br />
+            &nbsp;&nbsp;border-radius: var(--border-radius);
+            <br />
+            &nbsp;&nbsp;color: white;
+            <br />
+            }
+          </div>
+          <p>
+            <strong>优势</strong>
+            ：易于维护，主题切换，动态更新。
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>容器查询</h3>
+          <p>基于容器尺寸而非视口应用样式：</p>
+          <div class="container-query-demo">
+            <h4>响应式卡片</h4>
+            <p>这个卡片会根据自身容器尺寸改变样式，而不是浏览器窗口尺寸。</p>
+            <p>尝试调整卡片宽度查看效果。</p>
+          </div>
+          <div class="code-block">
+            .container {
+            <br />
+            &nbsp;&nbsp;container-type: inline-size;
+            <br />
+            &nbsp;&nbsp;container-name: card-container;
+            <br />
+            }
+            <br />
+            <br />
+            @container card-container (max-width: 400px) {
+            <br />
+            &nbsp;&nbsp;.card {
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;text-align: center;
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;background: var(--accent-color);
+            <br />
+            &nbsp;&nbsp;}
+            <br />
+            }
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>:has() 选择器</h3>
+          <p>根据子元素状态选择父元素：</p>
+          <div class="has-selector-demo">
+            <div class="item">普通项目</div>
+            <div class="item important">重要项目</div>
+            <div class="item">另一个普通项目</div>
+          </div>
+          <div class="code-block">
+            .container:has(.important) {
+            <br />
+            &nbsp;&nbsp;border-color: var(--accent-color);
+            <br />
+            &nbsp;&nbsp;background-color: rgba(255, 107, 107, 0.1);
+            <br />
+            }
+          </div>
+          <p>包含"important"类的容器会获得特殊样式。</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>CSS嵌套</h3>
+          <p>使用嵌套语法组织样式：</p>
+          <div class="nesting-demo">
+            <div class="demo-item">项目1</div>
+            <div class="demo-item special">特殊项目</div>
+            <div class="demo-item">项目3</div>
+          </div>
+          <div class="code-block">
+            .nesting-demo {
+            <br />
+            &nbsp;&nbsp;& .demo-item {
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;padding: var(--space-md);
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;background: var(--primary-color);
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;&:hover {
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;background: var(--secondary-color);
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;}
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;&.special {
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;background: var(--accent-color);
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;}
+            <br />
+            &nbsp;&nbsp;}
+            <br />
+            }
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>color-mix() 函数</h3>
+          <p>在CSS中混合颜色：</p>
+          <div class="color-mix-demo">
+            <h4>颜色混合示例</h4>
+            <p>这个背景使用了 color-mix() 函数，将主色与白色混合。</p>
+          </div>
+          <div class="code-block">
+            .element {
+            <br />
+            &nbsp;&nbsp;background-color: color-mix(
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;in srgb,
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;var(--primary-color) 70%,
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;white
+            <br />
+            &nbsp;&nbsp;);
+            <br />
+            }
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>@layer 规则</h3>
+          <p>使用层级管理样式优先级：</p>
+          <div class="layer-demo">
+            <h4>层级示例</h4>
+            <p>这个元素应用了base、components和utilities三个层级的样式。</p>
+          </div>
+          <div class="code-block">
+            @layer base, components, utilities;
+            <br />
+            <br />
+            @layer base {
+            <br />
+            &nbsp;&nbsp;.layer-demo { color: var(--text-color); }
+            <br />
+            }
+            <br />
+            <br />
+            @layer components {
+            <br />
+            &nbsp;&nbsp;.layer-demo { background: var(--card-bg); }
+            <br />
+            }
+            <br />
+            <br />
+            @layer utilities {
+            <br />
+            &nbsp;&nbsp;.layer-demo { box-shadow: var(--shadow); }
+            <br />
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>CSS变量和现代特性优势</h3>
+        <div class="code-block">
+          <span class="comment">/* 1. 主题切换 */</span>
+          <br />
+          :root { --theme-primary: blue; }
+          <br />
+          .dark-theme { --theme-primary: lightblue; }
+          <br />
+          <br />
+
+          <span class="comment">/* 2. 动态更新 */</span>
+          <br />
+          document.documentElement.style.setProperty('--primary-color', newColor);
+          <br />
+          <br />
+
+          <span class="comment">/* 3. 响应式设计 */</span>
+          <br />
+          @media (max-width: 768px) {
+          <br />
+          &nbsp;&nbsp;:root { --spacing: 1rem; }
+          <br />
+          }
+          <br />
+          <br />
+
+          <span class="comment">/* 4. 计算值 */</span>
+          <br />
+          .element {
+          <br />
+          &nbsp;&nbsp;margin: calc(var(--spacing) * 2);
+          <br />
+          }
+        </div>
+      </div>
+
+      <footer>
+        <p>CSS变量和现代特性示例 &copy; 2023 | 体验现代CSS的强大功能</p>
+      </footer>
+    </div>
+
+    <script>
+      // CSS变量和现代特性示例
+      // 我将创建一个展示CSS变量（自定义属性）和其他现代CSS特性的交互式页面。
+
+      // 设计思路
+      // 展示CSS变量的声明和使用
+      // 演示现代CSS特性如@layer、容器查询、has()选择器等
+      // 添加交互控制，允许用户动态修改变量值
+      // 提供实时代码预览和视觉效果
+
+      // 功能说明
+      // 这个页面展示了以下内容：
+      // CSS变量（自定义属性）
+      // 声明和使用：在:root中定义变量，使用var()函数调用
+      // 动态更新：通过JavaScript实时修改变量值
+      // 主题系统：通过切换CSS类实现明暗主题
+
+      // 现代CSS特性
+      // 容器查询：基于元素容器尺寸而非视口应用样式
+      // :has()选择器：根据子元素状态选择父元素
+      // CSS嵌套：使用嵌套语法组织样式规则
+      // color-mix()函数：在CSS中直接混合颜色
+      // @layer规则：管理样式层级和优先级
+
+      // 交互功能
+      // 实时控制面板：调整颜色、圆角、阴影等变量
+      // 主题切换：明暗模式一键切换
+      // 代码预览：实时显示当前CSS变量值
+      // 响应式示例：展示各种现代特性的实际应用
+
+      // 优势展示
+      // 维护性：通过变量实现一致的设计系统
+      // 灵活性：动态主题和样式调整
+      // 现代性：使用前沿CSS特性提升开发体验
+      // 性能：减少重复代码，提高渲染效率
+
+      // 您可以通过控制面板实时调整CSS变量，观察页面样式的即时变化，并了解各种现代CSS特性的实际应用场景。
+
+      // 获取DOM元素
+      const primaryColor = document.getElementById("primaryColor");
+      const secondaryColor = document.getElementById("secondaryColor");
+      const accentColor = document.getElementById("accentColor");
+      const borderRadius = document.getElementById("borderRadius");
+      const shadowIntensity = document.getElementById("shadowIntensity");
+      const borderRadiusValue = document.getElementById("borderRadiusValue");
+      const shadowValue = document.getElementById("shadowValue");
+
+      const primaryCode = document.getElementById("primaryCode");
+      const secondaryCode = document.getElementById("secondaryCode");
+      const accentCode = document.getElementById("accentCode");
+      const radiusCode = document.getElementById("radiusCode");
+      const shadowCode = document.getElementById("shadowCode");
+
+      const themeToggle = document.getElementById("themeToggle");
+
+      // 更新CSS变量
+      function updateCSSVariable(variable, value) {
+        document.documentElement.style.setProperty(variable, value);
+      }
+
+      // 更新代码预览
+      function updateCodePreview() {
+        primaryCode.textContent = primaryColor.value;
+        secondaryCode.textContent = secondaryColor.value;
+        accentCode.textContent = accentColor.value;
+        radiusCode.textContent = `${borderRadius.value}px`;
+        shadowCode.textContent = `0 ${shadowIntensity.value}px 6px rgba(0, 0, 0, 0.1)`;
+      }
+
+      // 事件监听器
+      primaryColor.addEventListener("input", () => {
+        updateCSSVariable("--primary-color", primaryColor.value);
+        updateCodePreview();
+      });
+
+      secondaryColor.addEventListener("input", () => {
+        updateCSSVariable("--secondary-color", secondaryColor.value);
+        updateCodePreview();
+      });
+
+      accentColor.addEventListener("input", () => {
+        updateCSSVariable("--accent-color", accentColor.value);
+        updateCodePreview();
+      });
+
+      borderRadius.addEventListener("input", () => {
+        const value = `${borderRadius.value}px`;
+        updateCSSVariable("--border-radius", value);
+        borderRadiusValue.textContent = value;
+        updateCodePreview();
+      });
+
+      shadowIntensity.addEventListener("input", () => {
+        const value = `0 ${shadowIntensity.value}px 6px rgba(0, 0, 0, 0.1)`;
+        updateCSSVariable("--shadow", value);
+        shadowValue.textContent = `${shadowIntensity.value}px`;
+        updateCodePreview();
+      });
+
+      // 主题切换
+      themeToggle.addEventListener("click", () => {
+        document.body.classList.toggle("dark-theme");
+        themeToggle.textContent = document.body.classList.contains("dark-theme") ? "🌞" : "🌓";
+      });
+
+      // 初始化
+      updateCodePreview();
+    </script>
+  </body>
+</html>

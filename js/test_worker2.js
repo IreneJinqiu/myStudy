@@ -1,0 +1,1 @@
+console.log('js/test JS 文件已加载');

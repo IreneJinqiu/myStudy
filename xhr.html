@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>
+        <p>CORS 预检请求（Preflight Request）</p>
+        <p>CORS通过一种叫预检请求的服务器验证机制，允许使用自定义头部、除get、post之外的方法，以及不同请求体内容类型。</p>
+      </div>
+      <div>
+        <p>HTML5 规范确实定义了 script 元素的 onerror 事件处理程序，大多数现代浏览器都已经实现了这个功能。</p>
+      </div>
+      <div>
+        <p>测试</p>
+        <p>将图片文件加载到内存，然后将其添加到html图片元素。为此，可以使用对象上暴露的blob()方法，该方法返回一个期约，解决为一个Blob的实例。然后将这个实例传给URL.createObjectUrl()以生成可以添加给图片元素src属性的值。</p>
+        <img src="" alt="" width="300px" min-height="100px" />
+      </div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第二十四章：网路请求与远程资源",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //XMLHttpRequest对象
+      var xhr = new XMLHttpRequest();
+      //监听请求状态变化
+      //为保证跨浏览器兼容，onreadyStatechange事件处理程序应该在调用open()之前赋值。
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            console.log("请求成功");
+            console.log(xhr.responseText);
+          } else {
+            console.log("请求失败");
+          }
+        }
+      };
+      //配置请求参数
+      //布尔值true表示异步请求，false表示同步请求
+      xhr.open("GET", "https://jsonplaceholder.typicode.com/posts/1", true);
+      //发送请求
+      xhr.send(null);
+
+      //可以使用XHR模拟表单提交（需要把Content-Type头部设置为”application/x-www-formurllencoded”）。
+      //xhr.setRequestHeaders(“Content-Type”,”application/x-www-formurllencoded”);
+      //通过直接给FormData构造函数传入一个表单元素，可以将表单中的数据作为键值对填充进去。
+      //var formData = new FormData(document.forms[0]);
+      //xhr.send(formData);
+
+      //如果网页中确实有一个表单需要序列化并通过XHR发送到服务器，可以使用之前章节提到的serialize()函数来创建相应的字符串。
+      function serialize(form) {
+        let parts = []; //存储字段
+        let optValue; //存储字段值
+        for (let field of form.elements) {
+          //遍历所有字段
+          //switch语句在比较每个条件的值时会使用全等操作符，因此不会强制转换数据类型（比如，字符串“10”不等于数值10）。
+          switch (field.type) {
+            case "select-one": //单选框 //没有break（连续匹配多个条件），继续匹配下一个条件。单选框或者多选框的选项
+            case "select-multiple": //多选框
+              if (field.name.length) {
+                //存在字段名
+                for (let option of field.options) {
+                  //遍历所有选项
+                  if (option.selected) {
+                    //选中
+                    // 修复：正确检查 value 属性是否存在
+                    if (option.hasAttribute && option.hasAttribute("value")) {
+                      //DOM合规的浏览器
+                      optValue = option.value;
+                    } else if (option.attributes && option.attributes["value"] && option.attributes["value"].specified) {
+                      //IE8及以下
+                      optValue = option.value;
+                    } else {
+                      optValue = option.text;
+                    }
+                    parts.push(encodeURIComponent(field.name) + "=" + encodeURIComponent(optValue));
+                  }
+                }
+              }
+              break; //跳出switch 使程序终止循环，执行后面的语句，常与if，switch一起使用。
+            case undefined: //字段集 <fieldset>没有type属性 type属性是undefined 不必纳入序列化
+            case "file": //文件上传
+            case "reset": //重置
+            case "submit": //提交
+            case "button": //按钮
+              break;
+            case "radio": //单选框
+            case "checkbox": //复选框
+              if (!field.checked) {
+                break;
+              }
+            default: //default 关键字定义在任何条件都不匹配时执行的语句。前面执行的case后面没有break也会执行default。
+              if (field.name.length) {
+                //忽略没有name属性的元素
+                parts.push(encodeURIComponent(field.name) + "=" + encodeURIComponent(field.value));
+              }
+          }
+        }
+        return parts.join("&");
+      }
+
+      //overrideMimeType()方法用于重写XHR响应的MIME类型。
+      //xhr.overrideMimeType("text/plain");
+      //假设服务器实际发送了XML数据，但响应头设置的MIME类型是text/plain。结果就会导致虽然数据是XML，但responseXML属性值是null。
+      //xhr.overrideMimeType("text/xml");//重写MIME类型为XML
+
+      // CORS 预检请求（Preflight Request）
+      /*
+       * CORS通过一种叫预检请求的服务器验证机制，允许使用自定义头部、除GET、POST之外的方法，以及不同请求体内容类型
+       * 这句话的意思是：
+       *
+       * 1. 预检请求（Preflight Request）是什么？
+       * 当我们发送一个"复杂请求"时，浏览器会先发送一个 OPTIONS 请求到服务器，以确认实际请求是否安全可执行，
+       * 这个 OPTIONS 请求就叫做预检请求。只有预检请求通过后，浏览器才会发送实际请求
+       *
+       * 2. 什么情况下会触发预检请求？
+       * - 使用自定义头部（如 X-Custom-Header）
+       * - 使用 PUT、DELETE、PATCH 等非简单方法（GET、POST 为简单方法）
+       * - 使用非简单内容类型（application/json 等，text/plain、application/x-www-form-urlencoded 为简单类型）
+       *
+       * 3. 预检请求的流程：
+       * 浏览器 -> OPTIONS 请求（预检） -> 服务器
+       * 浏览器 <- 200 OK（允许的头部、方法、内容类型） <- 服务器
+       * 浏览器 -> 实际请求（如 POST） -> 服务器
+       * 浏览器 <- 实际响应 <- 服务器
+       */
+
+      // 简单请求示例（不会触发预检）
+      fetch("https://jsonplaceholder.typicode.com/posts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: "title=简单请求",
+      });
+
+      // 复杂请求示例（会触发预检）
+      fetch("https://jsonplaceholder.typicode.com/posts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Custom-Header": "自定义头部",
+        },
+        body: JSON.stringify({ title: "复杂请求" }),
+      });
+
+      // 使用 PUT 方法（会触发预检）
+      fetch("https://jsonplaceholder.typicode.com/posts/1", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ id: 1, title: "PUT请求" }),
+      });
+
+      // 服务器需要正确响应预检请求，设置适当的 CORS 头部：
+      /*
+       * Access-Control-Allow-Origin: * （或指定域名）
+       * Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
+       * Access-Control-Allow-Headers: X-Custom-Header, Content-Type
+       * Access-Control-Max-Age: 86400 （预检请求结果缓存时间）
+       */
+
+      //默认情况下，跨源请求不提供凭据（Cookie、HTTP认证和客户端SSL证书）。
+      //可以通过将withCredentials属性设置为true来表明请求会发送凭据。
+      // 凭据请求（Credentials Request）的使用场景
+      /*
+       * 凭据请求是指在跨域请求中携带身份认证信息的请求，包括 cookies、HTTP 认证信息等
+       *
+       * 主要使用场景：
+       * 1. 身份认证：当用户登录后，需要在后续请求中携带认证 cookie 来识别用户身份
+       * 2. 会话管理：保持用户的登录状态，在多个请求间维持会话
+       * 3. 个性化内容：根据用户身份返回个性化数据
+       * 4. 权限控制：基于用户身份进行访问控制
+       *
+       * 如何启用凭据请求：
+       * 1. Fetch API 中设置 credentials 选项：
+       *    - credentials: 'omit'（默认）- 不发送凭据
+       *    - credentials: 'same-origin' - 同源时发送凭据
+       *    - credentials: 'include' - 总是发送凭据
+       *
+       * 2. XMLHttpRequest 中设置 withCredentials 属性：
+       *    xhr.withCredentials = true;
+       *
+       * 注意事项：
+       * - 服务器必须在响应头中设置 Access-Control-Allow-Credentials: true
+       * - 当设置为 true 时，Access-Control-Allow-Origin 不能设为通配符 *
+       * - 凭据请求可能会带来安全风险，需要谨慎使用
+       */
+
+      // Fetch API 凭据请求示例
+      fetch("https://api.example.com/user/profile", {
+        method: "GET",
+        credentials: "include", // 包含凭据（cookies 等）
+      })
+        .then((response) => response.json())
+        .then((data) => console.log("用户资料:", data))
+        .catch((error) => console.error("请求失败:", error));
+
+      // XMLHttpRequest 凭据请求示例
+      var xhrWithCredentials = new XMLHttpRequest();
+      xhrWithCredentials.open("GET", "https://api.example.com/user/settings");
+      xhrWithCredentials.withCredentials = true; // 启用凭据
+      xhrWithCredentials.onreadystatechange = function () {
+        if (xhrWithCredentials.readyState === 4) {
+          if (xhrWithCredentials.status === 200) {
+            console.log("用户设置:", xhrWithCredentials.responseText);
+          } else {
+            console.error("请求失败");
+          }
+        }
+      };
+      xhrWithCredentials.send();
+
+      // 凭据请求的安全考虑
+      /*
+       * 1. 仅在必要时使用凭据请求
+       * 2. 确保 HTTPS 连接以防止凭据被窃取
+       * 3. 服务器端应严格验证凭据
+       * 4. 设置合适的 Cookie 安全标志（Secure、HttpOnly、SameSite）
+       * 5. 实施适当的 CORS 策略
+       */
+
+      //图片探测
+      //可以动态创建图片，然后通过它们的onload和onerror事件处理程序得知何时收到响应。
+      //数据通过查询字符串发送，响应可以随意设置，不过一般是位图图片或值为204的状态码。
+      //浏览器通过图片探测拿不到任何数据，但可以通过监听onload和onerror事件知道什么时候能接收到响应。
+      // var img = new Image();
+      // img.onload = function () {
+      //   console.log("图片加载成功");
+      // };
+      // img.onerror = function () {
+      //   console.log("图片加载失败");
+      // };
+      // //向服务器发送了一个name值为MuMu的查询字符串
+      // img.src = "https://example.com/test?name=MuMu";
+
+      //JSONP服务通常支持以查询字符串形式指定回调函数的名称。
+      //JSONP调用是通过动态创建<script>元素并为src属性指定跨域URL实现的。
+      //因为JSONP是有效的JavaScript，所以JSONP响应在被加载完成之后会立即执行。
+
+      // function handleResponse(data) {
+      //   console.log(data);
+      // }
+      // var script = document.createElement("script");
+      // script.src = "https://example.com/test?callback=handleResponse";
+      // document.body.appendChild(script);
+
+      //虽然html5规定了<script>元素的onerror事件处理程序，但还没有任何浏览器实现。为此，开发者经常使用计时器来决定是否放弃等待响应。这种方式并不准确，因为不同用户的网络连接速度和带宽不一样。
+
+      //HTML5 规范确实定义了 <script> 元素的 onerror 事件处理程序，大多数现代浏览器都已经实现了这个功能。
+      // function handleResponse(data) {
+      //   clearTimeout(timer); // 清除超时计时器
+      //   console.log("JSONP响应:", data);
+      // }
+      // var script = document.createElement("script");
+      // script.src = "https://example.com/test?callback=handleResponse";
+
+      // // 添加加载成功和失败的处理
+      // script.onload = function () {
+      //   clearTimeout(timer);
+      //   console.log("脚本加载成功");
+      // };
+
+      // script.onerror = function () {
+      //   clearTimeout(timer);
+      //   console.log("脚本加载失败");
+      // };
+
+      // //创建计时器
+      // var timer = setTimeout(function () {
+      //   document.body.removeChild(script); // 移除script元素
+      //   console.log("发生异常，脚本加载超时");
+      // }, 5000); // 5秒超时
+
+      // document.body.appendChild(script);
+
+      //fetch()方法返回一个期约。
+      //请求完成、资源可用时，期约会解决为一个Response对象。
+      fetch("https://jsonplaceholder.typicode.com/posts/1")
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("网络响应失败");
+          }
+          return response.json(); // 解析为JSON响应体
+        })
+        .then(function (data) {
+          console.log("Fetch数据:", data);
+        })
+        .catch(function (error) {
+          console.error("Fetch错误:", error);
+        });
+
+      //读取响应内容的最简单方式是取得纯文本格式的内容。
+      // fetch('bar.txt').then(function (response) {
+      //   response.text().then(function (text) {
+      //     console.log(text);
+      //   });
+      // });
+
+      //也可以使用箭头函数
+
+      // fetch("bar.txt").then((response) => {
+      //   response.text().then((text) => {
+      //     console.log(text);
+      //   });
+      // });
+
+      //优化写法：内容结构打平
+      // fetch("bar.txt")
+      //   .then((response) => response.text())
+      //   .then((text) => console.log(text));
+
+      //使用text()方法，该方法会返回一个期约，会解决为取得资源的完整内容。
+      fetch("https://jsonplaceholder.typicode.com/posts/1")
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("网络响应失败");
+          }
+          return response.text(); // 解析为纯文本
+        })
+        .then(function (text) {
+          console.log("Fetch文本:", text);
+        })
+        .catch(function (error) {
+          console.error("Fetch错误:", error);
+        });
+
+      //因为服务器没有响应而导致浏览器超时，这样真正的fetch()失败会导致期约被拒绝。
+      // fetch("/no-such-url").then(
+      //   (response) => {
+      //     console.log("Fetch成功:", response);
+      //   },
+      //   (error) => {
+      //     console.error("Fetch失败:", error);
+      //   }
+      // );
+
+      // 与XMLHttpRequest一样，fetch()既可以发送数据也可以接收数据。
+      // 使用init对象参数，可以配置fetch()在请求体中发送各种序列化的数据。
+
+      //发送JSON数据
+      fetch("https://jsonplaceholder.typicode.com/posts", {
+        method: "POST", //发送请求体时必须使用一种HTTP方法，如POST、PUT或PATCH
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: "foo",
+          body: "bar",
+          userId: 1,
+        }),
+      })
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("网络响应失败");
+          }
+          return response.json(); // 解析为JSON响应体
+        })
+        .then(function (data) {
+          console.log("Fetch数据:", data);
+        })
+        .catch(function (error) {
+          console.error("Fetch错误:", error);
+        });
+
+      //在请求体中发送参数
+      // URLSearchParams 接口定义了一些实用的方法来处理 URL 的查询字符串。
+      // 它提供了一种简单的方法来操作 URL 中的查询参数部分。
+      // 创建URLSearchParams对象
+      var params = new URLSearchParams();
+      params.append("name", "MuMu");
+      params.append("age", "25");
+      console.log(params.toString()); // 输出: name=MuMu&age=25
+      //Fetch API 中的 Headers 对象
+      // Headers 对象
+      /*
+       * Headers 接口允许您对 HTTP 请求和响应头进行操作。
+       * 通过 Headers 构造函数可以创建一个新的 Headers 对象。
+       * Headers 对象提供了许多方法来添加、删除和修改 HTTP 头部信息
+       *
+       * * Headers 对象的作用域和可用性：
+       * 1. Headers 是全局对象，可以在任何地方创建和使用，不仅仅局限于 Fetch API
+       * 2. 它是 Fetch API 规范的一部分，但其实现独立于具体的网络请求方法
+       * 3. 可以在任何需要处理 HTTP 头部的场景中使用 Headers 对象
+       * 4. 浏览器环境中，Headers 构造函数是全局可用的（只要浏览器支持 Fetch API）
+       *
+       * Headers 对象的用途不仅限于 fetch() 请求：
+       * 1. 可以用于处理 XMLHttpRequest 的请求头
+       * 2. 可以用于解析和操作响应头
+       * 3. 可以作为通用的 HTTP 头部处理工具
+       * 4. 可以用于测试和模拟 HTTP 头部操作
+       */
+
+      // Headers 对象与普通对象的区别
+      /*
+       * 1. Headers 对象提供了专门的方法来操作头部
+       * 2. Headers 对象会自动处理同名多值的情况
+       * 3. Headers 对象会对头部名称进行标准化处理
+       * 4. Headers 对象是可迭代的
+       */
+
+      // 创建一个新的 Headers 对象
+      // let paramHeaders = new Headers({
+      //   "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+      // });
+      // fetch("https://jsonplaceholder.typicode.com/posts", {
+      //   method: "POST",
+      //   //headers: paramHeaders,
+      //   headers: {
+      //     // 普通对象方式（会被自动转换为 Headers 对象）
+      //     "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+      //   },
+      //   body: params.toString(), // 发送URL编码的参数字符串
+      // })
+      //   .then(function (response) {
+      //     if (!response.ok) {
+      //       throw new Error("网络响应失败");
+      //     }
+      //     return response.json(); // 解析为JSON响应体
+      //   })
+      //   .then(function (data) {
+      //     console.log("Fetch数据:", data);
+      //   })
+      //   .catch(function (error) {
+      //     console.error("Fetch错误:", error);
+      //   });
+
+      //URLSearchParams用法示例
+      // var paramsExample = new URLSearchParams("name=MuMu&age=25");
+      // console.log(paramsExample.get("name")); // 输出: MuMu
+      // console.log(paramsExample.get("age")); // 输出: 25
+      // console.log(paramsExample.has("name")); // 输出: true
+      // console.log(paramsExample.has("gender")); // 输出: false
+      // paramsExample.append("gender", "male");
+      // console.log(paramsExample.toString()); // 输出: name=MuMu&age=25
+      // //set()方法 会覆盖同名参数
+      // paramsExample.set("age", "30");
+      // console.log(paramsExample.toString()); // 输出: name=MuMu&age=30
+      // paramsExample.delete("age");
+      // console.log(paramsExample.toString()); // 输出: name=MuMu&gender
+      // console.log([...paramsExample]); // 输出: [ ['name', 'MuMu'], ['gender', 'male'] ]
+      // console.log(paramsExample.keys()); // 输出: URLSearchParamsIterator { 'name', 'gender' }
+      // console.log(paramsExample.values()); // 输出: URLSearchParamsIterator { 'MuMu', 'male' }
+      // console.log(paramsExample.entries()); // 输出: URLSearchParamsIterator { ['name 'MuMu'], ['gender', 'male'] }
+      // console.log(paramsExample.sort().toString()); // 输出: age=30&gender=male&name=MuMu
+
+      // //URLSearchParams
+      // // URLSearchParams 接口定义了一些实用的方法来处理 URL 的查询字符串。
+      // // 它提供了一种简单的方法来操作 URL 中的查询参数部分。
+
+      // // 创建一个新的 URLSearchParams 对象
+      // var params = new URLSearchParams();
+      // params.append("name", "木木");
+      // params.append("age", "18");
+      // params.append("city", "北京");
+
+      // // 将参数转换为字符串
+      // console.log(params.toString()); // 输出: name=%E6%9C%A8%E6%9C%A8&age=18&city=%E5%8C%97%E4%BA%AC
+
+      // // 从现有查询字符串创建 URLSearchParams 对象
+      // var urlParams = new URLSearchParams("topic=javascript&page=1&size=10");
+      // console.log(urlParams.get("topic")); // 输出: javascript
+      // console.log(urlParams.has("page")); // 输出: true
+
+      // // 遍历所有参数
+      // for (const [key, value] of urlParams) {
+      //   console.log(key, value);
+      // }
+
+      // // 修改参数
+      // urlParams.set("page", "2"); // 设置 page 为 2
+      // urlParams.delete("size"); // 删除 size 参数
+      // console.log(urlParams.toString()); // 输出修改后的查询字符串
+
+      // // 与 XMLHttpRequest 结合使用
+      // var xhr = new XMLHttpRequest();
+      // var searchParams = new URLSearchParams();
+      // searchParams.append("userId", "1");
+      // searchParams.append("completed", "false");
+
+      // xhr.open("GET", "https://jsonplaceholder.typicode.com/todos?" + searchParams.toString());
+      // xhr.onload = function () {
+      //   if (xhr.status === 200) {
+      //     console.log("使用 URLSearchParams 构造的查询请求成功");
+      //     console.log(JSON.parse(xhr.responseText));
+      //   }
+      // };
+      // xhr.send();
+
+      // // 在 Fetch API 中使用 URLSearchParams
+      // fetch("https://jsonplaceholder.typicode.com/posts", {
+      //   method: "POST",
+      //   body: new URLSearchParams({
+      //     title: "URLSearchParams测试",
+      //     body: "这是使用URLSearchParams作为请求体的示例",
+      //     userId: 1,
+      //   }),
+      // })
+      //   .then((response) => response.json())
+      //   .then((data) => console.log("POST请求结果:", data));
+
+      // // 处理当前页面的查询参数
+      // var currentPageParams = new URLSearchParams(window.location.search);
+      // console.log("当前页面的所有查询参数:");
+      // for (const [key, value] of currentPageParams) {
+      //   console.log(key + ": " + value);
+      // }
+
+      //document.querySelector 返回匹配指定CSS选择器的第一个元素
+      //document.querySelector("input[type='file']")  // 获取第一个匹配的元素
+      //document.querySelectorAll("input[type='file']")[0]  // 获取所有匹配元素中的第一个
+
+      //FormData
+      /*
+       * FormData 接口提供了一种表示表单数据的键值对的构造方式，经过构造可以用于 XMLHttpRequest 或 Fetch API。
+       * FormData 对象会自动处理同名字段的情况，这是其重要特性之一
+       *
+       * FormData 处理同名字段的方式：
+       * 1. 对于同名的普通字段（非文件），会保留所有值，形成一个键对应多个值的情况
+       * 2. 对于同名的文件字段，也会保留所有文件
+       * 3. 当使用 get() 方法时，只返回第一个值
+       * 4. 当使用 getAll() 方法时，返回所有值组成的数组
+       * 5. 可以使用 append() 添加同名字段，使用 set() 覆盖同名字段
+       */
+
+      //因为请求体支持FormData实现，所以fetch()也可以序列化并发送文件字段中的文件。
+      let fileFormData = new FormData();
+      fileFormData.append("image", document.querySelector("input[type='file']"));
+
+      //也支持多个文件。
+      let multiFileFormData = new FormData();
+      let fileInput = document.querySelector("input[type='file'][multiple]");
+      // 添加检查以防止 null 错误
+      if (fileInput && fileInput.files.length > 0) {
+        for (let i = 0; i < fileInput.files.length; i++) {
+          multiFileFormData.append("image", fileInput.files[i]);
+        }
+      } else {
+        console.log("未找到文件输入元素或没有选择文件");
+      }
+
+      //将图片文件加载到内存，然后将其添加到html图片元素。为此，可以使用对象上暴露的blob()方法，该方法返回一个期约，解决为一个Blob的实例。然后将这个实例传给URL.createObjectUrl()以生成可以添加给图片元素src属性的值。
+      let image = document.querySelector("img");
+      fetch("./img/tiger.jpeg")
+        .then((response) => response.blob())
+        .then((blob) => {
+          image.src = URL.createObjectURL(blob);
+        })
+        .catch((error) => console.error("加载图片失败:", error));
+
+      // 从不同的源请求资源，响应要包含CORS头部才能保证浏览器收到响应。
+      // 没有这些头部，跨源请求会失败并抛出错误。
+      // 如果代码不需要访问响应，也可以发送no-cors请求。此时响应的type属性值为opaque，因此无法读取响应内容。这种方式适合发送探测请求或将响应缓存起来以供以后使用。
+      /*
+       * 在 Fetch API 中，"opaque" 是 Response 对象的一种类型，表示一个不透明的响应
+       *
+       * Opaque Response（不透明响应）的特点：
+       * 1. 当使用 no-cors 模式发起请求时，会得到一个 opaque 响应
+       * 2. 无法读取响应的内容（body）、状态码、头部信息等
+       * 3. status 属性值为 0
+       * 4. statusText 属性值为空字符串
+       * 5. headers 对象为空
+       * 6. 但仍可以检查响应是否成功（通过 response.ok 判断）
+       *
+       * 使用场景：
+       * 1. 当需要向不支持 CORS 的服务器发送请求时
+       * 2. 当只需要检查请求是否发送成功，而不需要读取响应内容时
+       * 3. 当需要从其他源加载资源（如图片、脚本）但不需要检查其内容时
+       *
+       * 注意事项：
+       * 1. Opaque 响应不能被缓存
+       * 2. 不能读取响应体内容
+       * 3. 不能获取状态码和响应头
+       */
+      fetch("https://jsonplaceholder.typicode.com/todos/1", { mode: "no-cors" })
+        .then((response) => {
+          // 这里得到的是一个 opaque 响应
+          console.log("响应类型:", response.type); // 输出: opaque
+          //可以检查请求是否成功发送（但无法知道服务器实际响应）
+          console.log("响应是否成功:", response.ok); // 输出: false
+          // 不能访问 response.body, response.headers, response.status, response.statusText, response.url
+        })
+        .catch((error) => console.error("请求失败:", error));
+
+      // Fetch API支持通过 AbortController/AbortSignal中断请求。
+      // 调用AbortController.abort()方法会中断所有网络传输，特别适合希望停止传输大型负载的情况。
+      // 中断进行中的fetch()请求会导致包含错误的拒绝。
+      // let controller = new AbortController();
+      // fetch("wikipedia.zip", { signal: controller.signal })
+      //   .then((response) => {
+      //     // 响应处理
+      //     console.log("响应处理");
+      //   })
+      //   .catch((error) => {
+      //     if (error.name === "AbortError") {
+      //       console.log("请求已中断");
+      //     } else {
+      //       console.error("请求失败:", error);
+      //     }
+      //   });
+      // //10毫秒后中断请求
+      // setTimeout(() => controller.abort(), 10);
+
+      //Headers与Map都可以使用一个可迭代对象来初始化。
+      let headers = new Headers([
+        ["Content-Type", "application/json"],
+        ["X-Custom-Header", "ProcessThisImmediately"],
+      ]);
+      console.log("Headers对象初始化:", [...headers]);
+      let map = new Map([
+        ["Content-Type", "application/json"],
+        ["X-Custom-Header", "ProcessThisImmediately"],
+      ]);
+      console.log("Map对象初始化:", [...map]);
+      console.log("Headers对象转换为Map对象:", [...headers.entries()]);
+      console.log("Map对象转换为Headers对象:", new Headers(map));
+      console.log("Headers对象转换为JSON对象:", JSON.stringify([...headers]));
+      console.log("JSON对象转换为Headers对象:", new Headers(JSON.parse('[["Content-Type", "application/json"], ["X-Custom-Header", "ProcessThisImmediately"]]')));
+      console.log("Headers对象转换为字符串:", headers.toString());
+      console.log(
+        "字符串转换为Headers对象:",
+        new Headers([
+          ["Content-Type", "application/json"],
+          ["X-Custom-Header", "ProcessThisImmediately"],
+        ])
+      );
+      console.log("Headers对象转换为对象:", Object.fromEntries(headers));
+      console.log("对象转换为Headers对象:", new Headers(Object.entries({ "Content-Type": "application/json", "X-Custom-Header": "ProcessThisImmediately" })));
+      console.log("Headers对象转换为对象:", Object.assign({}, headers));
+      console.log("对象转换为Headers对象:", new Headers(Object.assign({}, { "Content-Type": "application/json", "X-Custom-Header": "ProcessThisImmediately" })));
+      console.log("Headers对象转换为对象:", Object.create(headers));
+      console.log("对象转换为Headers对象:", new Headers(Object.create({ "Content-Type": "application/json", "X-Custom-Header": "ProcessThisImmediately" })));
+
+      //在初始化Headers对象时，可以使用键值对形式的对象，Map则不可以。
+      let headers2 = new Headers({
+        "Content-Type": "application/json",
+        "X-Custom-Header": "ProcessThisImmediately",
+      });
+      console.log("Headers对象初始化:", [...headers2]);
+
+      //Headers对象通过append()方法支持添加多个值。
+      let headers3 = new Headers();
+      headers3.append("X-Custom-Header", "Value1");
+      headers3.append("X-Custom-Header", "Value2");
+      console.log(headers3.get("X-Custom-Header")); // 输出: Value1,Value2
+
+      //通过构造函数初始化Request对象，需要传入一个input参数，一般是URL。
+      //第二个参数（一个init对象），与fetch()的init对象一样。
+
+      let request1 = new Request("https://jsonplaceholder.typicode.com/posts/1", {
+        method: "post",
+        body: "This is the request body",
+      });
+
+      //Request实例有一个clone()方法，可以用来创建该请求的一个副本。
+      //这种方式创建的副本与原始请求一模一样，包括请求体。
+      let request4 = request1.clone();
+      console.log("第一个请求 request1", request1);
+      console.log("克隆的请求 request4", request4);
+
+      //将Request实例作为input参数传给Request构造函数，会得到该请求的一个副本。
+      //这种克隆方式并不总能得到一模一样的副本。
+      //最明显的是，第一个请求的请求体会被标记为“已使用”,因为它的请求体已被（构造函数？）读取。
+      let request2 = new Request(request1);
+
+      console.log("第一个请求的请求体:", request1.bodyUsed); //true
+      console.log("第二个请求的请求体:", request2.bodyUsed); //false
+
+      //如果请求对象的bodyUsed属性为true（即请求体已被读取），那么上述两种方法都不能用来创建这个对象的副本。
+      //let request3 = request1.clone(); //Uncaught TypeError: Failed to execute 'clone' on 'Request': Request body is already used
+      //let request5 = new Request(request1); //TypeError: Failed to construct 'Request': Cannot construct a Request with a Request object that has already been used.
+
+      //请求体被读取后，Request对象将无法再被克隆。
+      let request6 = new Request("https://jsonplaceholder.typicode.com/posts/1", {
+        method: "post",
+        body: "This is the request body",
+      });
+      console.log("请求体是否已被使用:", request6.bodyUsed); //false
+      //读取请求体
+      request6.text().then((text) => {
+        console.log("请求体内容:", text);
+        console.log("请求体是否已被使用:", request6.bodyUsed); //true
+        //尝试克隆请求对象
+        try {
+          let request7 = request6.clone(); // 这里会抛出错误
+        } catch (error) {
+          console.error("克隆请求失败:", error); //克隆请求失败: TypeError: Failed to execute 'clone' on 'Request': Request body is already used
+        }
+      });
+
+      //要想基于包含请求体的相同Request对象多次调用fetch，必须在第一次发送fetch()请求前调用clone()。
+      let r = new Request("https://jsonplaceholder.typicode.com/posts/1", {
+        method: "post",
+        body: "This is the request body",
+      });
+      //3个fetch请求都会成功
+      fetch(r.clone());
+      fetch(r.clone());
+      fetch(r);
+
+      //Response对象
+      //Response对象表示服务端的响应。
+      //Response对象可以通过fetch()方法获取。
+      //Response对象可以通过new Response()构造函数创建。
+      //Response对象可以通过clone()方法创建副本。
+      //Response对象可以通过arrayBuffer()、blob()、json()、text()方法获取响应体。
+      //Response对象可以通过redirect()方法创建重定向响应。
+      //Response对象可以通过error()方法创建错误响应。
+
+      //要多次读取包含响应体的同一个Response对象，必须在第一次读取前调用fetch()。
+      let response1 = new Response("This is the response body");
+      //3次读取响应体都会成功
+      //克隆响应对象
+      response1
+        .clone()
+        .text()
+        .then((text) => {
+          console.log("响应体内容1:", text);
+        });
+      //克隆响应对象
+      response1
+        .clone()
+        .text()
+        .then((text) => {
+          console.log("响应体内容2:", text);
+        });
+      //读取响应体
+      response1.text().then((text) => {
+        console.log("响应体内容3:", text);
+      });
+
+      // 通过创建带有原始响应体的Response实例，可以执行伪克隆。
+      // 关键是这样不会把第一个Response实例标记为已读，而是会在两个响应之间共享。
+      let response2 = new Response("This is the response body");
+      let response3 = new Response(response2.body);
+      console.log(response2.bodyUsed); //false
+      console.log(response3.bodyUsed); //false
+      response2.text().then((text) => {
+        console.log("响应体内容4:", text);
+      });
+      response3.text().then((text) => {
+        console.log("响应体内容5:", text);
+      }); //Uncaught (in promise) TypeError: Failed to execute 'text' on 'Response': body stream already read
+
+      //浏览器可以将FormData对象序列化/反序列化为主体。
+      let formData = new FormData();
+      formData.append("username", "MuMu");
+
+      //fetch请求体中发送FormData对象
+      fetch("https://jsonplaceholder.typicode.com/posts", {
+        method: "POST",
+        body: formData,
+      }).then((response) => response.formData());
+
+      //在Request中发送FormData对象
+      let request = new Request("https://jsonplaceholder.typicode.com/posts", {
+        method: "POST",
+        body: formData,
+      });
+      request.formData().then((data) => {
+        console.log("请求体内容:", data);
+      });
+
+      // 有时，可能需要以原始二进制格式查看和修改主体。
+      // 使用Body.arrayBuffer()可以将主体内容转换为ArrayBuffer实例。
+      // Body.arrayBuffer() 返回期约，解决为将缓冲区转存得到的ArrayBuffer实例。
+
+      //fetch()方法返回的Response对象也有arrayBuffer()方法
+      fetch("https://jsonplaceholder.typicode.com/posts")
+        .then((response) => response.arrayBuffer())
+        .then((buffer) => {
+          console.log("响应体内容:", buffer);
+        });
+
+      //Request对象也有arrayBuffer()方法
+      let request3 = new Request("https://jsonplaceholder.typicode.com/posts");
+      request3.arrayBuffer().then((buffer) => {
+        console.log("请求体内容:", buffer);
+      });
+
+      // 有时，可能需要以原始二进制格式使用主体，不用查看和修改。
+      // 使用Body.blob()可以将主体内容转换为Blob实例。
+      // Body.blob() 返回期约，解决为将缓冲区转存得到的Blob实例。
+
+      //fetch()方法返回的Response对象也有blob()方法
+      fetch("https://jsonplaceholder.typicode.com/posts")
+        .then((response) => response.blob())
+        .then((blob) => {
+          console.log("响应体内容:", blob);
+        });
+
+      //Request对象也有blob()方法
+      let request5 = new Request("https://jsonplaceholder.typicode.com/posts");
+      request5.blob().then((blob) => {
+        console.log("请求体内容:", blob);
+      });
+
+      //Stream API定义的，ReadableStream暴露了getReader()方法，用于产生ReadableStream-DefaultReader，这个读取器可以用于在数据到达时异步获取数据块。
+      //示例：调用读取器的read方法，把最早可用的块打印出来。
+      //以获取Fetch API 规范的 HTML 为例，这个页面差不多有1MB大小，足以让示例中接收的数据分成多个块。
+      // fetch("https://fetch.spec.whatwg.org/")
+      //   .then((response) => response.body)
+      //   .then((stream) => {
+      //     let reader = stream.getReader();
+      //     console.log("读取器:", reader); //ReadableStreamDefaultReader
+      //     // 读取数据块
+      //     reader.read().then((result) => {
+      //       console.log("响应体内容:", result.value); //Uint8Array(65536)
+      //       console.log("是否完成:", result.done); //false
+      //     });
+      //   });
+
+      //在随着数据流的到来取得整个有效载荷，可以像下面这样递归调用read方法。
+      // fetch("https://fetch.spec.whatwg.org/")
+      //   .then((response) => response.body)
+      //   .then((stream) => {
+      //     let reader = stream.getReader();
+      //     function processNextChunk(value, done) {
+      //       if (done) {
+      //         console.log("数据流已结束");
+      //         return;
+      //       }
+      //       console.log("响应体内容:", value);
+      //       return reader.read().then(({ value, done }) => processNextChunk(value, done));
+      //     }
+      //     return reader.read().then(({ value, done }) => processNextChunk(value, done));
+      //   });
+
+      /*
+       * 这段代码展示了如何使用 ReadableStream API 来逐步读取响应体内容
+       * 这对于处理大型响应或需要逐步处理数据的场景非常有用
+       *
+       * 工作流程：
+       * 1. fetch() 返回一个 Promise，解决为 Response 对象
+       * 2. response.body 返回一个 ReadableStream 对象
+       * 3. stream.getReader() 创建一个读取器
+       * 4. reader.read() 返回一个 Promise，解决为包含 value 和 done 属性的对象
+       * 5. value 包含数据块，done 表示是否已完成读取
+       * 6. 循环读取直到 done 为 true
+       */
+
+      //可以使用async/await将上面的递归调用打平。
+      // fetch("https://fetch.spec.whatwg.org/")
+      //   .then((response) => response.body)
+      //   .then(async function (stream) {
+      //     let reader = stream.getReader();
+      //     while (true) {
+      //       let { value, done } = await reader.read();
+      //       if (done) {
+      //         console.log("数据流已结束");
+      //         break;
+      //       }
+      //       console.log("响应体内容:", value);
+      //     }
+      //   });
+
+      fetch("https://fetch.spec.whatwg.org/")
+        .then((response) => response.body)
+        .then(async function (stream) {
+          let reader = stream.getReader();
+          let receivedLength = 0; // 已接收的数据总长度
+
+          while (true) {
+            let { value, done } = await reader.read();
+
+            if (done) {
+              console.log("数据流已结束，总接收长度:", receivedLength);
+              break;
+            }
+
+            // value 是 Uint8Array 类型的数据块
+            receivedLength += value.length;
+            console.log("接收到数据块，长度:", value.length, "总长度:", receivedLength);
+
+            // 可以在这里处理接收到的数据块
+            // 例如：将其转换为文本
+            //TextDecoder 接口用于将字节序列解码为字符串
+            let text = new TextDecoder().decode(value);
+            console.log("数据块内容（前100字符）:", text.substring(0, 100));
+          }
+        })
+        .catch((error) => {
+          console.error("流处理出错:", error);
+        });
+
+      //另外，read()方法也可以直接封装到Iterable接口中。因此就可以在for-await-of循环中方便地实现这种转换。
+
+      fetch("https://fetch.spec.whatwg.org/")
+        .then((response) => response.body) //获取响应体
+        .then(async function (stream) {
+          //async 关键字告诉 JavaScript 编译器，这个函数是一个异步函数。
+          //创建一个流读取器
+          let reader = stream.getReader();
+          let receivedLength = 0; // 已接收的数据总长度
+
+          // 创建一个异步可迭代对象 返回数据块
+          let asyncIterable = {
+            //Symbol.asyncIterator 方法返回一个异步迭代器对象
+            //Symbol.asyncIterator 符号指定了一个对象的默认异步迭代器。如果一个对象设置了这个属性，它就是异步可迭代对象，可用于for await...of循环。
+            [Symbol.asyncIterator]() {
+              return {
+                //异步迭代器对象必须实现next()方法，每次调用 next() 方法返回一个 Promise。
+                next() {
+                  //读取一个文件块
+                  return reader.read();
+                },
+              };
+            },
+          };
+
+          // 使用 for-await-of 循环读取数据块，for-await-of 循环用于异步迭代可迭代对象，每次迭代都会等待异步操作完成。
+          //await 关键字用于等待一个 Promise 对象解决（resolve）或拒绝（reject）。
+          //Promise 对象表示一个异步操作的最终完成（或失败）及其结果值。
+          //此时的asyncIterable中是一个个数据块
+
+          //for await (let { value, done } of asyncIterable)
+          //注意：这种写法实际上是有问题的，因为：
+          //1. asyncIterable 返回的是 { value, done } 对象
+          //2. 但我们又试图从 { value, done } 中解构出 { value, done }
+          //3. 这会导致嵌套结构，应该直接使用解构或直接访问属性
+
+          for await (chunk of asyncIterable) {
+            // chunk 就是 { value, done }中的 value 属性
+            console.log(chunk);
+          }
+        })
+        .catch((error) => {
+          console.error("流处理出错:", error);
+        });
+
+      /*
+       * 每次调用 next() 方法返回一个 Promise?还是返回IteratorResult对象？
+       *
+       * 答案是：这取决于迭代器的类型。
+       *
+       * 1. 同步迭代器 (Synchronous Iterator)：
+       *    - next() 方法直接返回 IteratorResult 对象
+       *    - IteratorResult 是一个包含 value 和 done 属性的对象
+       *    - 格式：{ value: any, done: boolean }
+       *
+       * 2. 异步迭代器 (Asynchronous Iterator)：
+       *    - next() 方法返回一个 Promise
+       *    - 这个 Promise 解析为 IteratorResult 对象
+       *    - 格式：Promise<{ value: any, done: boolean }>
+       *
+       * 3. ReadableStreamDefaultReader：
+       *    - read() 方法返回一个 Promise
+       *    - 这个 Promise 解析为 { value: any, done: boolean } 对象
+       *    - 这与异步迭代器类似，但不是标准的 Iterator 接口
+       */
+
+      // 通过将异步逻辑包装到一个生成器函数中，还可以进一步简化代码。
+      // 而且，这个实现通过支持只读取部分流也变得更稳健。
+      // 如果流因为耗尽或错误而终止，读取器会释放锁，以允许不同流读取器继续操作。
+      let decoder = new TextDecoder(); //默认值为"utf-8"
+      async function* streamGenerator(stream) {
+        let reader = stream.getReader();
+        try {
+          while (true) {
+            let { value, done } = await reader.read();
+            if (done) {
+              break;
+            }
+            yield value;
+          }
+        } finally {
+          reader.releaseLock();
+        }
+      }
+      fetch("https://fetch.spec.whatwg.org/")
+        .then((response) => response.body)
+        .then(async function (stream) {
+          let receivedLength = 0; // 已接收的数据总长度
+
+          // 使用 for-await-of 循环读取数据块
+          for await (let value of streamGenerator(stream)) {
+            // value 是 Uint8Array 类型的数据块
+            receivedLength += value.length;
+            console.log("接收到数据块，长度:", value.length, "总长度:", receivedLength);
+
+            // 可以在这里处理接收到的数据块
+            //在循环或流处理中，复用 TextDecoder 实例而不是每次都创建新实例
+            //let text = new TextDecoder("utf-8", { stream: true }).decode(value);
+            console.log("数据块内容:", decoder.decode(value, { stream: true }));
+          }
+
+          console.log("数据流已结束，总接收长度:", receivedLength);
+        })
+        .catch((error) => {
+          console.error("流处理出错:", error);
+        });
+
+      /*
+       * 这段代码展示了如何使用 ReadableStream API 来逐步读取响应体内容
+       * 这对于处理大型响应或需要逐步处理数据的场景非常有用
+       *
+       * 工作流程：
+       * 1. fetch() 返回一个 Promise，解决为 Response 对象
+       * 2. response.body 返回一个 ReadableStream 对象
+       * 3. stream.getReader() 创建一个读取器
+       * 4. reader.read() 返回一个 Promise，解决为包含 value 和 done 属性的对象
+       * 5. value 包含数据块，done 表示是否已完成读取
+       * 6. 循环读取直到 done 为 true
+       */
+
+      // TextDecoder 两种写法的区别
+      /*
+       * let text = new TextDecoder("utf-8", { stream: true }).decode(value);
+       * let text = new TextDecoder().decode(value);
+       *
+       * 两种写法的主要区别：
+       *
+       * 1. 编码参数：
+       *    - 第一种显式指定 "utf-8" 编码
+       *    - 第二种使用默认编码（也是 UTF-8）
+       *    - 在大多数情况下效果相同
+       *
+       * 2. stream 选项：
+       *    - 第一种使用 { stream: true } 选项
+       *    - 第二种没有使用 stream 选项
+       *    - 这是两者最重要的区别
+       *
+       * { stream: true } 的作用：
+       * 1. 告诉 TextDecoder 这是一个连续的数据流
+       * 2. 允许 TextDecoder 处理跨数据块的多字节字符
+       * 3. 在流结束前保留内部状态
+       * 4. 防止字符在数据块边界被错误分割
+       *
+       * 什么时候需要 { stream: true }：
+       * 1. 处理 ReadableStream 的数据块时
+       * 2. 多字节字符可能被分割到不同数据块中时
+       * 3. 需要确保字符编码正确性时
+       *
+       * 什么时候可以不用 { stream: true }：
+       * 1. 处理完整的、独立的数据时
+       * 2. 确定不会有字符被分割时
+       * 3. 单次解码操作时
+       */
+
+      // 示例演示区别
+      console.log("=== TextDecoder 两种写法的区别演示 ===");
+
+      // 模拟一个多字节字符被分割的情况
+      function demonstrateStreamOptionDifference() {
+        // 一个 emoji 字符 "😀" 在 UTF-8 中占 4 个字节
+        const emoji = "😀";
+        const encoder = new TextEncoder();
+        const emojiBytes = encoder.encode(emoji);
+        console.log("Emoji 字节:", emojiBytes); // [240, 159, 152, 128]
+
+        // 模拟数据被分割成两个块
+        const chunk1 = emojiBytes.slice(0, 2); // [240, 159]
+        const chunk2 = emojiBytes.slice(2); // [152, 128]
+
+        console.log("=== 不使用 { stream: true } ===");
+        const decoder1 = new TextDecoder();
+        console.log("块1解码:", decoder1.decode(chunk1)); // 可能显示乱码
+        console.log("块2解码:", decoder1.decode(chunk2)); // 可能显示乱码
+
+        console.log("=== 使用 { stream: true } ===");
+        const decoder2 = new TextDecoder();
+        console.log("块1解码:", decoder2.decode(chunk1, { stream: true })); // 可能为空或部分字符
+        console.log("块2解码:", decoder2.decode(chunk2, { stream: true })); // 可能为空
+        console.log("流结束:", decoder2.decode(new Uint8Array())); // 显示完整字符
+
+        console.log("=== 正确的流处理方式 ===");
+        const decoder3 = new TextDecoder();
+        let result = "";
+        result += decoder3.decode(chunk1, { stream: true });
+        result += decoder3.decode(chunk2, { stream: true });
+        result += decoder3.decode(new Uint8Array(), { stream: true }); // 结束流
+        console.log("正确解码结果:", result);
+      }
+
+      demonstrateStreamOptionDifference();
+
+      // 在 ReadableStream 中的正确用法
+      fetch("https://fetch.spec.whatwg.org/")
+        .then((response) => response.body)
+        .then(async function (stream) {
+          let reader = stream.getReader();
+          let decoder = new TextDecoder(); // 在流处理外创建，复用实例
+
+          while (true) {
+            let { value, done } = await reader.read();
+
+            if (done) {
+              // 流结束时进行最终解码
+              console.log("数据流已结束");
+              break;
+            }
+
+            // 使用 { stream: true } 处理数据块
+            let text = decoder.decode(value, { stream: true });
+            console.log("响应体内容:", text);
+          }
+        });
+
+      // 不在流中处理的情况
+      console.log("=== 不在流中处理的情况 ===");
+      const simpleData = new TextEncoder().encode("简单文本数据");
+      // 这种情况下不需要 { stream: true }
+      const simpleDecoder = new TextDecoder();
+      console.log("简单解码:", simpleDecoder.decode(simpleData));
+
+      // 性能考虑
+      /*
+       * 性能建议：
+       * 1. 在循环或流处理中，复用 TextDecoder 实例而不是每次都创建新实例
+       * 2. 根据实际需求选择是否使用 { stream: true }
+       * 3. 在流结束时调用 decode() 不带参数来完成解码
+       */
+
+      // 最佳实践示例
+      async function bestPracticeStreamDecoding() {
+        try {
+          const response = await fetch("https://fetch.spec.whatwg.org/");
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder(); // 复用实例
+
+          let fullText = "";
+
+          while (true) {
+            const { done, value } = await reader.read();
+
+            if (done) {
+              // 处理剩余缓冲区内容
+              fullText += decoder.decode();
+              console.log("完整文本长度:", fullText.length);
+              break;
+            }
+
+            // 流式解码
+            fullText += decoder.decode(value, { stream: true });
+          }
+
+          return fullText;
+        } catch (error) {
+          console.error("流解码错误:", error);
+        }
+      }
+
+      //因为可以使用ReadableStream创建Response对象，所以就可以在读取流之后，将其通过管道导入另一个流。然后在这个流上再使用Body的方法，如text()。这样就可以随着流的到达实时检查和操作流内容。
+      // 双流技术示例
+      fetch("https://fetch.spec.whatwg.org/")
+        .then((response) => response.body)
+        .then((stream) => {
+          const reader = stream.getReader(); //创建一个流读取器
+          //创建第二个流
+          return new ReadableStream({
+            //start方法在流开始时调用，返回一个Promise对象
+            async start(controller) {
+              //创建一个异步函数
+              try {
+                while (true) {
+                  const { done, value } = await reader.read(); //读取数据块
+                  if (done) {
+                    break;
+                  }
+                  //将数据块传给第二个流
+                  controller.enqueue(value);
+                }
+              } finally {
+                controller.close(); //关闭流
+                reader.releaseLock(); //释放锁
+              }
+            },
+          });
+        })
+        .then((newStream) => {
+          new Response(newStream); //创建一个新的Response对象
+        })
+        .then((response) => {
+          response.text(); //获取响应的文本
+        })
+        .then((text) => {
+          console.log(text); //打印响应文本
+        })
+        .catch((error) => {
+          console.error("双流技术错误:", error);
+        });
+
+      // ReadableStream 是什么？
+      /*
+       * ReadableStream 是 Streams API 的核心组件之一，它代表一个可以被读取的数据源。
+       *
+       * 核心概念：
+       * 1. 数据源抽象：ReadableStream 是对数据源的抽象表示，数据可以来自网络、文件、用户输入等
+       * 2. 流式处理：数据不是一次性提供，而是分块逐步提供
+       * 3. 异步特性：数据的获取和处理是异步的
+       * 4. 可消费性：流中的数据一旦被读取就不再可用
+       *
+       * 主要特点：
+       * 1. 支持大文件处理，无需将整个文件加载到内存
+       * 2. 支持实时数据处理（如视频流、日志流）
+       * 3. 提供细粒度的控制（暂停、恢复、取消）
+       * 4. 支持管道操作（pipeTo、pipeThrough）
+       * 5. 与异步迭代兼容（for-await-of）
+       */
+
+      /*
+       * ReadableStream 的核心价值：
+       * 1. 内存效率：不需要将所有数据加载到内存中
+       * 2. 实时处理：数据到达时就可以处理
+       * 3. 灵活控制：支持暂停、恢复、取消操作
+       * 4. 错误处理：提供完善的错误处理机制
+       * 5. 标准化：作为 Web 平台的标准 API
+       *
+       * 应用场景：
+       * 1. 大文件上传/下载
+       * 2. 实时数据处理（日志、监控）
+       * 3. 视频/音频流媒体
+       * 4. 网络请求处理
+       * 5. 文件处理和转换
+       */
+
+      /*
+       * 为什么"因为body混入是构建在ReadableStream上的，所以主体流只能使用一次"？
+       *
+       * 1. ReadableStream 的锁定机制：
+       *    - 一旦 ReadableStream 被使用（如 getReader()），它就会被"锁定"
+       *    - 锁定后，不能再创建新的读取器
+       *    - 这确保了流数据的一致性和避免竞争条件
+       *
+       * 2. Body 混入与 ReadableStream 的关系：
+       *    - Request 和 Response 对象的 body 属性就是一个 ReadableStream
+       *    - text()、json()、blob() 等方法都是通过操作这个 ReadableStream 实现的
+       *    - 每次调用这些方法都会读取整个流
+       *
+       * 3. 流的消费特性：
+       *    - ReadableStream 是一种"可消费"资源
+       *    - 数据一旦被读取，就从流中移除
+       *    - 不能"重新播放"已经读取过的数据
+       *
+       * 总结：
+       * 1. Body 混入基于 ReadableStream，而 ReadableStream 具有"一次性消费"特性
+       * 2. 一旦读取了流的内容，就不能再次读取
+       * 3. 解决方案：
+       *    - 使用 clone() 方法创建副本
+       *    - 使用 tee() 方法将流分叉
+       *    - 在读取前进行规划，提前克隆需要多次使用的流
+       * 4. 这种设计确保了内存效率和数据一致性
+       */
+
+      // 什么时候使用 ReadableStream 主体？
+      /*
+        * ReadableStream 主体在以下场景中特别有用：
+        *
+        * 1. 处理大型数据：
+        *    - 大文件上传/下载
+        *    - 视频/音频流媒体
+        *    - 大型数据集处理
+        *
+        * 2. 实时数据处理：
+        *    - 日志流处理
+        *    - 实时监控数据
+        *    - 服务器推送事件
+        *
+        * 3. 需要精细控制的场景：
+        *    - 进度监控
+        *    - 暂停/恢复功能
+        *    - 数据转换和过滤
+        *
+        * 4. 内存敏感的应用：
+        *    - 避免将整个数据加载到内存
+        *    - 逐步处理数据
+
+        * 总结使用 ReadableStream 的时机：
+        *
+        * 应该使用的情况：
+        * 1. 处理大型数据（文件、响应体等）
+        * 2. 需要实时处理数据
+        * 3. 需要监控进度
+        * 4. 内存受限的环境
+        * 5. 需要数据转换和过滤
+        * 6. 需要精细控制数据流
+        *
+        * 不需要使用的情况：
+        * 1. 小型数据（< 1MB）
+        * 2. 一次性简单处理
+        * 3. 不需要进度监控
+        * 4. 内存充足且性能要求不高
+        *
+        * 选择建议：
+        * - 简单场景：使用 response.json()、response.text() 等便捷方法
+        * - 复杂场景：使用 ReadableStream 进行精细控制
+      */
+
+      // 有效载荷（Payload）是什么意思？
+      /*
+       * "有效载荷"（Payload）是一个计算机和网络通信领域的术语，指的是传输过程中实际要传递的有意义的数据内容，
+       * 不包括用于传输控制的额外信息（如头部信息、元数据等）。
+       *
+       * 在不同的上下文中，有效载荷有不同的含义：
+       *
+       * 1. 网络通信中：
+       *    - 指数据包中实际要传输的用户数据
+       *    - 不包括协议头部、校验和等控制信息
+       *
+       * 2. HTTP 请求/响应中：
+       *    - 指请求体（Request Body）或响应体（Response Body）
+       *    - 不包括 HTTP 头部信息
+       *
+       * 3. 编程中：
+       *    - 指函数或方法中实际处理的数据
+       *    - 不包括参数、元数据等辅助信息
+       *
+       * 4. 软件工程中：
+       *    - 指系统中真正有价值的核心数据
+       *    - 不包括框架、工具等基础设施代码
+       *
+       * 在 ReadableStream 的上下文中，有效载荷就是通过 enqueue() 方法添加到流中的实际数据块（chunks）。
+       */
+
+      /*
+       * 有效载荷（Payload）总结：
+       *
+       * 1. 定义：实际要传输或处理的核心数据内容
+       * 2. 特点：具有业务价值，是用户真正关心的数据
+       * 3. 与控制信息的区别：控制信息用于指导如何处理有效载荷
+       * 4. 在 Web 开发中的应用：
+       *    - HTTP 请求/响应体
+       *    - WebSocket 消息内容
+       *    - 文件上传/下载内容
+       *    - API 返回的业务数据
+       * 5. 在 ReadableStream 中：通过 enqueue() 添加的数据块就是有效载荷
+       * 6. 重要性：有效载荷的大小和处理方式直接影响应用性能和用户体验
+       */
+
+      /*
+       * "请求负载"（Request Payload）是"有效载荷"在网络请求上下文中的具体表现，
+       * 指的是客户端向服务器发送的 HTTP 请求中包含的实际业务数据内容，
+       * 也就是请求体（Request Body）中的数据部分，不包括 HTTP 头部等控制信息。
+       *
+       * 请求负载在不同类型的请求中有不同的表现形式：
+       *
+       * 1. POST 请求：通常包含要提交的表单数据或 JSON 数据
+       * 2. PUT 请求：包含要更新的完整资源数据
+       * 3. PATCH 请求：包含要部分更新的资源数据
+       * 4. DELETE 请求：较少包含负载，但有时也会有
+       *
+       * 请求负载的常见格式：
+       * 1. application/json - JSON 格式数据
+       * 2. application/x-www-form-urlencoded - 表单编码数据
+       * 3. multipart/form-data - 文件上传数据
+       * 4. text/plain - 纯文本数据
+       * 5. application/xml - XML 格式数据
+       */
+
+      //navigator.sendBeacon()发送请求
+      //发送post请求
+      //请求负载
+      navigator.sendBeacon("https://jsonplaceholder.typicode.com/posts", JSON.stringify({ title: "foo", body: "bar", userId: 1 }));
+
+      /*
+        * navigator.sendBeacon() 是一个用于向服务器发送异步、非阻塞请求的 Web API 方法，
+        * 主要用于在页面卸载（如关闭标签页、刷新页面）时发送数据，而不会延迟页面的卸载过程。
+        *
+        * 特点和优势：
+        * 1. 非阻塞：不会阻塞页面卸载过程
+        * 2. 可靠性：浏览器会确保在页面关闭前发送请求
+        * 3. 简单性：API 简单易用，不需要处理响应
+        * 4. 优先级：浏览器会优先处理 beacon 请求
+        *
+        * 适用场景：
+        * 1. 发送分析数据（用户行为统计）
+        * 2. 发送诊断信息（错误日志）
+        * 3. 发送用户会话结束信息
+        * 4. 发送表单数据（非关键）
+        *
+        * 限制：
+        * 1. 只支持 POST 方法
+        * 2. 无法处理响应（fire-and-forget）
+        * 3. 数据大小限制（通常 64KB 左右）
+        * 4. 不能设置自定义头部（除了 Content-Type）
+
+        * navigator.sendBeacon() 总结：
+        *
+        * 1. 用途：在页面卸载时可靠地发送数据
+        * 2. 优势：非阻塞、浏览器保证发送、简单易用
+        * 3. 限制：无法处理响应、数据大小限制、功能有限
+        * 4. 适用场景：分析数据、错误日志、会话跟踪等
+        * 5. 最佳实践：提供降级方案、控制数据大小、批量发送
+        *
+        * 与其他技术的比较：
+        * - 比 fetch() 更可靠（页面卸载时）
+        * - 比 XMLHttpRequest 更简单
+        * - 比两者更适合发送后台数据
+       */
+
+      //打开Web Socket之后，可以通过连接发送和接收数据。
+      let socket = new WebSocket("wss://echo.websocket.org");
+      socket.onopen = function (e) {
+        socket.send("Hello World");
+        //发送其他类型的数据
+        let blobData = new Blob(["This is a blob"]);
+        socket.send(blobData);
+        let arrayBuffer = new ArrayBuffer(8); //创建一个8字节的ArrayBuffer
+        socket.send(arrayBuffer);
+        let arrayBufferData = Uint8Array.from([1, 2, 3, 4, 5]); //创建一个Uint8Array
+        socket.send(arrayBufferData.buffer); //发送ArrayBuffer
+      };
+      //接收数据
+      socket.onmessage = function (event) {
+        console.log("收到数据: " + event.data);
+      };
+      socket.onclose = function (event) {
+        console.log("连接已关闭");
+      };
+      socket.onerror = function (error) {
+        console.error("WebSocket 错误: " + error.message);
+      };
+
+      //Ajax应用程序，无论大小，都会受到CSRF攻击的影响，包括无害的漏洞验证攻击和恶意的数据盗窃或数据破坏攻击。
+
+      //通过检查XMLHttpRequest对象是否具有withCredentials属性来判断是否支持CORS。如果支持，说明该浏览器支持跨域请求并可以携带凭据。
+      //在现代浏览器中，几乎所有浏览器都支持CORS，但在一些老版本浏览器（如IE8、IE9）中，需要使用特殊的对象（如XDomainRequest）来进行跨域请求。
+      //CORS支持的关键特性是能够设置withCredentials属性，这允许跨域请求携带凭据（如cookies、HTTP认证信息等）。
+      function checkCorsSupport() {
+        var xhr = new XMLHttpRequest();
+        if ("withCredentials" in xhr) {
+          // 支持CORS
+          return true;
+        } else if (typeof XDomainRequest !== "undefined") {
+          // IE8、IE9支持XDomainRequest
+          return true;
+        }
+        // 不支持CORS
+        return false;
+      }
+
+      // 使用示例
+      if (checkCorsSupport()) {
+        console.log("浏览器支持CORS");
+      } else {
+        console.log("浏览器不支持CORS");
+      }
+
+      //Comet 指的是一种更高级的 Ajax 技术，允许服务器主动向客户端推送数据，而不是等待客户端请求数据。
+      //Comet 技术通常使用长轮询（Long Polling）或服务器发送推送（Server-Sent Events）来实现。
+      //长轮询示例
+      function longPoll() {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", "https://jsonplaceholder.typicode.com/posts/1", true);
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4 && xhr.status === 200) {
+            console.log("收到数据:", xhr.responseText);
+            // 处理数据后，立即发起下一个请求
+            longPoll();
+          }
+        };
+        xhr.send();
+      }
+      //启动长轮询
+      longPoll();
+      function longPoll() {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", "https://jsonplaceholder.typicode.com/posts/1", true);
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4 && xhr.status === 200) {
+            console.log("收到数据:", xhr.responseText);
+            // 处理数据后，立即发起下一个请求
+            longPoll();
+          }
+        };
+        xhr.send();
+      }
+
+      //HTTP流：一种 Comet 的实现方式。
+      //通过侦听 readystatechange 事件及检测 readyState 的值是否为3，就可以使用XHR对象实现HTTP流。
+
+      //随着不断从服务器接收数据，readyState 的值会周期性地变为3，responseText 属性中就会保存接收到的所有数据。比较此前接收到的数据，决定从什么位置开始取得最新的数据。
+
+      //示例：使用XHR对象实现HTTP流
+      function createStreamingCilent(url, progress, finished) {
+        //progress用于处理新数据，finished用于处理完成的事件
+        var xhr = new XMLHttpRequest();
+        var received = 0; //上次接收数据的长度
+        xhr.open("GET", url, true); //异步GET请求
+        xhr.onreadystatechange = function () {
+          var result;
+          if (xhr.readyState === 3) {
+            //正在接收数据
+            result = xhr.responseText.substring(received); //获取新数据
+            received += result.length; //更新已接收数据长度
+            progress(result); //处理新数据
+          } else if (xhr.readyState === 4) {
+            //请求完成
+            if (xhr.status === 200) {
+              finished(xhr.responseText); //处理完成
+            } else {
+              console.error("请求失败，状态码:", xhr.status);
+            }
+          }
+        };
+        xhr.send();
+        return xhr;
+      }
+      var client = createStreamingCilent(
+        "https://jsonplaceholder.typicode.com/posts",
+        function (data) {
+          console.log("收到数据块:", data);
+        },
+        function (allData) {
+          console.log("请求完成，所有数据:", allData);
+        }
+      );
+    </script>
+  </body>
+</html>

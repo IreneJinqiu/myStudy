@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSS Grid 网格布局示例</title>
+    <style>
+      /* 基础样式 */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: #f5f7fa;
+        color: #333;
+        line-height: 1.6;
+        padding: 20px;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+
+      .subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .intro {
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        line-height: 1.8;
+      }
+
+      .intro h2 {
+        color: #2575fc;
+        margin-bottom: 15px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .card {
+        background-color: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .card h3 {
+        color: #2575fc;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+
+      .code-block {
+        background-color: #2d2d2d;
+        color: #f8f8f2;
+        padding: 15px;
+        border-radius: 5px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        overflow-x: auto;
+        margin: 15px 0;
+      }
+
+      /* Grid 示例样式 */
+      .example-container {
+        margin: 30px 0;
+      }
+
+      .example-title {
+        font-size: 1.5rem;
+        color: #2575fc;
+        margin-bottom: 15px;
+      }
+
+      .controls {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 150px;
+      }
+
+      .control-group label {
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #555;
+      }
+
+      select,
+      input,
+      button {
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 1rem;
+      }
+
+      button {
+        background-color: #2575fc;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      button:hover {
+        background-color: #1c65e0;
+      }
+
+      /* Grid 容器样式 */
+      .grid-container {
+        display: grid;
+        background-color: #e9ecef;
+        padding: 15px;
+        border-radius: 8px;
+        min-height: 300px;
+        margin-bottom: 20px;
+        border: 2px dashed #adb5bd;
+        gap: 10px;
+      }
+
+      .grid-item {
+        background-color: #2575fc;
+        color: white;
+        padding: 20px;
+        border-radius: 4px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+      }
+
+      .grid-item:nth-child(2) {
+        background-color: #6a11cb;
+      }
+
+      .grid-item:nth-child(3) {
+        background-color: #ff6b6b;
+      }
+
+      .grid-item:nth-child(4) {
+        background-color: #4ecdc4;
+      }
+
+      .grid-item:nth-child(5) {
+        background-color: #ffa502;
+      }
+
+      .grid-item:nth-child(6) {
+        background-color: #96ceb4;
+      }
+
+      .grid-item:nth-child(7) {
+        background-color: #feca57;
+      }
+
+      .grid-item:nth-child(8) {
+        background-color: #ff9ff3;
+      }
+
+      .grid-item:nth-child(9) {
+        background-color: #54a0ff;
+      }
+
+      .code-preview {
+        background-color: #2d2d2d;
+        color: #f8f8f2;
+        padding: 15px;
+        border-radius: 5px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        overflow-x: auto;
+      }
+
+      .property-name {
+        color: #ff79c6;
+      }
+
+      .property-value {
+        color: #50fa7b;
+      }
+
+      .comment {
+        color: #6272a4;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 40px;
+        padding: 20px;
+        color: #666;
+        font-size: 0.9rem;
+      }
+
+      /* 响应式设计 */
+      @media (max-width: 768px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .controls {
+          flex-direction: column;
+        }
+
+        .control-group {
+          width: 100%;
+        }
+      }
+
+      /* 特殊示例样式 */
+      .grid-example-basic {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 100px);
+      }
+
+      .grid-example-areas {
+        grid-template-columns: 1fr 2fr 1fr;
+        grid-template-rows: 80px 1fr 80px;
+        grid-template-areas:
+          "header header header"
+          "sidebar main aside"
+          "footer footer footer";
+      }
+
+      .header-area {
+        grid-area: header;
+        background-color: #2575fc;
+      }
+
+      .sidebar-area {
+        grid-area: sidebar;
+        background-color: #6a11cb;
+      }
+
+      .main-area {
+        grid-area: main;
+        background-color: #ff6b6b;
+      }
+
+      .aside-area {
+        grid-area: aside;
+        background-color: #4ecdc4;
+      }
+
+      .footer-area {
+        grid-area: footer;
+        background-color: #ffa502;
+      }
+
+      .grid-example-responsive {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      }
+
+      .grid-example-alignment {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 100px);
+        align-items: center;
+        justify-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>CSS Grid 网格布局</h1>
+        <p class="subtitle">强大的二维布局系统</p>
+      </header>
+
+      <section class="intro">
+        <h2>什么是 CSS Grid？</h2>
+        <p>CSS Grid 布局是 CSS 中最强大的布局系统。它是一个二维系统，可以同时处理行和列，不像 Flexbox 那样主要是一维系统。</p>
+        <p>Grid 布局让我们能够更轻松地设计复杂、响应式的网页布局，而无需使用浮动或定位。</p>
+      </section>
+
+      <div class="example-container">
+        <h2 class="example-title">Grid 属性交互演示</h2>
+
+        <div class="controls">
+          <div class="control-group">
+            <label for="gridTemplateColumns">grid-template-columns</label>
+            <select id="gridTemplateColumns">
+              <option value="1fr 1fr 1fr">1fr 1fr 1fr</option>
+              <option value="100px 1fr 2fr">100px 1fr 2fr</option>
+              <option value="repeat(3, 1fr)">repeat(3, 1fr)</option>
+              <option value="repeat(auto-fit, minmax(100px, 1fr))">auto-fit</option>
+              <option value="1fr 2fr 1fr 1fr">1fr 2fr 1fr 1fr</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="gridTemplateRows">grid-template-rows</label>
+            <select id="gridTemplateRows">
+              <option value="100px 100px">100px 100px</option>
+              <option value="1fr 2fr">1fr 2fr</option>
+              <option value="repeat(2, 1fr)">repeat(2, 1fr)</option>
+              <option value="auto auto">auto auto</option>
+              <option value="minmax(100px, auto) minmax(100px, auto)">minmax</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="gridGap">gap</label>
+            <select id="gridGap">
+              <option value="10px">10px</option>
+              <option value="20px">20px</option>
+              <option value="10px 20px">10px 20px</option>
+              <option value="0">0</option>
+              <option value="30px 15px">30px 15px</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="justifyItems">justify-items</label>
+            <select id="justifyItems">
+              <option value="stretch">stretch</option>
+              <option value="start">start</option>
+              <option value="center">center</option>
+              <option value="end">end</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="alignItems">align-items</label>
+            <select id="alignItems">
+              <option value="stretch">stretch</option>
+              <option value="start">start</option>
+              <option value="center">center</option>
+              <option value="end">end</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-container" id="gridDemo">
+          <div class="grid-item">1</div>
+          <div class="grid-item">2</div>
+          <div class="grid-item">3</div>
+          <div class="grid-item">4</div>
+          <div class="grid-item">5</div>
+          <div class="grid-item">6</div>
+        </div>
+
+        <div class="code-preview" id="codePreview">
+          <span class="property-name">display</span>
+          : grid;
+          <br />
+          <span class="property-name">grid-template-columns</span>
+          :
+          <span class="property-value" id="columnsCode">1fr 1fr 1fr</span>
+          ;
+          <br />
+          <span class="property-name">grid-template-rows</span>
+          :
+          <span class="property-value" id="rowsCode">100px 100px</span>
+          ;
+          <br />
+          <span class="property-name">gap</span>
+          :
+          <span class="property-value" id="gapCode">10px</span>
+          ;
+          <br />
+          <span class="property-name">justify-items</span>
+          :
+          <span class="property-value" id="justifyCode">stretch</span>
+          ;
+          <br />
+          <span class="property-name">align-items</span>
+          :
+          <span class="property-value" id="alignCode">stretch</span>
+          ;
+        </div>
+      </div>
+
+      <h2 class="example-title">Grid 布局示例</h2>
+
+      <div class="grid">
+        <div class="card">
+          <h3>基础网格布局</h3>
+          <p>简单的 3×2 网格布局：</p>
+          <div class="grid-container grid-example-basic">
+            <div class="grid-item">1</div>
+            <div class="grid-item">2</div>
+            <div class="grid-item">3</div>
+            <div class="grid-item">4</div>
+            <div class="grid-item">5</div>
+            <div class="grid-item">6</div>
+          </div>
+          <div class="code-block">
+            .container {
+            <br />
+            &nbsp;&nbsp;display: grid;
+            <br />
+            &nbsp;&nbsp;grid-template-columns: repeat(3, 1fr);
+            <br />
+            &nbsp;&nbsp;grid-template-rows: repeat(2, 100px);
+            <br />
+            &nbsp;&nbsp;gap: 10px;
+            <br />
+            }
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>网格区域布局</h3>
+          <p>使用 grid-template-areas 定义布局：</p>
+          <div class="grid-container grid-example-areas">
+            <div class="grid-item header-area">Header</div>
+            <div class="grid-item sidebar-area">Sidebar</div>
+            <div class="grid-item main-area">Main Content</div>
+            <div class="grid-item aside-area">Aside</div>
+            <div class="grid-item footer-area">Footer</div>
+          </div>
+          <div class="code-block">
+            .container {
+            <br />
+            &nbsp;&nbsp;display: grid;
+            <br />
+            &nbsp;&nbsp;grid-template-areas:
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;"header header header"
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;"sidebar main aside"
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;"footer footer footer";
+            <br />
+            &nbsp;&nbsp;grid-template-columns: 1fr 2fr 1fr;
+            <br />
+            &nbsp;&nbsp;grid-template-rows: 80px 1fr 80px;
+            <br />
+            }
+            <br />
+            <br />
+            .header { grid-area: header; }
+            <br />
+            .sidebar { grid-area: sidebar; }
+            <br />
+            .main { grid-area: main; }
+            <br />
+            .aside { grid-area: aside; }
+            <br />
+            .footer { grid-area: footer; }
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>响应式网格</h3>
+          <p>使用 auto-fit 和 minmax 创建响应式布局：</p>
+          <div class="grid-container grid-example-responsive">
+            <div class="grid-item">1</div>
+            <div class="grid-item">2</div>
+            <div class="grid-item">3</div>
+            <div class="grid-item">4</div>
+            <div class="grid-item">5</div>
+            <div class="grid-item">6</div>
+          </div>
+          <div class="code-block">
+            .container {
+            <br />
+            &nbsp;&nbsp;display: grid;
+            <br />
+            &nbsp;&nbsp;grid-template-columns:
+            <br />
+            &nbsp;&nbsp;&nbsp;&nbsp;repeat(auto-fit, minmax(150px, 1fr));
+            <br />
+            &nbsp;&nbsp;gap: 10px;
+            <br />
+            }
+          </div>
+          <p>调整浏览器窗口大小查看响应式效果。</p>
+        </div>
+
+        <div class="card">
+          <h3>对齐方式</h3>
+          <p>控制网格项在网格单元格内的对齐：</p>
+          <div class="grid-container grid-example-alignment">
+            <div class="grid-item">1</div>
+            <div class="grid-item">2</div>
+            <div class="grid-item">3</div>
+            <div class="grid-item">4</div>
+            <div class="grid-item">5</div>
+            <div class="grid-item">6</div>
+          </div>
+          <div class="code-block">
+            .container {
+            <br />
+            &nbsp;&nbsp;display: grid;
+            <br />
+            &nbsp;&nbsp;align-items: center;
+            <br />
+            &nbsp;&nbsp;justify-items: center;
+            <br />
+            }
+          </div>
+          <p>使用 align-items 和 justify-items 控制对齐。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Grid 属性详解</h3>
+        <div class="code-block">
+          <span class="comment">/* 容器属性 */</span>
+          <br />
+          <span class="property-name">display</span>
+          :
+          <span class="property-value">grid</span>
+          |
+          <span class="property-value">inline-grid</span>
+          ;
+          <br />
+          <span class="property-name">grid-template-columns</span>
+          :
+          <span class="property-value">长度值</span>
+          |
+          <span class="property-value">百分比</span>
+          |
+          <span class="property-value">fr</span>
+          |
+          <span class="property-value">auto</span>
+          ;
+          <br />
+          <span class="property-name">grid-template-rows</span>
+          :
+          <span class="property-value">长度值</span>
+          |
+          <span class="property-value">百分比</span>
+          |
+          <span class="property-value">fr</span>
+          |
+          <span class="property-value">auto</span>
+          ;
+          <br />
+          <span class="property-name">grid-template-areas</span>
+          :
+          <span class="property-value">区域名称</span>
+          ;
+          <br />
+          <span class="property-name">gap</span>
+          :
+          <span class="property-value">行间距 列间距</span>
+          ;
+          <br />
+          <span class="property-name">justify-items</span>
+          :
+          <span class="property-value">start</span>
+          |
+          <span class="property-value">end</span>
+          |
+          <span class="property-value">center</span>
+          |
+          <span class="property-value">stretch</span>
+          ;
+          <br />
+          <span class="property-name">align-items</span>
+          :
+          <span class="property-value">start</span>
+          |
+          <span class="property-value">end</span>
+          |
+          <span class="property-value">center</span>
+          |
+          <span class="property-value">stretch</span>
+          ;
+          <br />
+          <br />
+
+          <span class="comment">/* 项目属性 */</span>
+          <br />
+          <span class="property-name">grid-column-start</span>
+          :
+          <span class="property-value">线编号</span>
+          |
+          <span class="property-value">span 数字</span>
+          ;
+          <br />
+          <span class="property-name">grid-column-end</span>
+          :
+          <span class="property-value">线编号</span>
+          |
+          <span class="property-value">span 数字</span>
+          ;
+          <br />
+          <span class="property-name">grid-row-start</span>
+          :
+          <span class="property-value">线编号</span>
+          |
+          <span class="property-value">span 数字</span>
+          ;
+          <br />
+          <span class="property-name">grid-row-end</span>
+          :
+          <span class="property-value">线编号</span>
+          |
+          <span class="property-value">span 数字</span>
+          ;
+          <br />
+          <span class="property-name">grid-area</span>
+          :
+          <span class="property-value">区域名称</span>
+          |
+          <span class="property-value">行开始/列开始/行结束/列结束</span>
+          ;
+          <br />
+          <span class="property-name">justify-self</span>
+          :
+          <span class="property-value">start</span>
+          |
+          <span class="property-value">end</span>
+          |
+          <span class="property-value">center</span>
+          |
+          <span class="property-value">stretch</span>
+          ;
+          <br />
+          <span class="property-name">align-self</span>
+          :
+          <span class="property-value">start</span>
+          |
+          <span class="property-value">end</span>
+          |
+          <span class="property-value">center</span>
+          |
+          <span class="property-value">stretch</span>
+          ;
+        </div>
+      </div>
+
+      <footer>
+        <p>CSS Grid 网格布局示例 &copy; 2023 | 通过交互式演示学习 Grid 布局</p>
+      </footer>
+    </div>
+
+    <script>
+      // CSS Grid 网格布局示例
+      // 我将创建一个展示CSS Grid布局的交互式页面，帮助理解网格布局的各种属性和用法。
+
+      // 设计思路
+      // 创建多个Grid布局示例展示不同属性
+      // 添加交互控制，允许用户调整Grid属性
+      // 提供实时代码预览
+      // 设计直观的视觉效果
+
+      // 功能说明
+      // 这个页面展示了以下内容：
+      // 交互式Grid演示：
+      // 可以实时调整grid-template-columns、grid-template-rows、gap等属性
+      // 可视化展示属性变化效果
+      // 实时生成对应的CSS代码
+
+      // Grid布局示例：
+      // 基础网格布局
+      // 网格区域布局（使用grid-template-areas）
+      // 响应式网格（使用auto-fit和minmax）
+      // 对齐方式控制
+
+      // Grid属性详解：
+      // 容器属性：display、grid-template-columns、grid-template-rows等
+      // 项目属性：grid-column、grid-row、grid-area等
+      // 对齐属性：justify-items、align-items等
+
+      // 响应式设计：
+      // 页面布局适应不同屏幕尺寸
+      // 包含响应式网格示例
+
+      // 您可以通过上方的控制面板调整不同的Grid属性，观察布局变化，并查看实时生成的CSS代码。每个示例都展示了Grid布局的不同应用场景和特性，帮助您深入理解这个强大的二维布局系统。
+
+      // 获取DOM元素
+      const gridDemo = document.getElementById("gridDemo");
+      const gridTemplateColumns = document.getElementById("gridTemplateColumns");
+      const gridTemplateRows = document.getElementById("gridTemplateRows");
+      const gridGap = document.getElementById("gridGap");
+      const justifyItems = document.getElementById("justifyItems");
+      const alignItems = document.getElementById("alignItems");
+
+      const columnsCode = document.getElementById("columnsCode");
+      const rowsCode = document.getElementById("rowsCode");
+      const gapCode = document.getElementById("gapCode");
+      const justifyCode = document.getElementById("justifyCode");
+      const alignCode = document.getElementById("alignCode");
+
+      // 更新Grid属性
+      function updateGrid() {
+        gridDemo.style.gridTemplateColumns = gridTemplateColumns.value;
+        gridDemo.style.gridTemplateRows = gridTemplateRows.value;
+        gridDemo.style.gap = gridGap.value;
+        gridDemo.style.justifyItems = justifyItems.value;
+        gridDemo.style.alignItems = alignItems.value;
+
+        // 更新代码预览
+        columnsCode.textContent = gridTemplateColumns.value;
+        rowsCode.textContent = gridTemplateRows.value;
+        gapCode.textContent = gridGap.value;
+        justifyCode.textContent = justifyItems.value;
+        alignCode.textContent = alignItems.value;
+      }
+
+      // 添加事件监听器
+      gridTemplateColumns.addEventListener("change", updateGrid);
+      gridTemplateRows.addEventListener("change", updateGrid);
+      gridGap.addEventListener("change", updateGrid);
+      justifyItems.addEventListener("change", updateGrid);
+      alignItems.addEventListener("change", updateGrid);
+
+      // 初始化
+      updateGrid();
+    </script>
+  </body>
+</html>

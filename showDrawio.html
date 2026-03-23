@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js"
+        }
+      }
+    </script>
+    <style>
+      select {
+        width: 300px;
+        height: 30px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 5px;
+        outline: none;
+        box-sizing: border-box;
+      }
+
+      div.imgBox {
+        margin-top: 20px;
+        padding: 20px;
+        border: 1px solid #9c9c9c;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="container">
+      <div>
+        <fieldset>
+          <legend>请选择要展示的流程图</legend>
+          <div>
+            <!-- 使用v-model绑定select元素到selectedImage -->
+            <select name="mySelect" id="mySelect" title="请选择" v-model="selectedImage">
+              <option v-for="img in imgDataList" :value="img">{{img.name}}</option>
+            </select>
+          </div>
+        </fieldset>
+      </div>
+      <div class="imgBox">
+        <!-- 默认显示第一张流程图 -->
+        <img :src="currentImage.url" :alt="currentImage.name" />
+      </div>
+    </div>
+    <!-- vue3 -->
+    <script src="./js/vue.global.js"></script>
+    <script type="module">
+      import { createApp } from "vue";
+      // 在web页面显示本地.drawio文件的实现方式
+      // https://drawio.min2k.com/
+      // 从中打开本地.drawio格式的文件，导出为 png 格式，再在页面中显示。
+
+      createApp({
+        data() {
+          return {
+            selectedImage: null, //跟踪当前选中的图片
+            // 图片数据源
+            imgDataList: [
+              { name: "事件流", url: "./draw/img/event.drawio.png" },
+              { name: "原型", url: "./draw/img/prototype.drawio.png" },
+              { name: "offsetWidth", url: "./draw/img/offsetWidth.drawio.png" },
+              { name: "scrollWidth", url: "./draw/img/scrollWidth.drawio.png" },
+              { name: "element", url: "./draw/img/element.drawio.png" },
+            ],
+          };
+        },
+        computed: {
+          currentImage() {
+            //计算属性currentImage，它会返回当前选中的图片或默认的第一张图片
+            return this.selectedImage || this.imgDataList[0];
+          },
+        },
+        mounted() {
+          // 初始化时设置默认选中第一项
+          this.selectedImage = this.imgDataList[0];
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>

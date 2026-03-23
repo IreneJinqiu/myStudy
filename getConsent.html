@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      .cookie-banner {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background-color: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        padding: 20px;
+        z-index: 10000;
+        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        display: none;
+      }
+
+      .cookie-banner.show {
+        display: block;
+      }
+
+      .cookie-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .cookie-content p {
+        flex: 1;
+        margin: 0 20px 10px 0;
+        color: #333;
+      }
+
+      .cookie-buttons {
+        display: flex;
+        gap: 10px;
+      }
+
+      .btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .btn.accept {
+        background-color: #28a745;
+        color: white;
+      }
+
+      .btn.reject {
+        background-color: #dc3545;
+        color: white;
+      }
+
+      .btn.customize {
+        background-color: #007bff;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div>在网站上询问用户是否同意使用Cookie是现代网站必须考虑的隐私合规要求，特别是在GDPR（通用数据保护条例）和CCPA（加州消费者隐私法案）等法规实施的背景下。</div>
+      <div>Cookie同意横幅的法律要求 GDPR要求 明确同意：在使用非必要Cookie前必须获得用户明确同意 透明度：必须清楚说明Cookie的用途 用户控制：用户应能轻松撤回同意 记录同意：必须记录用户的同意状态 CCPA要求 选择退出：为加州居民提供拒绝出售个人信息的选项 明确通知：告知用户网站收集的个人信息类别</div>
+      <div id="cookie-banner" class="cookie-banner">
+        <div class="cookie-content">
+          <p>
+            我们使用Cookie来改善您的浏览体验。更多信息请查看我们的
+            <a href="/privacy-policy.html">隐私政策</a>
+            。
+          </p>
+          <div class="cookie-buttons">
+            <button id="accept-cookies" class="btn accept">接受所有</button>
+            <button id="reject-cookies" class="btn reject">拒绝非必要</button>
+            <button id="customize-cookies" class="btn customize">自定义</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Cookie同意管理器
+      class CookieConsent {
+        constructor() {
+          this.banner = document.getElementById("cookie-banner");
+          this.consentKey = "cookie_consent_status";
+          this.consentTypes = {
+            NECESSARY: "necessary",
+            ANALYTICS: "analytics",
+            MARKETING: "marketing",
+          };
+          this.init();
+        }
+
+        init() {
+          // 检查用户是否已做出选择
+          const consentStatus = this.getConsentStatus();
+
+          if (!consentStatus) {
+            // 如果没有同意状态，显示横幅
+            this.showBanner();
+            this.bindEvents();
+          } else {
+            // 根据用户选择加载相应的脚本
+            this.loadScriptsBasedOnConsent(consentStatus);
+          }
+        }
+
+        showBanner() {
+          if (this.banner) {
+            this.banner.classList.add("show");
+          }
+        }
+
+        hideBanner() {
+          if (this.banner) {
+            this.banner.classList.remove("show");
+          }
+        }
+
+        bindEvents() {
+          const acceptBtn = document.getElementById("accept-cookies");
+          const rejectBtn = document.getElementById("reject-cookies");
+          const customizeBtn = document.getElementById("customize-cookies");
+
+          if (acceptBtn) {
+            acceptBtn.addEventListener("click", () => {
+              this.setConsent({
+                necessary: true,
+                analytics: true,
+                marketing: true,
+              });
+            });
+          }
+
+          if (rejectBtn) {
+            rejectBtn.addEventListener("click", () => {
+              this.setConsent({
+                necessary: true,
+                analytics: false,
+                marketing: false,
+              });
+            });
+          }
+
+          if (customizeBtn) {
+            customizeBtn.addEventListener("click", () => {
+              // 这里可以显示自定义设置模态框
+              this.showCustomizeModal();
+            });
+          }
+        }
+
+        setConsent(consentPreferences) {
+          // 保存用户选择到Cookie中
+          const consentData = {
+            preferences: consentPreferences,
+            timestamp: new Date().getTime(),
+          };
+
+          // 设置同意状态Cookie，有效期1年
+          document.cookie = `${this.consentKey}=${encodeURIComponent(JSON.stringify(consentData))}; expires=${new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString()}; path=/`;
+
+          // 隐藏横幅
+          this.hideBanner();
+
+          // 根据用户选择加载脚本
+          this.loadScriptsBasedOnConsent(consentPreferences);
+        }
+
+        getConsentStatus() {
+          const name = this.consentKey + "=";
+          const decodedCookie = decodeURIComponent(document.cookie);
+          const ca = decodedCookie.split(";");
+
+          for (let i = 0; i < ca.length; i++) {
+            let c = ca[i];
+            while (c.charAt(0) === " ") {
+              c = c.substring(1);
+            }
+            if (c.indexOf(name) === 0) {
+              try {
+                return JSON.parse(c.substring(name.length));
+              } catch (e) {
+                return null;
+              }
+            }
+          }
+          return null;
+        }
+
+        loadScriptsBasedOnConsent(consentPreferences) {
+          // 根据用户同意情况加载相应脚本
+          if (consentPreferences.analytics) {
+            // 加载分析脚本
+            this.loadAnalytics();
+          }
+
+          if (consentPreferences.marketing) {
+            // 加载营销脚本
+            this.loadMarketingScripts();
+          }
+
+          // 必要的Cookie脚本总是加载
+          if (consentPreferences.necessary) {
+            this.loadNecessaryScripts();
+          }
+        }
+
+        loadAnalytics() {
+          // 示例：加载Google Analytics
+          if (typeof gtag !== "undefined") {
+            gtag("consent", "update", {
+              analytics_storage: "granted",
+            });
+          }
+        }
+
+        loadMarketingScripts() {
+          // 加载营销相关脚本
+          // 例如：Facebook Pixel, Google Ads等
+        }
+
+        loadNecessaryScripts() {
+          // 加载必要的功能性脚本
+        }
+
+        showCustomizeModal() {
+          // 显示自定义设置模态框
+          console.log("显示自定义Cookie设置");
+        }
+      }
+
+      // 页面加载完成后初始化
+      // document.addEventListener("DOMContentLoaded", function () {
+      //   new CookieConsent();
+      // });
+      window.onload = function () {
+        new CookieConsent();
+      };
+
+      // 最佳实践建议
+      // 明确分类Cookie：将Cookie分为必要、分析、营销等类别
+      // 提供详细信息：链接到详细的隐私政策和Cookie政策
+      // 易于操作：确保横幅在各种设备上都能正常显示和操作
+      // 保存用户选择：使用Cookie保存用户的选择，避免重复显示
+      // 允许撤回：提供用户随时更改Cookie设置的方式
+      // 测试兼容性：在不同浏览器和设备上测试横幅的显示效果
+      // 通过实现Cookie同意横幅，网站不仅可以满足法律要求，还能增强用户对网站的信任感。
+    </script>
+  </body>
+</html>

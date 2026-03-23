@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      canvas {
+        max-width: 100%;
+      }
+    </style>
+    <!-- 图表资源 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <h1>运动记录</h1>
+      <div>
+        <section>
+          <h2>跳绳记录</h2>
+          <canvas id="myChart1"></canvas>
+        </section>
+      </div>
+    </div>
+    <script>
+      //图表通用日期
+      const myDate = ["2025-05-06", "2025-05-07", "2025-05-08"];
+      //DOMContentLoaded 当 HTML 文档完全加载并解析完成时立即触发，‌不等待‌样式表、图片、子框架等外部资源加载完成。
+      document.addEventListener("DOMContentLoaded", function () {
+        // 图表配置
+        //混合图表 折线图+柱状图
+        const chartConfig = {
+          type: "bar",
+          data: {
+            labels: myDate,
+            datasets: [
+              {
+                label: "体重（斤）",
+                data: [143.4, 143.9, 142.8],
+              },
+              {
+                label: "跳绳（个）",
+                data: [1000, 1200, 1311],
+                //将此数据集类型变为折线图
+                type: "line",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: {
+                beginAtZero: false,
+                title: {
+                  display: true,
+                  text: "跳绳（个）",
+                },
+              },
+              x: {
+                title: {
+                  display: true,
+                  text: "日期",
+                },
+              },
+            },
+          },
+        };
+
+        // 创建图表
+        const myChart1 = new Chart(document.getElementById("myChart1"), chartConfig);
+      });
+    </script>
+  </body>
+</html>

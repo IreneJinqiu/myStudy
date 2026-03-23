@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      div.btns button {
+        min-width: 200px;
+        height: 50px;
+        background-color: #f1f1f1;
+        border: 1px solid #ccc;
+        cursor: pointer;
+        font-size: 18px;
+        margin: 15px 20px;
+        padding: 5px 20px;
+        border-radius: 5px;
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease-in-out;
+        outline: none;
+      }
+      div#output div {
+        margin: 1rem; /* 1rem = 16px */
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div>
+        <p>复杂且底层的API：这是 IndexedDB 最著名的“痛点”。其 API 非常底层和冗长，即使是简单的操作也需要大量代码。</p>
+        <p>例如，一个简单的查询可能需要：打开数据库 -> 创建事务 -> 获取对象仓库 -> 发起请求。</p>
+        <p>为了克服这一点，强烈推荐使用封装库，如 Dexie.js、idb 等，它们能极大简化代码。</p>
+      </div>
+      <div>使用IndexedDB的一个完整示例</div>
+      <hr />
+      <div class="btns">
+        <button onclick="openDB()">打开或创建数据库</button>
+        <button onclick="addTestData()">添加数据</button>
+        <button onclick="readData()">读取数据</button>
+        <button onclick="storeOpenCursor()">通过对象存储遍历</button>
+        <button onclick="indexOpenCursor()">通过索引遍历</button>
+        <button onclick="updateRecord()">使用游标更新记录</button>
+        <button onclick="deleteRecord()">使用游标删除记录</button>
+        <button onclick="getDataByKeyRange()">获取范围内记录</button>
+        <button onclick="updateData()">更新第一条数据</button>
+        <button onclick="deleteData()">删除第一条数据</button>
+        <button onclick="testOpenKeyCursor()">testOpenKeyCursor</button>
+        <button onclick="handleDeleteDatabase()">handleDeleteDatabase</button>
+        <button onclick="clearData()">清空所有数据</button>
+        <button onclick="clearWrite()">清空打印</button>
+      </div>
+      <div id="output"></div>
+    </div>
+    <script>
+      //页面初始化/页面刷新：整个页面会被重新加载，包括 HTML、CSS 和 JavaScript 代码。
+      //counter 用于生成唯一的不重复的值
+      //从 localStorage 获取计数器值，如果不存在则默认为 0
+      let counter;
+      function checkCounter() {
+        showOutput("检测 counter 的值");
+        if (!localStorage.getItem("counter")) {
+          localStorage.setItem("counter", "0");
+          counter = 0;
+        } else {
+          //counter 变量会是字符串类型（如果没有经过 parseInt 转换），这可能导致后续的数学运算出现问题。
+          counter = parseInt(localStorage.getItem("counter"));
+        }
+      }
+      checkCounter();
+
+      //重置计数器
+      function resetCounter() {
+        counter = 0;
+        localStorage.removeItem("counter"); //删除localStorage中的counter
+      }
+
+      //在所有需要数据库操作的函数开头添加检查
+      // function dbQuery() {
+      //   if (!db) {
+      //     openDB();
+      //     // 这里只是发起打开请求，但函数会继续执行
+      //     //问题：openDB() 是异步操作，调用后不会立即获得数据库连接，但函数会继续执行，导致后续操作失败。
+      //   }
+      // }
+
+      let db; //数据库对象
+      async function dbQuery() {
+        if (!db) {
+          try {
+            //await openDB();//将 openDB() 声明为 async 函数，但在 openDB() 的定义中，它没有返回 Promise，所以 await openDB() 不会按预期工作。
+            // 将 openDB() 改为返回 Promise 的新函数 openDBbyPromise()
+            await openDBbyPromise();
+          } catch (e) {
+            showOutput("数据库连接失败");
+            console.error(e);
+            return;
+          }
+        }
+      }
+      // 在调用 dbQuery 的函数中 例如在 readData2 中
+      async function readData2() {
+        try {
+          await dbQuery(); // 确保数据库已连接
+
+          if (!db) {
+            showOutput("数据库未正确初始化");
+            return;
+          }
+
+          const transaction = db.transaction(["users"], "readonly");
+          const store = transaction.objectStore("users");
+          const request = store.getAll();
+
+          request.onsuccess = (e) => {
+            // 处理结果
+            const users = e.target.result;
+            // ...
+          };
+
+          request.onerror = (e) => {
+            showOutput("读取数据失败");
+            console.error(e);
+          };
+        } catch (error) {
+          showOutput("数据库连接失败");
+        }
+      }
+
+      //更简单的方案：
+      //如果不想修改现有代码结构，可以保持 openDB() 为原来的函数，可以修改 dbQuery()为新的函数dbQueryByPromise()
+      function dbQueryByPromise() {
+        return new Promise((resolve, reject) => {
+          if (!db) {
+            const request = indexedDB.open("MyTestDB", 1);
+
+            request.onsuccess = (e) => {
+              db = e.target.result;
+              resolve();
+            };
+
+            request.onerror = (e) => {
+              reject(new Error("数据库打开失败"));
+            };
+          } else {
+            resolve();
+          }
+        });
+      }
+
+      // 使用时
+      async function someFunction() {
+        try {
+          await dbQueryByPromise();
+          // 现在可以安全地使用 db 对象
+        } catch (e) {
+          showOutput("数据库连接失败");
+          console.error(e);
+        }
+      }
+      //这样可以确保在进行数据库操作前，数据库连接已经正确建立。
+
+      // 显示输出
+      function showOutput(message) {
+        document.getElementById("output").innerHTML += "<div>" + message + "</div>";
+      }
+      // 清空输出
+      function clearWrite() {
+        document.getElementById("output").innerHTML = "";
+      }
+
+      // 任何 IndexedDB 操作的第一步都需要使用 indexedDB.open()。
+      // 与 localStorage 或 sessionStorage 不同，IndexedDB 是异步的数据库系统，必须：
+      // 先建立数据库连接
+      // 然后才能进行任何 CRUD 操作
+
+      // 删除数据库也需要 open 操作（虽然看起来是删除）
+      // const deleteRequest = indexedDB.deleteDatabase("MyTestDB");
+      // 这实际上是打开并删除数据库
+      // 即使只是检查数据库是否存在，也需要 open 操作
+
+      // 总结：
+      // 是的，IndexedDB 的任何操作都必须从 indexedDB.open() 开始。这是 IndexedDB API 设计的基本要求，因为：
+      // 需要建立到数据库的连接
+      // 需要确认数据库存在（或创建它）
+      // 需要处理可能的版本升级
+      // IndexedDB 是异步的，必须等待数据库准备就绪
+      // 没有数据库连接就无法进行任何操作，这与简单的存储 API（如 localStorage）不同。
+
+      // 打开或创建数据库
+      function openDB() {
+        //打开数据库 1.数据库名称 2.版本号：表示数据库的版本号，默认为 1。
+        //因为版本号固定为 1，所以只有在首次创建数据库时会触发升级事件。
+        //如果不指定版本号，无论数据库当前版本是多少，都会直接打开它。永远不会触发 onupgradeneeded 事件。你无法修改数据库结构。
+        //如果想使用所有迁移函数，应该使用更高的版本号,如3，版本升级是线性的，如果跳过版本，会按顺序执行所有中间版本的迁移函数。
+        const request = indexedDB.open("MyTestDB", 1);
+
+        request.onsuccess = (e) => {
+          db = e.target.result;
+          //如果两个不同的浏览器标签页同时打开了同一个网页，则有可能出现一个网页尝试升级数据库而另一个尚未就绪的情形。
+          //有问题的操作是设置数据库为新版本，而版本变化只能在浏览器只有一个标签页使用数据库时才能完成。
+          //第一次打开数据库时，添加onversiononchange事件处理程序非常重要。
+          //另一个同源标签页将数据库打开到新版本时，将执行此回调。
+          //对这个事件最好的回应是立即关闭数据库，以便完成版本升级。
+          //应该在每次成功打开数据库后都指定onversiononchange事件处理程序。
+          //onversiononchange有可能被其他标签页触发。
+          //通过始终都指定这个事件处理程序，可以保证Web应用程序能更好地处理与IndexedDB相关的并发问题。
+          db.onversionchange = () => {
+            //deleteDatabase() 删除数据库时也会触发
+            db.close();
+            showOutput("触发 onversionchange，数据库已关闭");
+          };
+          showOutput("数据库打开成功");
+          //readData(); // 打开数据库后读取数据
+        };
+
+        request.onerror = (e) => {
+          //数据库版本号只能增加，不能降低
+          //如果指定的版本号小于当前版本，会触发错误
+          showOutput("数据库打开失败");
+          console.error(e);
+        };
+
+        // 升级数据库
+        //什么时候会触发升级数据库：1. 创建数据库时，如果版本号比之前高，则触发；2. 访问数据库时，如果版本号比之前高，则触发
+        //当你需要修改数据库结构（例如，新增一个对象仓库（表）或索引）时，你必须通过 版本升级 来实现。你需要编写升级逻辑（在 onupgradeneeded 事件中），这要求开发者对数据库的迁移有清晰的规划和管理。如果处理不当，容易导致版本冲突或数据迁移失败。
+        //版本升级时，从旧版本到新版本之间的每一个版本号的迁移逻辑都需要按顺序执行一遍。
+        //版本迁移逻辑：在 onupgradeneeded 中，应始终使用 event.oldVersion 来编写条件迁移逻辑，而不是假设从某个特定版本升级。因为用户可能直接从版本 1 跳到版本 3。
+        //不要在 onsuccess 中修改结构：数据库结构的创建和修改只能在 onupgradeneeded 事件中进行。在 onsuccess 回调中，你只能进行数据的增删改查。
+        //onupgradeneeded 是修改 IndexedDB 数据库结构（对象仓库、索引）的唯一场所。任何对数据库模式的更改都必须通过增加版本号并在此事件中完成。
+        request.onupgradeneeded = (e) => {
+          showOutput("触发 onupgradeneeded ：数据库升级");
+          db = e.target.result;
+          //两种获取transaction的区别？
+          const transaction = e.target.transaction; // 自动提供的事务
+          //const transaction = db.transaction();//手动创建的事务
+
+          // event.target.transaction 这是自动提供的事务
+          // 在 onupgradeneeded 事件中，IndexedDB 自动创建并提供了一个事务
+          // 这个事务具有最高权限，可以进行结构修改（创建/删除对象存储和索引）
+          // 只能在 onupgradeneeded 事件中使用
+
+          // db.transaction()这是手动创建的事务
+          // 需要显式指定要访问的对象存储名称和事务模式
+          // 用于数据操作（增删改查），不能修改数据库结构
+          // 可以在任何地方使用（只要数据库已打开）
+
+          //总结：在 onupgradeneeded 事件中，使用 event.target.transaction 更合适，因为它具有修改数据库结构的权限，而手动创建的事务只能用于数据操作。
+
+          let oldVersion = event.oldVersion;
+          let newVersion = event.newVersion || db.version; //兼容性处理
+          showOutput(`数据库版本从 ${oldVersion} 升级到 ${newVersion}`);
+
+          // createObjectStore()方法用来创建一个对象仓库。
+          // 创建对象存储时必须指定一个键。这个键值可以是任何类型，但必须唯一。
+          // keyPath 属性用来定义主键路径，如果主键路径为空，那么主键将使用一个自动生成的值。
+          // keyPath: "id" 表示主键路径为 users 对象的 id 属性。
+          // 独立的计数器：当创建一个使用 keyPath: null 和 autoIncrement: true 的对象仓库时，IndexedDB 会在内部创建一个独立的、永久的计数器，专门用于生成下一个可用的主键。IndexedDB的自增主键计数器是独立于数据记录的，它不会因为使用clear()方法清空了数据就自动重置。
+          // 当使用autoIncrement: true 时，如果主键路径 (keyPath) 指向对象内部的属性，那么该属性必须在添加的对象中不存在或者设置为 undefined。
+
+          // if (!db.objectStoreNames.contains("users")) {
+          //   const objectStore = db.createObjectStore("users", { keyPath: "id", autoIncrement: true });
+          //   // 创建索引
+          //   // createIndex的参数依次为索引名、索引属性的名称、options对象（包含unique属性：索引是否唯一，必填），返回IDBIndex实例。
+          //   objectStore.createIndex("name", "name", { unique: false });
+          //   // email 字段设置了唯一索引
+          //   //objectStore.createIndex("email", "email", { unique: true });
+          //   objectStore.createIndex("email", "email", { unique: false });
+          //   objectStore.createIndex("times", "times", { unique: true });
+          //   showOutput("对象存储创建成功");
+          // } else {
+          //   showOutput("对象存储已存在");
+          // }
+
+          // IndexedDB版本升级的核心机制：
+          // 逐版本执行：从 oldVersion + 1 到 newVersion，每个版本按顺序执行
+          // 确保数据一致性：每个用户无论从哪个旧版本升级，最终都会达到一致的数据结构
+          // 原子性保证：整个升级过程是原子的，避免数据不一致
+          // 向前兼容：新的迁移逻辑不应该破坏旧版本的数据结构
+          // 这种设计确保了无论用户跳过多少个版本，数据库最终都能达到正确的结构状态。这就是为什么您必须为每个版本编写独立的迁移逻辑的原因。
+
+          //整个升级过程在一个事务中完成，要么全部成功，要么全部失败回滚。
+          //升级期间，其他标签页的数据库连接会被阻塞，直到升级完成。
+          // 定义所有版本的迁移函数
+          const migrations = {
+            1: () => {
+              showOutput("执行版本1迁移: 初始化用户表");
+              const objectStore = db.createObjectStore("users", { keyPath: "id", autoIncrement: true });
+              objectStore.createIndex("name", "name", { unique: false });
+              objectStore.createIndex("email", "email", { unique: false });
+              objectStore.createIndex("times", "times", { unique: true });
+              showOutput("对象存储users创建成功");
+            },
+            2: () => {
+              showOutput("执行版本2迁移: 添加手机号索引");
+              if (db.objectStoreNames.contains("users")) {
+                //检测"users"对象存储是否存在
+                const objectStore = transaction.objectStore("users");
+                objectStore.createIndex("phone", "phone", { unique: true });
+              }
+            },
+            3: () => {
+              showOutput("执行版本3迁移: 创建订单表");
+              if (!db.objectStoreNames.contains("orders")) {
+                // 检查对象存储是否已存在
+                const objectStore = db.createObjectStore("orders", { keyPath: "id" });
+                objectStore.createIndex("name", "name", { unique: false });
+                objectStore.createIndex("address", "address", { unique: false });
+                showOutput("对象存储orders创建成功");
+              } else {
+                showOutput("对象存储orders已存在");
+              }
+            },
+          };
+
+          // 动态执行所有需要的迁移
+          for (let version = oldVersion + 1; version <= newVersion; version++) {
+            const migrate = migrations[version];
+            if (migrate) {
+              migrate();
+            } else {
+              showOutput(`未找到版本 ${version} 的迁移处理函数`);
+            }
+          }
+
+          // 删除指定的对象存储
+          // if (db.objectStoreNames.contains("users")) {
+          //   db.deleteObjectStore("users");
+          //   console.log("users 对象存储已删除");
+          // }
+        };
+      }
+
+      // 将 openDB() 改为返回 Promise 的函数
+      function openDBbyPromise() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open("MyTestDB", 1);
+
+          request.onsuccess = (e) => {
+            db = e.target.result;
+            resolve(db);
+          };
+
+          request.onerror = (e) => {
+            reject(new Error("数据库打开失败"));
+          };
+
+          request.onupgradeneeded = (e) => {
+            db = e.target.result;
+            // 处理升级逻辑
+            // ...
+          };
+        });
+      }
+
+      // 添加测试数据
+      function addTestData() {
+        //需要检测 localStorage counter 是否存在，因为清空时，localStorage 中的 counter 会被重置为 null
+        checkCounter();
+        // 创建唯一的数据项避免重复
+        const user = {
+          name: "张三",
+          email: "test" + counter + "@example.com",
+          times: counter,
+          createdAt: new Date().toISOString(),
+        };
+        addData(user);
+      }
+
+      // 添加数据
+      // 注意：使用 autoIncrement 时，不要在对象中包含 id 属性
+      function addData(user) {
+        // 确保对象中没有 id 属性，因为我们使用 autoIncrement
+        if ("id" in user) {
+          delete user.id;
+        }
+        dbQuery();
+        //在 IndexedDB 中，事务模式决定了你可以在事务中执行哪些操作。主要有三种事务模式：readonly、readwrite、versionchange
+        // 最佳实践：
+        // 尽可能使用最低权限：只读操作使用 "readonly"，需要写入时才使用 "readwrite"
+        // 性能考虑：readonly 事务性能更好，因为它不需要锁定数据进行写入
+        // 并发性：多个 readonly 事务可以同时运行，但 readwrite 事务会互相阻塞
+        // 明确意图：使用合适的模式可以让代码意图更清晰
+        const transaction = db.transaction(["users"], "readwrite"); // 读写权限
+        // 获取对象存储
+        const store = transaction.objectStore("users");
+        // 添加数据
+        const request = store.add(user);
+
+        request.onsuccess = () => {
+          showOutput("数据添加成功");
+          //counter++ 是后置递增操作，意味着它会先返回 counter 的当前值，然后再将 counter 增加 1。这可能导致 localStorage 中存储的值比预期的值小1。
+          localStorage.setItem("counter", ++counter); // 更新 counter 的值到 localStorage
+          showOutput("localStorage 中 counter 的值：" + localStorage.getItem("counter"));
+          readData();
+        };
+        request.onerror = (e) => {
+          showOutput("数据添加失败");
+          console.error(e);
+        };
+      }
+
+      //在 IndexedDB 中，event.target.result 的返回值类型取决于具体的操作（和上下文环境）：
+      // openDB()：IDBDatabase 对象
+      // onupgradeneeded 事件：IDBDatabase 对象
+      // getAll() 等批量查询操作：数组
+      // get(key) 等单条查询操作：对象 或 undefined
+
+      // 读取数据
+      function readData() {
+        dbQuery();
+        const transaction = db.transaction(["users"], "readonly");
+        const store = transaction.objectStore("users");
+        const request = store.getAll();
+
+        request.onsuccess = (e) => {
+          const users = e.target.result;
+          let userP = "<p>读取数据:</p>";
+          if (users.length > 0) {
+            users.forEach((element) => {
+              userP += `<p><b>${element.id}</b> - ${element.name} - ${element.email}-<b>${element.times}</b>-${element.createdAt}</p>`;
+            });
+          } else {
+            userP += "<p>数据未添加或者已清空</p>";
+          }
+          showOutput(userP);
+        };
+        request.onerror = (e) => {
+          showOutput("读取数据失败");
+          console.error(e);
+        };
+      }
+
+      // 更新数据（更新第一条记录）
+      function updateData() {
+        dbQuery();
+        const transaction = db.transaction(["users"], "readwrite");
+        const store = transaction.objectStore("users");
+
+        // 先获取所有数据，找出第一条记录
+        const getAllRequest = store.getAll();
+
+        getAllRequest.onsuccess = (e) => {
+          const users = e.target.result;
+          if (users.length > 0) {
+            const user = users[0]; // 获取第一条记录
+            //parseFloat() 是 JavaScript 中的一个内置函数，用于解析字符串并返回一个浮点数。
+            //parseInt() 只解析整数部分
+            //user.name = "李四" + parseInt(Math.random() * 1000);
+            user.name = "李四";
+            user.updatedAt = new Date().toISOString();
+            // 更新
+            const updateRequest = store.put(user);
+            updateRequest.onsuccess = () => {
+              showOutput("数据更新成功");
+              readData();
+            };
+            updateRequest.onerror = (e) => {
+              showOutput("数据更新失败");
+              console.error(e);
+            };
+          } else {
+            showOutput("未找到要更新的数据");
+          }
+        };
+      }
+
+      // 删除数据（删除第一条记录）
+      function deleteData() {
+        dbQuery();
+        const transaction = db.transaction(["users"], "readwrite");
+        const store = transaction.objectStore("users"); //获取对象仓库
+
+        // 先获取所有数据，找出第一条记录
+        const getAllRequest = store.getAll();
+
+        getAllRequest.onsuccess = (e) => {
+          const users = e.target.result;
+          if (users.length > 0) {
+            // 删除第一条记录
+            //delete() 方法需要的是主键（key），而不是完整的对象。
+            //store.delete(users[0]) - 传递整个对象，错误
+            //const deleteRequest = store.delete(users[0]);
+            //store.delete(users[0].id) - 传递主键值，正确
+            const deleteRequest = store.delete(users[0].id);
+
+            deleteRequest.onsuccess = () => {
+              showOutput("数据删除成功");
+              readData();
+            };
+            deleteRequest.onerror = (e) => {
+              showOutput("数据删除失败");
+              console.error(e);
+            };
+          } else {
+            showOutput("未找到要删除的数据");
+          }
+        };
+      }
+
+      // 清空所有数据
+      function clearData() {
+        dbQuery();
+        const transaction = db.transaction(["users"], "readwrite");
+        const store = transaction.objectStore("users");
+        //IndexedDB中使用clear()方法清空所有数据后，再重新添加数据时，自增主键不会归零。如果需要重置主键，需要删除并重新创建对象存储。
+        //objectStore.clear() 方法的作用是删除该对象仓库中的所有数据记录。关键点在于：它只删除数据，而不会触碰或重置那个负责生成主键的内部计数器。
+        const request = store.clear();
+        request.onsuccess = () => {
+          showOutput("clearData 数据已清空");
+          resetCounter();
+          readData();
+        };
+        request.onerror = (e) => {
+          showOutput("清空数据失败");
+          console.error(e);
+        };
+      }
+
+      //deleteDatabase() 和 deleteObjectStore() 是 IndexedDB 中两个不同的方法，它们的作用范围和用途完全不同
+      //deleteDatabase() 删除整个数据库（包括所有对象存储、索引和数据）
+      // 删除整个数据库实例
+      // 删除后需要重新创建数据库才能使用
+      // 通常用于完全清理应用数据
+
+      function handleDeleteDatabase() {
+        const request = indexedDB.deleteDatabase("MyTestDB");
+
+        request.onsuccess = () => {
+          showOutput("handleDeleteDatabase 数据库删除成功");
+          resetCounter();
+        };
+
+        request.onerror = (e) => {
+          showOutput("handleDeleteDatabase 删除数据库失败");
+          console.error(e);
+        };
+      }
+
+      //deleteObjectStore() 在数据库升级时删除单个对象存储（表）
+      // 只能在 onupgradeneeded 事件中调用
+      // 仅删除单个对象存储，不影响其他对象存储
+      // 通常用于数据库结构升级时移除不再需要的表
+
+      //通过游标查询
+      //游标是一个指向结果集的指针
+      //游标（Cursor）是 IndexedDB 中用于遍历对象存储（Object Store）或索引（Index）中数据的机制。它允许你逐条处理数据库中的记录，而不是一次性获取所有数据。
+      //游标是处理 IndexedDB 数据的强大工具，特别适合需要逐条处理数据的场景。
+
+      //在 IndexedDB 的游标（Cursor）中，key 和 primaryKey 的区别取决于你是通过对象存储还是索引进行遍历：
+      // 通过对象存储进行遍历时，key 和 primaryKey 是相同的，都表示对象的主键。
+      // 通过索引（Index）创建游标时，key 表示索引键（当前索引字段的值），primaryKey 表示对象的主键。
+
+      //通过对象存储遍历
+      function storeOpenCursor() {
+        dbQuery();
+        const transaction = db.transaction(["users"], "readonly");
+        const store = transaction.objectStore("users");
+        // 通过对象存储遍历
+        const request = store.openCursor(); //打开游标
+        request.onsuccess = (e) => {
+          const cursor = e.target.result; //获取游标
+          if (cursor) {
+            // 处理当前记录
+            showOutput("数据开始遍历：" + cursor.value.name);
+            //通过对象存储进行遍历时，key 和 primaryKey 是相同的，都表示对象的主键。
+            console.log("对象主键 key:", cursor.key, "value:", cursor.value, "对象主键 primaryKey", cursor.primaryKey);
+
+            // 移动到下一条记录
+            cursor.continue();
+          } else {
+            showOutput("数据遍历完成");
+          }
+        };
+        request.onerror = (e) => {
+          showOutput("通过对象存储遍历失败");
+          console.error(e);
+        };
+      }
+
+      //通过索引遍历
+      function indexOpenCursor() {
+        dbQuery();
+        const transaction = db.transaction(["users"], "readonly");
+        const store = transaction.objectStore("users");
+        // 通过索引遍历
+        //在对象存储上调用index()方法，得到一个IDBIndex实例。
+        const index = store.index("name"); // 假设数据中有一个 name 索引 { id: 1, name: "张三", email: "zhangsan@example.com" }
+        // 索引非常像对象存储，可以创建新游标，与在对象存储上创建的游标一样。
+        const request = index.openCursor(); // 通过索引遍历
+
+        request.onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            showOutput("数据开始遍历：" + cursor.value.name);
+            // cursor.key 索引字段的值 (如 "张三")
+            // cursor.primaryKey 对象的主键
+            // cursor.value 完整的对象
+            // 通过索引（Index）创建游标时，key 表示索引键（当前索引字段的值），primaryKey 表示对象的主键。
+            console.log("索引键 key:", cursor.key, "value:", cursor.value, "对象主键 primaryKey", cursor.primaryKey);
+            cursor.continue();
+          } else {
+            showOutput("数据遍历完成");
+          }
+        };
+        request.onerror = (e) => {
+          showOutput("通过索引遍历失败");
+          console.error(e);
+        };
+      }
+
+      //游标可用于更新个别记录。
+      function updateRecord() {
+        dbQuery();
+        const transaction = db.transaction(["users"], "readwrite");
+        const store = transaction.objectStore("users");
+        // 通过对象存储遍历
+        const request = store.openCursor(); //打开游标
+        request.onsuccess = (e) => {
+          //仅返回一条记录
+          var cursor = e.target.result; //返回IDBCursorWithValue
+          //console.log(cursor);
+          if (cursor) {
+            if (cursor.value.name == "张三") {
+              cursor.value.name = "张三丰";
+              var requestUpdate = cursor.update(cursor.value); //更新记录
+              requestUpdate.onsuccess = () => {
+                showOutput("数据 <b>id = " + cursor.value.id + "</b> 更新成功！");
+              };
+              requestUpdate.onerror = (e) => {
+                showOutput("更新失败");
+                console.error(e);
+              };
+            }
+            cursor.continue(); //继续遍历
+          } else {
+            readData();
+            console.log("数据不存在或遍历结束");
+            showOutput("数据不存在或遍历结束");
+          }
+          //只修改一条记录
+          // if (cursor) {
+          //   if (cursor.value.name == "张三") {
+          //     cursor.value.name = "张三丰";
+          //     //更新记录
+          //     var requestUpdate = cursor.update(cursor.value);
+          //     requestUpdate.onsuccess = () => {
+          //       showOutput("更新成功！");
+          //       readData();
+          //     };
+          //     requestUpdate.onerror = (e) => {
+          //       showOutput("更新失败");
+          //       console.error(e);
+          //     };
+          //   } else {
+          //     showOutput("未找到符合条件的记录！");
+          //   }
+          // } else {
+          //   showOutput("数据不存在");
+          // }
+        };
+        request.onerror = (e) => {
+          showOutput("查询失败");
+          console.error(e);
+        };
+      }
+
+      //调用delete()删除游标位置的记录，也会创建一个请求。
+      //如果事务没有修改对象存储的权限，update()和delete()都会报错。
+      //通过游标位置删除记录
+      function deleteRecord() {
+        dbQuery();
+        const transaction = db.transaction(["users"], "readwrite");
+        const store = transaction.objectStore("users");
+        var request = store.openCursor();
+        request.onsuccess = (e) => {
+          var cursor = e.target.result;
+          if (cursor) {
+            if (cursor.value.name == "李四") {
+              let deleteRequest = cursor.delete(); //删除记录
+              deleteRequest.onsuccess = () => {
+                showOutput("数据 <b>id = " + cursor.value.id + "</b> 删除成功！");
+              };
+              deleteRequest.onerror = (e) => {
+                showOutput("删除失败");
+                console.error(e);
+              };
+            }
+            cursor.continue();
+          } else {
+            showOutput("数据不存在或全部删除完毕");
+          }
+        };
+        request.onerror = (e) => {
+          showOutput("查询失败");
+          console.error(e);
+        };
+      }
+
+      //使用游标获取数据的方式受到了限制。
+      //使用键范围（Key Range）可以让游标更容易理解。
+      //键范围对应 IDBKeyRange 的实例。有4种方式指定键范围:only(),lowerBound(),upperBound(),bound()
+      //定义了范围之后，把它传给openCursor()方法，就可以得到位于该范围内的游标。
+      function getDataByKeyRange() {
+        dbQuery();
+        const transaction = db.transaction(["users"], "readonly");
+        const store = transaction.objectStore("users");
+        //bound 4个参数：1.开始值 2.结束值 3.是否跳过开始值 4.是否跳过结束值
+        //这个范围查询是基于主键的，主键是自增ID，可能没有在这个范围内的数据。
+        //let keyRange = IDBKeyRange.bound(160, 170, true, true); //创建一个范围: 160 < key < 170
+        let keyRange;
+        try {
+          //IndexedDB 的自增主键默认从 1 开始，而不是 0。
+          keyRange = IDBKeyRange.bound(1, 100); // 更可能有数据的范围
+        } catch (e) {
+          showOutput("创建键范围失败: " + e.message);
+          return;
+        }
+        //如果对象存储中有重复的记录，可能需要游标跳过那些重复的项。为此，可以给openCursor()传入第二个参数”nextunique”。
+        var request = store.openCursor(keyRange);
+        request.onsuccess = (e) => {
+          var cursor = e.target.result;
+          if (cursor) {
+            showOutput("找到了 <b>" + cursor.value.id + "~~" + cursor.value.name + "</b>");
+            cursor.continue();
+          } else {
+            showOutput("没有更多数据了");
+          }
+        };
+        request.onerror = (e) => {
+          showOutput("发生错误:");
+          console.error(e);
+        };
+      }
+
+      //使用openKeyCursor()也可以在索引上创建特殊游标，只返回每条记录的主键。
+      function testOpenKeyCursor() {
+        dbQuery();
+        const transaction = db.transaction(["users"], "readonly");
+        const store = transaction.objectStore("users");
+        //const index = store.index("name"); //name索引
+        const index = store.index("email"); //email索引
+        //console.log(index); //索引对象 IDBIndex
+        // 通过对象存储遍历
+        const request = index.openKeyCursor();
+        request.onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            console.log(cursor.key);
+            cursor.continue();
+          }
+        };
+      }
+
+      //注意前++和后++的区别
+      // let a = 1;
+      // console.log(a++); //1
+      // let b = 1;
+      // console.log(++b); //2
+    </script>
+  </body>
+</html>

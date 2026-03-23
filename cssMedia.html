@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSS @media 屏幕分类常见媒体查询示例</title>
+    <style>
+      /* 基础样式 */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: #f5f7fa;
+        color: #333;
+        line-height: 1.6;
+        padding: 20px;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+
+      .subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .screen-info {
+        background-color: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        font-weight: bold;
+        border-left: 4px solid #2575fc;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .card {
+        background-color: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .card h3 {
+        color: #2575fc;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+
+      .card p {
+        margin-bottom: 15px;
+      }
+
+      .code-block {
+        background-color: #2d2d2d;
+        color: #f8f8f2;
+        padding: 15px;
+        border-radius: 5px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        overflow-x: auto;
+        margin: 15px 0;
+      }
+
+      .current-size {
+        font-weight: bold;
+        color: #2575fc;
+      }
+
+      .example {
+        background-color: #f0f8ff;
+        padding: 15px;
+        border-radius: 5px;
+        margin-top: 15px;
+        border-left: 3px solid #2575fc;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 40px;
+        padding: 20px;
+        color: #666;
+        font-size: 0.9rem;
+      }
+
+      /* 媒体查询示例 */
+
+      /* 超小设备 (手机, 600px 及以下) */
+      @media only screen and (max-width: 600px) {
+        .mobile-only {
+          display: block;
+          background-color: #e8f4fd;
+          padding: 10px;
+          border-radius: 5px;
+          margin-top: 10px;
+          font-weight: bold;
+          color: #1a73e8;
+        }
+
+        .desktop-only,
+        .tablet-only {
+          display: none;
+        }
+
+        .card {
+          border-left: 5px solid #ff6b6b;
+        }
+      }
+
+      /* 小设备 (竖屏平板, 600px 及以上) */
+      @media only screen and (min-width: 600px) {
+        .tablet-portrait-only {
+          display: block;
+          background-color: #e8f4fd;
+          padding: 10px;
+          border-radius: 5px;
+          margin-top: 10px;
+          font-weight: bold;
+          color: #1a73e8;
+        }
+
+        .mobile-only,
+        .desktop-only {
+          display: none;
+        }
+
+        .card {
+          border-left: 5px solid #4ecdc4;
+        }
+      }
+
+      /* 中等设备 (横屏平板, 768px 及以上) */
+      @media only screen and (min-width: 768px) {
+        .tablet-landscape-only {
+          display: block;
+          background-color: #e8f4fd;
+          padding: 10px;
+          border-radius: 5px;
+          margin-top: 10px;
+          font-weight: bold;
+          color: #1a73e8;
+        }
+
+        .mobile-only {
+          display: none;
+        }
+
+        .card {
+          border-left: 5px solid #45b7d1;
+        }
+      }
+
+      /* 大设备 (笔记本电脑/台式机, 992px 及以上) */
+      @media only screen and (min-width: 992px) {
+        .desktop-only {
+          display: block;
+          background-color: #e8f4fd;
+          padding: 10px;
+          border-radius: 5px;
+          margin-top: 10px;
+          font-weight: bold;
+          color: #1a73e8;
+        }
+
+        .mobile-only,
+        .tablet-only {
+          display: none;
+        }
+
+        .card {
+          border-left: 5px solid #96ceb4;
+        }
+      }
+
+      /* 超大设备 (大桌面显示器, 1200px 及以上) */
+      @media only screen and (min-width: 1200px) {
+        .large-desktop-only {
+          display: block;
+          background-color: #e8f4fd;
+          padding: 10px;
+          border-radius: 5px;
+          margin-top: 10px;
+          font-weight: bold;
+          color: #1a73e8;
+        }
+
+        .card {
+          border-left: 5px solid #feca57;
+        }
+      }
+
+      /* 打印样式 */
+      @media print {
+        header,
+        footer,
+        .screen-info {
+          display: none;
+        }
+
+        body {
+          background-color: white;
+          color: black;
+        }
+
+        .card {
+          box-shadow: none;
+          border: 1px solid #ddd;
+          page-break-inside: avoid;
+        }
+      }
+
+      /* 深色模式 */
+      @media (prefers-color-scheme: dark) {
+        body {
+          background-color: #1a1a1a;
+          color: #e0e0e0;
+        }
+
+        .card,
+        .screen-info {
+          background-color: #2d2d2d;
+          color: #e0e0e0;
+        }
+
+        .example {
+          background-color: #3d3d3d;
+        }
+      }
+
+      /* 高对比度模式 */
+      @media (prefers-contrast: high) {
+        .card {
+          border: 2px solid;
+        }
+      }
+
+      /* 减少动画 */
+      @media (prefers-reduced-motion: reduce) {
+        .card {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>CSS @media 屏幕分类</h1>
+        <p class="subtitle">常见媒体查询示例与分类</p>
+      </header>
+
+      <div class="screen-info">
+        当前屏幕宽度:
+        <span id="screenWidth" class="current-size">0</span>
+        px | 当前屏幕高度:
+        <span id="screenHeight" class="current-size">0</span>
+        px | 当前设备类型:
+        <span id="deviceType" class="current-size">未知</span>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>超小屏幕设备</h3>
+          <p>针对手机等小屏幕设备的媒体查询</p>
+          <div class="code-block">
+            @media only screen and (max-width: 600px) {
+            <br />
+            &nbsp;&nbsp;/* 手机样式 */
+            <br />
+            }
+          </div>
+          <div class="mobile-only">此内容仅在手机设备上显示</div>
+          <div class="example">
+            <p>适用设备: 智能手机</p>
+            <p>典型宽度: &lt; 600px</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>小型设备</h3>
+          <p>针对竖屏平板等设备的媒体查询</p>
+          <div class="code-block">
+            @media only screen and (min-width: 600px) {
+            <br />
+            &nbsp;&nbsp;/* 竖屏平板样式 */
+            <br />
+            }
+          </div>
+          <div class="tablet-portrait-only">此内容仅在竖屏平板设备上显示</div>
+          <div class="example">
+            <p>适用设备: 竖屏平板</p>
+            <p>典型宽度: ≥ 600px</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>中型设备</h3>
+          <p>针对横屏平板等设备的媒体查询</p>
+          <div class="code-block">
+            @media only screen and (min-width: 768px) {
+            <br />
+            &nbsp;&nbsp;/* 横屏平板样式 */
+            <br />
+            }
+          </div>
+          <div class="tablet-landscape-only">此内容仅在横屏平板设备上显示</div>
+          <div class="example">
+            <p>适用设备: 横屏平板、小笔记本电脑</p>
+            <p>典型宽度: ≥ 768px</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>大型设备</h3>
+          <p>针对笔记本电脑和台式机的媒体查询</p>
+          <div class="code-block">
+            @media only screen and (min-width: 992px) {
+            <br />
+            &nbsp;&nbsp;/* 桌面样式 */
+            <br />
+            }
+          </div>
+          <div class="desktop-only">此内容仅在桌面设备上显示</div>
+          <div class="example">
+            <p>适用设备: 笔记本电脑、台式机</p>
+            <p>典型宽度: ≥ 992px</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>超大型设备</h3>
+          <p>针对大屏幕显示器的媒体查询</p>
+          <div class="code-block">
+            @media only screen and (min-width: 1200px) {
+            <br />
+            &nbsp;&nbsp;/* 大桌面样式 */
+            <br />
+            }
+          </div>
+          <div class="large-desktop-only">此内容仅在大桌面设备上显示</div>
+          <div class="example">
+            <p>适用设备: 大屏幕显示器</p>
+            <p>典型宽度: ≥ 1200px</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>打印样式</h3>
+          <p>针对打印输出的媒体查询</p>
+          <div class="code-block">
+            @media print {
+            <br />
+            &nbsp;&nbsp;/* 打印样式 */
+            <br />
+            }
+          </div>
+          <div class="example">
+            <p>适用场景: 打印页面时</p>
+            <p>特点: 隐藏不必要元素，优化打印布局</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>深色模式</h3>
+          <p>检测用户是否偏好深色主题</p>
+          <div class="code-block">
+            @media (prefers-color-scheme: dark) {
+            <br />
+            &nbsp;&nbsp;/* 深色模式样式 */
+            <br />
+            }
+          </div>
+          <div class="example">
+            <p>适用场景: 系统级深色模式</p>
+            <p>浏览器支持: 现代浏览器</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>高对比度</h3>
+          <p>检测用户是否偏好高对比度</p>
+          <div class="code-block">
+            @media (prefers-contrast: high) {
+            <br />
+            &nbsp;&nbsp;/* 高对比度样式 */
+            <br />
+            }
+          </div>
+          <div class="example">
+            <p>适用场景: 无障碍访问</p>
+            <p>特点: 增强可读性</p>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <p>CSS @media 查询示例 &copy; 2023 | 调整浏览器窗口大小查看效果</p>
+      </footer>
+    </div>
+
+    <script>
+      //设计思路
+      // 创建响应式布局，在不同屏幕尺寸下显示不同样式
+      // 使用卡片展示各种媒体查询分类
+      // 添加实时屏幕尺寸显示
+      // 实现直观的视觉反馈
+
+      // 功能说明
+      // 这个页面展示了以下内容：
+      // 常见屏幕尺寸分类：
+      // 手机设备 (< 600px)
+      // 竖屏平板 (≥ 600px)
+      // 横屏平板 (≥ 768px)
+      // 笔记本电脑/台式机 (≥ 992px)
+      // 大桌面显示器 (≥ 1200px)
+
+      // 特殊媒体查询：
+      // 打印样式 (@media print)
+      // 深色模式检测 (@media prefers-color-scheme)
+      // 高对比度检测 (@media prefers-contrast)
+      // 减少动画检测 (@media prefers-reduced-motion)
+
+      // 交互功能：
+      // 实时显示当前屏幕尺寸
+      // 根据屏幕尺寸显示不同的提示信息
+      // 响应式卡片布局
+
+      // 您可以通过调整浏览器窗口大小来查看不同媒体查询的效果。每个卡片左侧的边框颜色会根据当前激活的媒体查询而变化，同时会显示当前设备类型的特定内容。
+
+      // 更新屏幕尺寸信息
+      function updateScreenInfo() {
+        document.getElementById("screenWidth").textContent = window.innerWidth;
+        document.getElementById("screenHeight").textContent = window.innerHeight;
+
+        // 判断设备类型
+        let deviceType = "未知";
+        if (window.innerWidth < 600) {
+          deviceType = "手机";
+        } else if (window.innerWidth < 768) {
+          deviceType = "竖屏平板";
+        } else if (window.innerWidth < 992) {
+          deviceType = "横屏平板";
+        } else if (window.innerWidth < 1200) {
+          deviceType = "笔记本电脑";
+        } else {
+          deviceType = "大桌面设备";
+        }
+
+        document.getElementById("deviceType").textContent = deviceType;
+      }
+
+      // 初始加载和窗口调整时更新信息
+      window.addEventListener("load", updateScreenInfo);
+      window.addEventListener("resize", updateScreenInfo);
+    </script>
+  </body>
+</html>

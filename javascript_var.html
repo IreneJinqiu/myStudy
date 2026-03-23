@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>变量和模板字面量标签函数</h1>
+      <article>
+        <h2></h2>
+        <p></p>
+      </article>
+      <div class="aside">
+        <p>（正文完）</p>
+        <aside>
+          <h2>参考</h2>
+          <div>
+            <ul>
+              <li>JavaScript高级程序设计（第4版）</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <script>
+      "use strict";
+
+      function testForVar() {
+        for (var i = 0; i < 5; i++) {
+          console.log("这是 testForVar 第" + Number(i + 1) + "次循环");
+          //var msg = i; //效果一样
+          let msg = i;
+          setTimeout(
+            (val) => {
+              console.log(val + " VS " + i);
+            },
+            0,
+            msg
+          );
+        }
+      }
+
+      testForVar();
+      console.log("******");
+
+      function testForLet() {
+        // 使用 let 来定义循环变量，避免变量提升问题
+        for (let i = 0; i < 5; i++) {
+          //console.log(i === i);
+          console.log("这是 testForLet 第" + Number(i + 1) + "次循环");
+          //var msg = i; //效果一样
+          let msg = i;
+          setTimeout(
+            (val) => {
+              console.log(val + " VS " + i);
+            },
+            0,
+            msg
+          );
+        }
+      }
+
+      testForLet();
+      console.log(`hello ${`world`}`);
+      let foo = { toString: () => `world` };
+      console.log(`hello ${foo}`);
+
+      function capitalize(word) {
+        return `${word[0].toUpperCase()}${word.slice(1)}`;
+      }
+      console.log(`${capitalize("hello")} ${capitalize("world")}`);
+
+      //模板字面量标签函数
+      let a = 6;
+      let b = 9;
+      let c = 10;
+      //标签函数接收到的参数依次是原始字符串数组和对每个表达式求值的结果。
+      //函数返回对模板字面量求值得到的字符串。
+      //strings被插值记号分隔后的模板。
+      function simpleTag(strings, aValExpression, bValExpression, sumExpression) {
+        console.log(strings); //[ "", " + ", " = ", "" ]
+        console.log(aValExpression); //6
+        console.log(bValExpression); //9
+        console.log(sumExpression); //15
+
+        return "foobar";
+      }
+
+      let untaggedResule = `${a} + ${b} = ${a + b}`;
+      var taggedResule = simpleTag`${a} + ${b} = ${a + b}`;
+
+      console.log(untaggedResule); //"6+9=15"
+      console.log(taggedResule); //"foobar"
+
+      //使用剩余操作符（...），以数组形式存储数量可变的表达式参数。
+      function restSimpleTag(strings, ...expressions) {
+        console.log(strings); //[ "", " + ", " = ", "" ]
+        console.log(expressions); //[6, 9, 15]
+        for (const expression of expressions) {
+          console.log(expression);
+        }
+        return "foobar";
+      }
+
+      var taggedResule = restSimpleTag`${a} + ${b} = ${a + b}`;
+      console.log(taggedResule); //"foobar"
+
+      //对于有n个插值的模板字面量，模板字面量标签函数接收到的表达式参数始终是n个，第一个参数所包含的字符串个数为n+1。
+      //拼接字符串
+      function joinTag(strings, ...expressions) {
+        console.log(strings); //[ "", " + "," + ", " = ", "" ]
+        console.log(expressions); //[6, 9, 10, 25]
+        let result = "";
+        for (let i = 0; i < expressions.length; i++) {
+          result += strings[i];
+          result += expressions[i];
+        }
+        //console.log(strings.length); //5
+        //console.log(strings[strings.length - 1]); //""
+        result += strings[strings.length - 1];
+        return result;
+      }
+      var taggedResule = joinTag`${a} + ${b} + ${c} = ${a + b + c}`;
+      console.log(taggedResule); //"6 + 9 + 10 = 25"
+
+      function zipTag(strings, ...expressions) {
+        return (
+          strings[0] +
+          expressions
+            .map((expression, i) => {
+              return `${expression}${strings[i + 1]}`;
+            })
+            .join("")
+        );
+      }
+      var taggedResule = zipTag`${a} + ${b} = ${a + b}`;
+      console.log(taggedResule); //"6 + 9 = 15"
+
+      //默认的标签函数 String.raw
+      //console.log(`\u00A9`); //©
+      //console.log(String.raw`\u00A9`); //\u00A9
+      //console.log(String.raw`${"and"}`); //and
+
+      //通过标签函数的第一个参数，即字符串数组的.raw属性取得每个字符串的原始内容
+      //strings:被插值记号分隔后的模板。
+      function printRaw(strings) {
+        console.log(strings); //["\u00A9", "\n",'']
+        console.log("Actual characters：");
+        for (const string of strings) {
+          console.log(string);
+        }
+        console.log("Escaped characters：");
+        console.log(strings.raw); //["\\u00A9", "\\n",'']
+        for (const rawString of strings.raw) {
+          console.log(rawString);
+        }
+      }
+      //console.log(`\u00A9${"and"}\n${"and"}`);
+      printRaw`\u00A9${"and"}\n${"and"}`;
+      //printRaw`\u00A9\n`; //会被当做一个字符串
+    </script>
+  </body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div class="box">
+        <p class="item">批量修改元素样式</p>
+        <p class="item">Lorem ipsum dolor sit amet consectetur, adipisicing elit. Dolor ad repudiandae quibusdam! Harum nam, voluptatum eaque ipsum voluptates autem laudantium perspiciatis nihil delectus tempore tenetur, officia deleniti reiciendis repellendus! Similique!</p>
+      </div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      // 监听整个文档的键盘事件
+      // document.addEventListener("keydown", (event) => {
+      //   if (event.ctrlKey && event.key === "s") {
+      //     event.preventDefault(); // 阻止默认保存行为
+      //     console.log("Ctrl+S 被按下");
+      //     // 在这里添加自定义逻辑
+      //     doA();
+      //   }
+
+      //   if (event.key === "Escape") {
+      //     console.log("ESC键被按下");
+      //     // 在这里添加自定义逻辑
+      //     doB();
+      //   }
+      // });
+      // function doA() {
+      //   console.log("doA");
+      // }
+      // function doB() {
+      //   console.log("doB");
+      // }
+
+      // //let query = window.location.href.substring(window.location.href.indexOf("?"));
+      // //优化
+      // let url = window.location.href;
+      // let query = url.substring(url.indexOf("?"));
+
+      //重复解释的问题存在于JavaScript代码尝试解释JavaScript代码的情形。
+      //在使用eval()函数或Function构造函数，或者给setTimeout()传入字符串参数时会出现这种情况。
+      // eval("console.log('Hello, World!')"); // 使用eval函数
+      // let func = new Function("a", "b", "return a + b;"); // 使用Function构造函数
+      // console.log(func(2, 3)); // 输出5
+      // setTimeout("console.log('Hello, World!')", 1000); // 使用字符串参数的setTimeout
+
+      //场景：批量修改元素样式
+      // ❌ 不好的做法：直接操作HTMLCollection
+      // let items = document.getElementsByClassName("item");
+      // for (let i = 0; i < items.length; i++) {
+      //   items[i].style.color = "red"; // 每次循环都重新查询DOM
+      // }
+
+      // ✅ 好的做法：转换为数组
+      // let items = document.getElementsByClassName("item");
+      // console.log(items);
+      // // 转换为数组
+      // let itemArray = Array.from(items); // 一次性获取快照
+      // console.log(itemArray);
+      // // 使用map创建新数据
+      // let itemData = itemArray.map((item) => ({
+      //   //text: item.textContent,
+      //   //id: item.id,
+      //   element: item,
+      // }));
+      // console.log(itemData);
+      // // 方法1：使用Array.from()转换后的数组
+      // itemArray.forEach((item) => {
+      //   item.style.color = "red";
+      //   item.style.fontWeight = "bold";
+      // });
+      // // 方法2：使用map创建的新数据
+      // itemData.forEach((item) => {
+      //   item.element.style.fontSize = "2rem";
+      // });
+
+      //任何时候，只要访问HTMLCollection，无论是它的属性还是方法，就会触发查询文档。
+      // 这个查询相当耗时。
+      // 减少访问HTMLCollection的次数可以极大地提升脚本的性能。
+      // 可能优化HTMLCollection访问最关键地方就是循环了。
+      // 最终优化方案：使用for循环遍历HTMLCollection
+      let items = document.getElementsByClassName("item");
+      // 先缓存长度
+      for (let i = 0, len = items.length; i < len; i++) {
+        let s = items[i].style; // 先缓存元素
+        s.color = "red";
+        s.fontWeight = "bold";
+        s.fontSize = "2rem";
+      }
+    </script>
+  </body>
+</html>

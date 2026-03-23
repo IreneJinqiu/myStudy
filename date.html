@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Date</h1>
+      <div></div>
+    </div>
+    <script>
+      //Date.parse()和Date.UTC()会被Date构造函数隐式调用
+      console.log(new Date(Date.parse("May 23, 2023"))); //2023-05-23T08:00:00.000Z
+      console.log(new Date("May 23, 2023")); //2023-05-23T08:00:00.000Z
+      //本地日期
+      //GMT日期 2005-05-05T17:55:50.000Z
+      console.log(new Date(Date.UTC(2005, 4, 5, 17, 55, 50))); //Fri May 06 2005 01:55:50 GMT+0800 (中国标准时间)
+      console.log(new Date(2005, 4, 5, 17, 55, 50)); //Thu May 05 2005 17:55:50 GMT+0800 (中国标准时间)
+
+      //Date类型重写了toString()，toLocaleString()，valueOf()方法
+      //Date类型的valueOf()方法返回日期的毫秒表示。
+      //比较日期先后
+      let day1 = new Date(2025, 5, 22);
+      let day2 = new Date(2019, 1, 1);
+      console.log(day1 > day2);
+
+      //格式化日期的方法
+      let day = new Date();
+      console.log(day.toDateString());
+      console.log(day.toTimeString());
+      console.log(day.toLocaleDateString());
+      console.log(day.toLocaleTimeString());
+      console.log(day.toUTCString());
+
+      //获取日期的方法
+      console.log(day.getFullYear()); //获取年份
+      console.log(day.getYear()); //获取年份
+      console.log(day.getMonth()); //获取月份
+      console.log(day.getDate()); //获取日期
+      console.log(day.getDay()); //获取星期几
+      console.log(day.getTime()); //毫秒数
+      console.log(day.getHours()); //获取小时
+      console.log(day.getMinutes()); //获取分钟
+      console.log(day.getSeconds()); //获取秒
+      console.log(day.getMilliseconds()); //获取毫秒
+      console.log(day.getTimezoneOffset()); //获取时区
+      console.log(day.getUTCDate()); //获取日期
+      console.log(day.getUTCDay()); //获取星期几
+      console.log(day.getUTCHours()); //获取小时
+      console.log(day.getUTCMilliseconds()); //获取毫秒
+      console.log(day.getUTCMinutes()); //获取分钟
+      console.log(day.getUTCMonth()); //获取月份
+      console.log(day.getUTCSeconds()); //获取秒
+
+      //设置日期的方法
+      console.log(day.setFullYear(2025)); //设置年份
+      console.log(day.setMonth(5)); //设置月份
+      console.log(day.setDate(10)); //设置日期
+      console.log(day.setHours(10)); //设置小时
+      console.log(day.setMinutes(10)); //设置分钟
+      console.log(day.setSeconds(10)); //设置秒
+      console.log(day.setMilliseconds(10)); //设置毫秒
+      console.log(day.setTime(10)); //设置时间戳
+      console.log(day.setUTCDate(10)); //设置UTC时间
+      console.log(day.setUTCFullYear(2025)); //设置UTC年份
+      console.log(day.setUTCMonth(5)); //设置UTC月份
+      console.log(day.setUTCHours(10)); //设置UTC小时
+      console.log(day.setUTCMinutes(10)); //设置UTC分钟
+      console.log(day.setUTCSeconds(10)); //设置UTC秒
+      console.log(day.setUTCMilliseconds(10)); //设置UTC毫秒
+
+      let pattern1 = /at/g;
+      console.log(pattern1); // /at/g
+      let pattern2 = new RegExp(pattern1, "i");
+      console.log(pattern2); // /at/i
+
+      let s1 = "some text";
+      let s2 = s1.substring(2, 4);
+      console.log(s2); //me
+
+      let obj3 = new Object("some text");
+      console.log(obj3 instanceof String); //true
+      let obj4 = new Object(123);
+      console.log(obj4 instanceof Number); //true
+
+      //注意，使用new调用原始值包装类型的构造函数，与调用同名的转型函数并不一样。
+      console.log(typeof new String("some text")); //object
+      console.log(typeof String("some text")); //string
+      console.log(typeof new Number("123")); //object
+      console.log(typeof Number("123")); //number
+
+      console.log(new Boolean(false) && true); //true
+      console.log(false && true); //false
+      console.log(typeof new Boolean(false)); //Object
+      console.log(typeof false); //boolean
+      console.log(new Boolean(false) instanceof Boolean); //true
+      console.log(false instanceof Boolean); //false
+      console.log(false.valueOf()); //false
+      console.log(false.toString()); //false
+      console.log(true.toLocaleString()); //true
+
+      let num = 10;
+      console.log(num.toString()); //10
+      console.log(num.toLocaleString()); //10
+      //toFixed 函数 参数表示小数点后位数，返回固定长度。
+      console.log(num.toFixed(2)); //10.00
+      //toPrecision 函数 参数表示结果中数字的总位数，根据情况返回最合理的结果，可能是固定长度，可能是科学计数法。
+      //toPrecision 根据数值和精度选择调用toFixed()或者toExponential()。
+      console.log(num.toPrecision(3)); //10.0
+      //toExponential 科学计数法（指数计数法）参数表示小数点后保留的位数
+      console.log(num.toExponential(2)); //1.00e+1
+      console.log(num.valueOf()); //10
+      //注意多个浮点数值的数学计算不一定得到精确的结果。
+      let num1 = 0.1 + 0.2;
+      console.log(num1); //0.30000000000000004
+
+      console.log(typeof new Number("123")); //object
+      console.log(typeof Number("123")); //number
+      console.log(new Number("123") instanceof Number); //true
+      console.log(123 instanceof Number); //false
+
+      console.log(Number.isNaN("123")); //false
+      //isInteger 判断是否为整数
+      console.log(Number.isInteger("123")); //false
+      console.log(Number.isInteger(123)); //true
+      console.log(Number.isInteger(123.0)); //true
+      console.log(Number.isInteger(123.01)); //false
+      //isSafeInteger 判断是否为安全范围内的整数
+      console.log(Number.isSafeInteger(123)); //true
+    </script>
+  </body>
+</html>

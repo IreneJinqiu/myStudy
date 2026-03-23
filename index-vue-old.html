@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <!-- 使用导入映射表 (Import Maps) 来告诉浏览器如何定位到导入的 vue -->
+    <!-- 导入映射表是一个相对较新的浏览器功能。请确保使用其支持范围内的浏览器。请注意，只有 Safari 16.4 以上版本支持。 -->
+    <!-- "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js" -->
+    <script type="importmap">
+      {
+        "imports": {
+          "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js"
+        }
+      }
+    </script>
+    <style>
+      body {
+        /* body样式重写，覆盖common.css样式 */
+        overflow-y: hidden;
+      }
+      header.navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 20;
+        right: 0;
+        height: 3.6rem;
+        background-color: #fff;
+        box-sizing: border-box;
+        border-bottom: 1px solid #eaecef;
+        padding: 0.7rem 1.5rem;
+        line-height: 2.2rem;
+      }
+      /* 在CSS中，z-index 属性只对定位元素有效，也就是说只有当元素的 position 属性值为以下之一时才起作用：
+        relative
+        absolute
+        fixed
+        sticky
+
+      当元素的 position 属性为 static（这是元素的默认定位方式）时：
+      元素按照正常的文档流进行布局
+      z-index 属性会被忽略，即使设置了也不会产生任何效果
+      元素的堆叠顺序由其在文档流中的位置决定（后出现的元素会覆盖先出现的元素）
+
+      所以如果你想使用 z-index 来控制元素的层级关系，必须先将元素的 position 设置为非 static 的值。
+      */
+      div.sidebar-mask {
+        /* position: static 属性可防止 z-index 产生影响。不妨尝试将 position 设为除 static 之外的某个值。 */
+        z-index: 9;
+        width: 100vw;
+        height: 100vh;
+        display: none;
+      }
+      div.sidebar {
+        font-size: 15px;
+        background-color: #fff;
+        width: 20rem;
+        position: fixed;
+        z-index: 10;
+        margin: 0;
+        top: 3.6rem;
+        left: 0;
+        bottom: 0;
+        box-sizing: border-box;
+        border-right: 1px solid #eaecef;
+        overflow-x: hidden;
+        overflow-y: auto;
+        ul.sidebar-links {
+          padding: 10px 0;
+          li {
+            padding: 10px 0;
+          }
+          /* 后代节点选择器 */
+          & li:not(:first-child) {
+            border-top: 1px dashed #ccc;
+          }
+          /* 子代节点选择器 */
+          & > li:not(:first-child) {
+            border-top: #dcd6d6 solid 1px;
+          }
+
+          & > li > div.sidebar-group {
+            /* 一级标题样式 */
+            p.sidebar-heading {
+              width: 100%;
+              cursor: auto;
+              font-size: 1.1em;
+              font-weight: 700;
+              padding: 0 1.5rem;
+              margin-top: 0;
+              margin-bottom: 0.5rem;
+              cursor: pointer;
+              span {
+                display: block;
+                width: 90%;
+                white-space: nowrap; /* 防止文本换行 */
+                overflow: hidden; /* 隐藏超出容器的部分 */
+                text-overflow: ellipsis; /* 显示省略号来表示被截断的文本 */
+              }
+            }
+            /* 二级标题样式 */
+            ul.sidebar-group-items {
+              display: none;
+              li {
+                cursor: pointer;
+                div {
+                  white-space: nowrap; /* 防止文本换行 */
+                  overflow: hidden; /* 隐藏超出容器的部分 */
+                  text-overflow: ellipsis; /* 显示省略号来表示被截断的文本 */
+                }
+              }
+              li.active {
+                font-weight: bold;
+                color: red;
+              }
+            }
+          }
+        }
+        ul {
+          margin: 0;
+          list-style-type: none;
+        }
+      }
+      .open {
+        display: block !important;
+      }
+      .full {
+        width: 0 !important;
+        transition: width 0.5s ease-in-out;
+      }
+      div.page {
+        /* 确保iframe的父元素也具有100%的高度。如果父元素没有设置高度，那么iframe将无法撑开父元素的高度。 */
+        /* 头部固定导航的高度 */
+        margin-top: 3.6rem;
+        padding-left: 20rem;
+        height: 100%;
+        div.content {
+          height: 100%;
+          /* 设置iframe的最小高度，防止初始空白。 */
+          iframe {
+            width: 100%;
+            /* height: 100%; */
+            border: none;
+            /* min-height: 800px; */
+            /* z-index: 2; */
+          }
+        }
+      }
+      .fullPage {
+        padding-left: 0 !important;
+        transition: padding-left 0.5s ease-in-out;
+      }
+      /* 自定义tooltip样式 */
+      .custom-tooltip {
+        position: absolute;
+        background: rgba(0, 0, 0, 0.85);
+        color: white;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        z-index: 1000;
+        /* max-width: 400px; */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        transition: opacity 0.3s, transform 0.3s;
+        pointer-events: none;
+        transform: translateY(10px);
+      }
+
+      .custom-tooltip.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .custom-tooltip::after {
+        content: "";
+        position: absolute;
+        top: -6px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-width: 0 6px 6px 6px;
+        border-style: solid;
+        border-color: transparent transparent rgba(0, 0, 0, 0.85) transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 布局和样式参考： https://panjiachen.github.io/vue-element-admin-site/zh/guide/#%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84-->
+    <!-- 功能优化：因为标题过长被截取，添加鼠标悬浮显式全部标题的功能（title属性）。
+     title属性是全局属性，几乎可以用于所有HTML元素。然而，某些元素（如<html>、<head>、<title>、<meta>、<script>和<style>）虽然技术上支持title属性，但通常不会显示工具提示，因为它们的内容不会直接显示在页面上。 -->
+    <div id="app">
+      <div class="theme-container getting-started">
+        <header class="navbar">
+          <!-- 是否全屏（隐藏目录） -->
+          <button class="btn-primary" @click="toggleFullscreen()">⛶</button>
+          <span>&nbsp;&nbsp;木木的学习笔记</span>
+        </header>
+        <!-- <div class="sidebar-mask"></div> -->
+        <div class="sidebar full">
+          <ul class="sidebar-links">
+            <li v-for="catalogue in catalogueList">
+              <div class="sidebar-group first">
+                <p class="sidebar-heading" @click="toggleOpen($event)">
+                  <span :title="catalogue.first_level_catalogue">{{catalogue.first_level_catalogue}}</span>
+                </p>
+                <ul class="sidebar-group-items">
+                  <!-- 样式优化：自定义tooltip实现了更美观、更实用的title显示效果 -->
+                  <li v-for="item in catalogue.second_level_catalogue" :class="['catalogue',item.class]" @click="goPage(item.title,item.src)">
+                    <!-- 在模板中将 @mouseenter="handleMouseEnter" 改为 @mouseenter="handleMouseEnter($event)"，显式传递事件对象 -->
+                    <div :data-tooltip="item.title" @mouseenter="handleMouseEnter($event)" @mouseleave="handleMouseleave">{{item.title}}</div>
+                  </li>
+                </ul>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="page fullPage">
+          <div class="content">
+            <!-- 点击目录，js动态切换iframe中的src属性 -->
+            <iframe :src="iframe.src" :title="iframe.title" frameborder="0" title="notes" :height="iframe.height"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- vue3 -->
+    <script src="./js/vue.global.js"></script>
+    <script type="module">
+      import { createApp } from "vue";
+
+      createApp({
+        data() {
+          return {
+            tooltip: null, //title提示框
+            hasActive: false, //检测是否有激活的标题
+            //isFull: false, //是否全屏
+            //: false, //是否打开二级标题，默认关闭
+            catalogueList: [
+              {
+                first_level_catalogue: "开发中",
+                second_level_catalogue: [{ title: "智能冰箱管家", src: "./fridgeManager.html" }],
+              },
+              {
+                first_level_catalogue: "优质单页",
+                second_level_catalogue: [
+                  // .drawio文件本质上是XML格式，包含图表的结构和样式信息。
+                  { title: "中国历史文化长河", src: "./ChinaHistory.html" },
+                  { title: "draw.io 流程图", src: "./showDrawio.html" },
+                  { title: "IndexedDB开发示例：面向对象的方式", src: "./IndexedDBClass.html" },
+                  { title: "css样式的继承性", src: "./css_property.html" },
+                  { title: "console的使用", src: "./console.html" },
+                  { title: "使用<a>标签的 download 属性将 <canvas> 保存为 PNG 格式", src: "./a.html" },
+                ],
+              },
+              {
+                first_level_catalogue: "AI编码",
+                second_level_catalogue: [
+                  { title: "CSS Grid布局交互式教程", src: "./Grid.html" },
+                  { title: "判断浏览器是否支持Ajax", src: "./ajaxTest.html" },
+                  { title: "JavaScript 数组和字符串同名方法对比", src: "./sameName.html" },
+                  { title: "JavaScript 正则表达式方法全面对比", src: "./jsRegExp.html" },
+                  { title: "matchAll() vs match() 方法区别", src: "./match&matchAll.html" },
+                  { title: "JavaScript exec() 与 match() 方法对比", src: "./RegExpMatch.html" },
+                  { title: "JavaScript split() 方法正则表达式示例", src: "./RegExpSplit.html" },
+                  { title: "JavaScript中支持正则表达式的（字符串）方法总结", src: "./RegExpFn.html" },
+                  { title: "捕获组", src: "./captureGroup.html" },
+                  { title: "JavaScript正则表达式交互式指南（增强版）", src: "./RegExpS.html" },
+                  { title: "JavaScript正则表达式交互式指南", src: "./RegExp.html" },
+                  { title: "访问器方法与迭代方法详解", src: "./FD.html" },
+                  { title: "JavaScript数组sort()方法示例", src: "./sort.html" },
+                  { title: "JavaScript数组和字符串方法完整指南", src: "./JsArrStr.html" },
+                  { title: "HTML中支持title属性的标签及其优化显示", src: "./HTMLtitle.html" },
+                  { title: "JavaScript中 for in for of forEach 区别详解", src: "./JavaScriptFor.html" },
+                  { title: "在HTML中使用Vue", src: "./useVue.html" },
+                  { title: "CSS架构:如BEM方法论", src: "./cssBEM.html" },
+                  { title: "响应式设计 更多实用技巧", src: "./cssResponsive.html" },
+                  { title: "CSS变量和现代特性", src: "./cssVariate.html" },
+                  { title: "CSS Grid 网格布局", src: "./cssGrid.html" },
+                  { title: "CSS动画和过渡效果", src: "./cssAnimation.html" },
+                  { title: "CSS flex 示例", src: "./cssFlex.html" },
+                  { title: "CSS @media 屏幕分类常见媒体查询示例", src: "./cssMedia.html" },
+                  { title: "中国历史朝代及大事件展示", src: "./China.html" },
+                  { title: "在Web页面显示本地.drawio文件", src: "./drawio.html" },
+                  { title: "使用Draw.io Viewer和iframe显示本地.drawio文件", src: "./drawioView.html" },
+                  { title: "Streams API 的浏览器支持情况", src: "./Streams.html" },
+                  { title: "ReadableStream 详解", src: "./ReadableStream1.html" },
+                  { title: "处理大型响应：使用 ReadableStream 逐步读取响应体内容", src: "./ReadableStream.html" },
+                  { title: "双流技术", src: "./shuangliu.html" },
+                  { title: "询问用户是否同意使用cookie", src: "./getConsent.html" },
+                  { title: "简化版：询问用户是否同意使用cookie", src: "./getConsent2.html" },
+                  { title: "IndexedDB使用事务操作有以下几个重要原因和优势", src: "./IndexedDB2.html" },
+                ],
+              },
+              {
+                first_level_catalogue: "基础",
+                second_level_catalogue: [
+                  { title: "纸质笔记电子化", src: "./paper.html" },
+                  { title: "标签元素", src: "./form.html" },
+                  { title: "7个可以增强用户体验的属性", src: "./attribute.html" },
+                  { title: "css选择器", src: "./css_select.html" },
+                  { title: "css使用技巧总结", src: "./css_use.html" },
+                  { title: "css动画", src: "./animate.html" },
+                  { title: "Web的Flex弹性盒模型", src: "./other/web_flex.html" },
+                  { title: "DOM基本数据类型", src: "./dom_data_type.html" },
+                  { title: "DOM查找元素的方法总结", src: "./dom_search_element.html" },
+                  { title: "addEventListener", src: "./dom_addEventListener.html" },
+                  { title: "addEventListener 的主要优势", src: "./addEventListener.html" },
+                ],
+              },
+              {
+                first_level_catalogue: "JavaScript高级程序设计",
+                second_level_catalogue: [
+                  { title: "JavaScript的发展史", src: "./javascript_history.html" },
+                  { title: "apply bind call", src: "./bind.html" },
+                  { title: "变量和模板字面量标签函数", src: "./javascript_var.html" },
+                  { title: "符号Symbol", src: "./symbol.html" },
+                  { title: "循环", src: "./for.html" },
+                  { title: "JavaScript中如何获取脚本内容的cryptographic hash", src: "./cryptographic.html" },
+                  { title: "闭包", src: "./bibao.html" },
+                  { title: "call apply bind", src: "./apply.html" },
+                  { title: "Date", src: "./date.html" },
+                  { title: "字符串", src: "./str.html" },
+                  { title: "单例内置对象：Global", src: "./global.html" },
+                  { title: "数组", src: "./arr.html" },
+                  { title: "迭代器和生成器", src: "./ds.html" },
+                  { title: "对象", src: "./obj.html" },
+                  { title: "类", src: "./class.html" },
+                  { title: "代理与反射", src: "./proxy.html" },
+                  { title: "函数", src: "./function.html" },
+                  { title: "期约与异步函数", src: "./promise.html" },
+                  { title: "BOM", src: "./bom.html" },
+                  { title: "DOM", src: "./dom.html" },
+                  { title: "MutationObserver", src: "./MutationObserver.html" },
+                  { title: "事件", src: "./event.html" },
+                  { title: "表单", src: "./form-19.html" },
+                  { title: "JavaScript API", src: "./JavaScript_API.html" },
+                  { title: "错误处理与调试", src: "./error.html" },
+                  { title: "JSON", src: "./json.html" },
+                  { title: "URLSearchParams", src: "./URLSearchParams.html" },
+                  { title: "表单序列化示例", src: "./form_serialize.html" },
+                  { title: "7.2.2迭代器协议", src: "./Iterable.html" },
+                  { title: "20.9 Streams API", src: "./Streams1.html" },
+                  { title: "Beacon API", src: "./Beacon.html" },
+                  { title: "TextDecoder API", src: "./TextDecoder.html" },
+                  { title: "客户端存储", src: "./cookie.html" },
+                  { title: "IndexedDB数据存储结构", src: "./IndexedDB.html" },
+                  { title: "使用IndexedDB的一个完整示例", src: "./IndexedDB3.html" },
+                  { title: "26：模块", src: "./module.html" },
+                  { title: "27：工作者线程", class: "active", src: "./worker.html" },
+                ],
+              },
+              {
+                first_level_catalogue: "UNDO",
+                second_level_catalogue: [
+                  { title: "图表-电子病历", src: "./chartsEMR.html" },
+                  { title: "图表-运动记录", src: "./chartsSport.html" },
+                  { title: "scss语法", src: "./scss.html" },
+                ],
+              },
+            ],
+            iframe: {
+              title: "",
+              src: "",
+              height: "600px",
+              //this.catalogueList 可能在 iframe 初始化时还未被定义或加载完成。
+              //Vue 在初始化 data() 返回的对象时，并不会等待所有属性完全解析完毕，所以直接使用 this.catalogueList[0] 可能导致引用 undefined。
+              // title: this.catalogueList[0].second_level_catalogue[0].title,
+              // src: this.catalogueList[0].second_level_catalogue[0].src,
+            },
+          };
+        },
+        methods: {
+          //寻找是否有激活的标题
+          findActive() {
+            if (this.catalogueList.length > 0 && this.catalogueList[0].second_level_catalogue.length > 0) {
+              let f = this.catalogueList;
+              for (var i = 0; i < f.length; i++) {
+                let s = f[i].second_level_catalogue;
+                for (var j = 0; j < s.length; j++) {
+                  if (s[j].class == "active") {
+                    this.hasActive = true;
+                    this.iframe.title = s[j].title;
+                    this.iframe.src = s[j].src;
+                    return; //找到就返回,跳出当前函数
+                  }
+                }
+              }
+            }
+          },
+          //页面初始化
+          pageInit() {
+            this.findActive();
+            // 如果没有找到active项，则默认显示第一个
+
+            if (this.catalogueList.length > 0 && this.catalogueList[0].second_level_catalogue.length > 0 && !this.hasActive) {
+              let f = this.catalogueList[0].second_level_catalogue[0];
+              this.iframe.title = f.title;
+              this.iframe.src = f.src;
+            }
+          },
+          // 跳转页面
+          goPage(title, src) {
+            // 方法中的 `this` 指向当前活跃的组件实例
+            // `event` 是 DOM 原生事件 event.target.tagName
+            //重置所有目录样式
+            var catalogueNodeList = document.querySelectorAll("li.catalogue");
+            catalogueNodeList.forEach((element) => {
+              element.setAttribute("class", "catalogue");
+            });
+            //修改当前目录样式
+            event.target.className = "catalogue active";
+            this.iframe.title = title;
+            this.iframe.src = src;
+            this.setIframeHeight();
+            //清除浏览器控制台消息
+            console.clear();
+          },
+          setIframeHeight() {
+            //var iframe = document.getElementsByTagName("iframe")[0];
+            //iframe.contentWindow是HTML DOM中的一个属性，它返回由iframe元素生成的Window对象。
+            //通过这个属性，可以访问到iframe中加载的文档的Window对象，进而可以使用该对象提供的方法和属性来操作iframe内的内容。
+            //var iframeWin = iframe.contentWindow || iframe.contentDocument.parentWindow;
+            // console.log(iframeWin.document.documentElement.scrollHeight);
+            // console.log(iframeWin.document.body.clientHeight);
+            //scrollHeight：包含元素内容、内边距(padding)，但不包括边框(border)、滚动条及外边距(margin)。始终返回元素的完整内容高度，无论内容是否溢出或存在滚动条。scrollHeight 不准确 严重偏差
+            //clientHeight‌：仅返回可视区域高度（不含滚动条和边框）。
+            //‌offsetHeight‌：包含元素可见空间的总高度（含边框、滚动条，不含外边距）
+
+            //clientHeight == innerHeight
+            //innerHeight 是浏览器的可见高度
+            //undo 还需要优化 解决最开始内容足够显示的时候还有滚动条
+            this.iframe.height = Number(window.innerHeight - 52) + "px";
+            //console.log(`%ciframe_height = ${this.iframe.height}`, "color: red; font-size: 40px;");
+          },
+          handleMouseEnter(event) {
+            // 修复this上下文问题，event.target指向触发事件的DOM元素
+            const targetElement = event.target;
+            let dom = document;
+            // 创建自定义tooltip元素
+            this.tooltip = dom.createElement("div");
+            this.tooltip.className = "custom-tooltip";
+            dom.body.appendChild(this.tooltip);
+
+            let tooltipsEnabled = true; // 是否启用tooltip
+
+            if (!tooltipsEnabled) return; // tooltip禁用
+            //Uncaught TypeError: this.getAttribute is not a function
+            //在 Vue 方法中，this 指向的是 Vue 实例，而不是触发事件的 DOM 元素。
+            //this.tooltip.textContent = this.getAttribute("data-tooltip");
+            this.tooltip.textContent = targetElement.getAttribute("data-tooltip");
+            this.tooltip.classList.add("show");
+
+            // 定位tooltip
+            const rect = targetElement.getBoundingClientRect();
+            const tooltipRect = this.tooltip.getBoundingClientRect();
+
+            let top = rect.top - tooltipRect.height - 10;
+            let left = rect.left + rect.width / 2 - tooltipRect.width / 2;
+
+            // 确保tooltip不会超出屏幕
+            if (top < 10) top = rect.bottom + 10;
+            if (left < 10) left = 10;
+            if (left + tooltipRect.width > window.innerWidth - 10) {
+              left = window.innerWidth - tooltipRect.width - 10;
+            }
+
+            this.tooltip.style.top = `${top + window.scrollY}px`;
+            this.tooltip.style.left = `${left}px`;
+          },
+          handleMouseleave() {
+            //添加了对 this.tooltip 的检查，避免重复创建tooltip元素
+            if (this.tooltip) {
+              this.tooltip.classList.remove("show");
+            }
+          },
+          toggleFullscreen() {
+            //this.isFull = !this.isFull;
+            //将div.sidebar的宽度渐变为0，并使用CSS过渡效果。
+            //同步修改div.page 的样式，使其padding-left变为0。
+            let dom = document;
+            let sidebar = dom.querySelector("div.sidebar");
+            let page = dom.querySelector("div.page");
+            sidebar.classList.toggle("full");
+            page.classList.toggle("fullPage");
+            // if (this.isFull) {
+            //   // sidebar 是一个原生 DOM 元素，而 addClass 是 jQuery 方法，原生 DOM 元素没有这个方法。
+            //   //sidebar.addClass("full");
+            //   sidebar.classList.add("full");
+            //   page.classList.add("fullPage");
+            // } else {
+            //   //sidebar.removeClass("full");
+            //   sidebar.classList.remove("full");
+            //   page.classList.remove("fullPage");
+            // }
+          },
+          //二级标题默认收缩，点击展开
+          toggleOpen(event) {
+            if (event) {
+              //this.isOpen = !this.isOpen;
+              //const targetElement = event.target;
+              //target 属性返回触发事件的元素。
+              //currentTarget 属性返回绑定事件的元素。
+              const targetElement = event.currentTarget;
+              //获取targetElement的兄弟节点ul.sidebar-group-items
+              //targetElement 是一个原生 DOM 元素，而 siblings() 不是原生 DOM 元素的方法。这是 jQuery 的方法
+              //const u = targetElement.siblings("ul.sidebar-group-items")[0];
+              //使用 element.parentElement.children 获取父元素的所有子元素，然后排除当前元素
+              //使用 element.previousElementSibling 和 element.nextElementSibling 分别获取前一个和后一个兄弟元素
+              //const u = targetElement.nextElementSibling("ul.sidebar-group-items");
+              const u = targetElement.nextElementSibling;
+              u.classList.toggle("open");
+              //ul.sidebar-group-items 隐藏 display: none;
+              // if (this.isOpen) {
+              //   u.style.display = "block";
+              //   this.isOpen = false;
+              // } else {
+              //   u.style.display = "none";
+              //   this.isOpen = true;
+              // }
+            } else {
+              //获取所有的ul.sidebar-group-items
+              let dom = document;
+              let uList = dom.querySelectorAll("ul.sidebar-group-items");
+              uList.forEach((u) => {
+                u.classList.toggle("open");
+              });
+            }
+          },
+          keepAllOpen() {
+            //如果是大屏幕,则保持导航展开，所有二级标题展开
+            if (window.innerWidth > 1700) {
+              this.toggleFullscreen();
+              this.toggleOpen();
+            }
+          },
+        },
+        mounted() {
+          this.pageInit();
+          this.setIframeHeight();
+          window.addEventListener("resize", () => {
+            //iframe高度不更新
+            this.setIframeHeight();
+            //刷新页面 不保留当前页
+            //window.location.reload();
+            this.keepAllOpen();
+          });
+          window.addEventListener("load", () => {
+            this.keepAllOpen();
+          });
+        },
+      }).mount("#app");
+
+      window.onerror = function (message, source, lineno, colno, error) {
+        console.warn("Global error caught:", message, error);
+        return true; // 阻止默认处理
+      };
+
+      //DeepL（网页翻译）扩展程序导致的错误
+      //Unchecked runtime.lastError: The message port closed before a response was received.
+      //一个常见的 Chrome 扩展相关 的警告信息。
+      //浏览器扩展（如 Vue Devtools、React Devtools、广告拦截插件等）向页面发送消息，但页面未正确响应或连接提前关闭。
+      //页面加载过程中刷新或跳转太快，导致扩展的消息通道被关闭而无法完成响应。
+
+      //iframe.height设置不生效，考虑样式（优先级）覆盖，删除iframe在css中设置的样式：height:100%;min-height: 800px;
+      // iframe.height是元素样式，element.style是元素样式对象，element.style.height是元素样式属性
+      //元素样式优先级低于css样式，高于浏览器样式，高于内联样式。
+      //当同一元素被多个同源规则匹配时，通过特异性（Specificity）决定优先级，计算规则为：‌内联样式 > ID选择器 > 类/属性/伪类选择器 > 元素/伪元素选择器‌
+
+      //动态设置iframe高度不生效
+      //监听iframe的load事件可以通过JavaScript实现，主要用于在iframe内容完全加载后执行特定操作。
+      // iframe.addEventListener("load", function () {
+      //   console.log("Iframe has loaded");
+      // });
+
+      // // 自定义tooltip实现了更美观、更实用的title显示效果。
+      // let dom = document;
+      // dom.addEventListener("DOMContentLoaded", function () {
+      //   // 创建自定义tooltip元素
+      //   const tooltip = dom.createElement("div");
+      //   tooltip.className = "custom-tooltip";
+      //   dom.body.appendChild(tooltip);
+
+      //   // 获取所有具有data-tooltip属性的元素
+      //   const tooltipElements = dom.querySelectorAll("[data-tooltip]");
+      //   let tooltipsEnabled = true;
+
+      //   // 为每个元素添加事件监听器
+      //   tooltipElements.forEach((element) => {
+      //     element.addEventListener("mouseenter", function (e) {
+      //       if (!tooltipsEnabled) return;
+
+      //       tooltip.textContent = this.getAttribute("data-tooltip");
+      //       tooltip.classList.add("show");
+
+      //       // 定位tooltip
+      //       const rect = this.getBoundingClientRect();
+      //       const tooltipRect = tooltip.getBoundingClientRect();
+
+      //       let top = rect.top - tooltipRect.height - 10;
+      //       let left = rect.left + rect.width / 2 - tooltipRect.width / 2;
+
+      //       // 确保tooltip不会超出屏幕
+      //       if (top < 10) top = rect.bottom + 10;
+      //       if (left < 10) left = 10;
+      //       if (left + tooltipRect.width > window.innerWidth - 10) {
+      //         left = window.innerWidth - tooltipRect.width - 10;
+      //       }
+
+      //       tooltip.style.top = `${top + window.scrollY}px`;
+      //       tooltip.style.left = `${left}px`;
+      //     });
+
+      //     element.addEventListener("mouseleave", function () {
+      //       tooltip.classList.remove("show");
+      //     });
+      //   });
+      // });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div><p>test</p></div>
+    </div>
+    <script>
+      // try {
+      //   // 可能抛出错误的代码
+      //   JSON.parse("invalid json");
+      // } catch (error) {
+      //   if (error instanceof SyntaxError) {
+      //     console.log("语法错误:", error.message);
+      //   } else if (error instanceof TypeError) {
+      //     console.log("类型错误:", error.message);
+      //   } else {
+      //     console.log("其他错误:", error.message);
+      //   }
+      // } finally {
+      //   console.log("始终执行清理工作");
+      // }
+
+      // async function fetchData() {
+      //   try {
+      //     let response = await fetch("https://api.example.com/data");
+      //     if (!response.ok) {
+      //       throw new Error(`HTTP error! status: ${response.status}`);
+      //     }
+      //     let data = await response.json();
+      //     return data;
+      //   } catch (error) {
+      //     console.error("获取数据失败:", error.message);
+      //     return null;
+      //   }
+      // }
+
+      //修改样式表中的样式
+      function modifyCSS() {
+        var sheet = document.styleSheets[0];
+        var rules = sheet.cssRules || sheet.rules; //CSSRuleList
+        for (var i = 0; i < rules.length; i++) {
+          //selectorText 属性返回该规则所应用的选择器。
+          if (rules[i].selectorText === "p") {
+            rules[i].style.color = "red";
+          }
+        }
+      }
+      //修改内联样式
+      function modifyStyle() {
+        var p = document.getElementsByTagName("p")[0];
+        p.style.color = "red";
+        //style 属性表示元素的内联样式
+        p.style.cssText = "color:red;font-size:20px;";
+        p.style.fontSize = "20px";
+        //属性名称使用驼峰命名法，有横线的属性名称需要去掉横线并将后面的字母大写，如 font-size 变为 fontSize z-index 变为 zIndex
+        //属性值都是字符串类型，如果属性值是数字且单位是 px，可以省略单位，如 p.style.width = "100px" 可以写成 p.style.width = 100;赋值时加单位，拼接字符串+"px"。
+        //获取计算样式
+        //getComputedStyle 方法返回一个包含元素所有计算样式的对象
+        //参数1：元素对象，参数2：伪类选择器，参数3：样式属性名称
+        var style = window.getComputedStyle(p, null);
+        console.log(style.color); //获取颜色属性值
+      }
+
+      // 注意：频繁使用 Object.setPrototypeOf() 可能影响性能
+      const obj = {};
+      const proto = {
+        method() {
+          return "hello";
+        },
+      };
+      // 这样做可能较慢
+      Object.setPrototypeOf(obj, proto);
+      // 更好的方式是在创建对象时设置原型
+      //Object.create(proto, propertiesObject);
+      // propertiesObject（可选）: 一个定义新对象属性的对象，类似于 Object.defineProperties() 的第二个参数
+      //Object.create(proto) 创建一个新对象，并将传入的 proto 参数作为新对象的原型
+      //Object.assign(obj, proto) 是将 proto 对象的自有属性复制到 obj 对象中
+      //这两种方法虽然都能建立对象间的关系，但原理和效果完全不同。Object.create() 建立的是原型链关系，而 Object.assign() 是属性复制操作。
+      const betterObj = Object.create(proto);
+      // 或者使用 Object.assign() 来复制方法而不是改变原型链
+      //Object.assign() 是 JavaScript 中的一个方法，用于将一个或多个源对象（source objects）的所有可枚举属性复制到目标对象（target object）中，并返回修改后的目标对象。
+      //Object.assign(target, ...sources);sources: 源对象列表，这些对象的属性将会被复制到目标对象中。
+
+      //遍历节点树，依次输出指定父节点下的所有子节点。
+      function traverseNodes(node) {
+        console.log(node.nodeName);
+        node = node.firstChild;
+        while (node) {
+          traverseNodes(node);
+          // 获取下一个兄弟节点
+          node = node.nextSibling;
+        }
+      }
+      //traverseNodes(document.body);
+
+      // 遍历API
+      // Node Iterator 按照深度优先算法，遍历指定父节点下的所有子节点。
+      // 优点：不用递归，效率更高。
+      // 缺点：每次只能跳到下一个节点，需循环反复调用。
+      function traverseWithNodeIterator(parent) {
+        //createNodeIterator 方法创建一个 NodeIterator 对象，用于遍历指定节点及其子节点。
+        //参数：parent 表示要遍历的父节点。
+        //NodeFilter 是一个接口，定义了用于过滤节点的常量和方法。
+        //NodeFilter.SHOW_ALL 表示显示所有节点。
+        //null 表示没有过滤器。
+        var nodeIterator = document.createNodeIterator(parent, NodeFilter.SHOW_ALL, null);
+        var currentNode; //当前节点
+        // 使用 nextNode() 方法遍历节点
+        //判断当前节点是否为 null，为 null 表示已遍历完所有节点
+        while ((currentNode = nodeIterator.nextNode())) {
+          console.log(currentNode.nodeName); //输出节点名称
+        }
+      }
+      //traverseWithNodeIterator(document.body);
+
+      // function traverseWithNodeIterator(parent) {
+      //   var nodeIterator = document.createNodeIterator(parent, NodeFilter.SHOW_ALL, null);
+      //   var currentNode = nodeIterator.nextNode(); //当前节点
+      //   while (currentNode) {
+      //     console.log(currentNode.nodeName); //输出节点名称
+      //     currentNode = nodeIterator.nextNode(); // 移动到下一个节点
+      //   }
+      // }
+      //traverseWithNodeIterator(document.body);
+
+      //使用treeWalker遍历节点树
+      function traverseWithTreeWalker(parent) {
+        var treeWalker = document.createTreeWalker(parent, NodeFilter.SHOW_ALL, null);
+        var currentNode = treeWalker.currentNode; //获取当前节点 此时 currentNode 是根节点
+        while (currentNode) {
+          console.log(currentNode.nodeName);
+          currentNode = treeWalker.nextNode();
+        }
+      }
+
+      traverseWithTreeWalker(document.body);
+      function traverseWithTreeWalker(parent) {
+        //createTreeWalker 方法创建一个 TreeWalker 对象，用于遍历指定节点及其子节点。
+        //参数：parent 表示要遍历的父节点。
+        //NodeFilter 是一个接口，定义了用于过滤节点的常量和方法。
+        //NodeFilter.SHOW_ALL 表示显示所有节点。
+        //null 表示没有过滤器。
+        var treeWalker = document.createTreeWalker(parent, NodeFilter.SHOW_ALL, null);
+        var currentNode = treeWalker.currentNode; //当前节点，初始为父节点
+        //当 treeWalker.nextNode() 第一次被调用时，它会返回根节点的第一个子节点（如果存在的话），而不是根节点本身。
+        do {
+          //这样可以确保根节点也被处理
+          console.log(currentNode.nodeName); //输出节点名称
+        } while ((currentNode = treeWalker.nextNode())); // 移动到下一个节点
+      }
+      traverseWithTreeWalker(document.body);
+
+      //DOM添加
+      //创建一个新元素
+      var newElement = document.createElement("div");
+      //添加属性
+      newElement.id = "newElement";
+      newElement.className = "newElement";
+      newElement.textContent = "This is a new element";
+      //将新元素添加到文档中
+      document.body.appendChild(newElement);
+      // document.body.insertBefore(newElement, document.body.firstChild);
+      // document.body.replaceChild(newElement, document.getElementsByTagName("p")[0]);
+
+      // 文档片段
+      // 内存中临时保存平级子节点的虚拟节点
+
+      // 只要添加多个平级子元素时，都要先将子元素加入文档片段
+      // 再将文档片段整体挂到DOM树
+
+      // 创建文档片段
+      var fragment = document.createDocumentFragment();
+      //添加多个子元素到文档片段
+      fragment.appendChild(newElement);
+      //将文档片段添加到文档中
+      document.body.appendChild(fragment);
+      //删除节点
+      fragment.removeChild(newElement);
+      //自我删除
+      newElement.parentNode.removeChild(newElement);
+
+      //Image
+      var img = new Image();
+      img.src = "https://www.baidu.com/img/bd_logo1.png";
+
+      //option 表示select元素下的一个option对象
+      //new Option() 参数：text, value, defaultSelected, selected
+      //text: 选项的文本内容
+      //value: 选项的值
+      //defaultSelected: 默认选中
+      //selected: 选中
+      var option = new Option("option", "value");
+      //创建 select
+      var select = document.createElement("select");
+      //select.appendChild(option);
+      select.add(option);
+
+      //table
+      //创建 table
+      var table = document.createElement("table");
+      //创建thead
+      var thead = document.createTHead();
+      //添加tr
+      var tr = thead.insertRow(); //省略参数i，默认添加到最后
+      //删除tr
+      thead.deleteRow(0); //删除第一行。省略参数i，默认删除第一行
+      //获取所有tr
+      var trs = thead.rows;
+      //创建tbody
+      var tbody = document.createTBody();
+      //创建tFoot
+      var tfoot = document.createTFoot();
+      //将thead、tbody、tfoot添加到table中
+      table.appendChild(thead);
+      table.appendChild(tbody);
+      table.appendChild(tfoot);
+      //创建行
+      var row = table.insertRow(0); //插入第一行
+      //创建列 只能添加td，不能添加th
+      var cell1 = row.insertCell(0); //插入第一列
+      //删除列
+      row.deleteCell(0); //删除第一列
+      //所有列
+      var cells = row.cells;
+
+      //删除
+      table.deleteRow(0); //删除第一行
+      table.deleteCell(0); //删除第一列
+      table.deleteTHead(); //删除thead
+      table.deleteTFoot(); //删除tfoot
+      table.deleteTBody(); //删除tbody
+      table.deleteCaption(); //删除caption
+      table.remove(); //删除table元素
+      //获取表格 thead
+      table.tHead;
+      //获取表格 tfoot
+      table.tFoot;
+      //获取表格 tbody
+      table.tBodies[i];
+
+      //table（i相对于整个表中的位置）
+      //没有行分组tbody时使用
+      var row = table.insertRow(i); //在第i行位置插入行
+      table.deleteRow(i); //删除第i行
+      table.rows[i]; //获取第i行
+      table.rows.length; //获取表格的行数
+      row.rowIndex; //获取行在表格中的位置
+      row.sectionRowIndex; //获取行在所属行分组中的位置
+
+      //获取页面滚动过的距离
+      window.onscroll = function () {
+        var scrollTop = document.documentElement.scrollTop || window.pageYOffset || document.body.scrollTop;
+        console.log(scrollTop);
+      };
+
+      //窗口定位
+      window.scrollTo(x, y); //滚动到指定位置
+      window.scrollBy(dx, dy); //滚动指定偏移量
+      window.moveTo(x, y); //浏览器窗口移动到指定位置
+      window.moveBy(dx, dy); //浏览器窗口移动指定距离
+      window.resizeTo(width, height); //调整浏览器窗口到指定大小
+      window.resizeBy(dw, dh); //调整浏览器窗口的大小
+
+      //screenLeft
+      window.screenLeft; //浏览器相对于屏幕左侧的像素值
+      window.screenX; //同上，兼容Firefox
+      window.screenTop; //浏览器相对于屏幕顶部的像素值
+      window.screenY; //同上，兼容Firefox
+
+      //获取窗口大小
+      window.innerWidth; //可视区域宽度
+      window.innerHeight; //可视区域高度
+      document.documentElement.clientWidth; //可视区域宽度
+      document.documentElement.clientHeight; // 可视区域高度
+      document.body.clientWidth; //兼容IE
+      document.body.clientHeight; //兼容IE
+      window.screen.width; //屏幕宽度
+      window.screen.height; //屏幕高度
+      window.screen.availWidth; //可用屏幕宽度，不含任务栏
+      window.screen.availHeight; //可用屏幕高度，不含任务栏
+
+      //事件发生时的鼠标位置
+      event.clientX || event.x; //相对于可视区域左上角的X坐标
+      event.clientY || event.y; //相对于可视区域左上角的Y坐标
+      event.screenX; //相对于屏幕左上角的X坐标
+      event.screenY; //相对于屏幕左上角的Y坐标
+      event.pageX; //相对于整个文档左上角的X坐标
+      event.pageY; //相对于整个文档左上角的Y坐标
+      event.offsetX; //相对于目标元素左上角的X坐标
+      event.offsetY; //相对于目标元素左上角的Y坐标
+
+      //启动定时器
+      var timerId = setTimeout(function () {
+        console.log("定时器到期执行的代码");
+      }, 2000); //2秒后执行一次
+      //停止定时器
+      clearTimeout(timerId);
+
+      //一次性定时器
+      //setTimeout 方法用于在指定的延迟时间后执行一个函数或一段代码。需要传入两个参数：要执行的函数和延迟的时间（以毫秒为单位）。
+      var timerId = setTimeout(function () {
+        console.log("定时器到期执行的代码");
+      }, 2000);
+      //停止定时器
+      clearTimeout(timerId);
+      timerId = null;
+
+      //setTimeout是否需要clearTimeout以及其必要性
+      //最佳实践
+      // 保存定时器 ID：如果你有可能需要取消定时器，务必保存 setTimeout 返回的 ID
+      // 及时清理：在组件销毁、页面跳转或条件改变时清理定时器
+      // 避免内存泄漏：特别是在 SPA（单页应用）中，未清理的定时器可能导致内存泄漏
+      // 防抖操作：在处理用户输入等场景时，使用 clearTimeout + setTimeout 实现防抖
+      // 总结
+      // 虽然不是所有的 setTimeout 都需要 clearTimeout，但在以下情况强烈建议使用：
+
+      // 可能被用户行为中断的操作
+      // 组件或页面可能被销毁的场景
+      // 需要重新调度的定时任务
+      // 需要防止内存泄漏的应用
+      // 良好的编程习惯是：如果存在任何取消或重新调度定时任务的可能性，就应该使用 clearTimeout。
+
+      //修改事件触发的顺序
+      //addEventListener()
+      // 第三个参数 useCapture 用于指定事件的触发阶段。
+      // 默认为 false 表示事件冒泡阶段触发
+      // true 表示事件捕获阶段触发
+      window.addEventListener("scroll", function () {
+        console.log("scroll");
+      });
+
+      //跨浏览器事件处理程序
+      var eventUtil = {
+        addEvent: function (element, type, handler) {
+          if (element.addEventListener) {
+            element.addEventListener(type, handler, false);
+          } else if (element.attachEvent) {
+            element.attachEvent("on" + type, handler);
+          } else {
+            element["on" + type] = handler;
+          }
+        },
+      };
+      eventUtil.addEvent(window, "scroll", function () {
+        console.log("scroll event");
+      });
+
+      //onmousemove
+      document.body.onmousemove = function (event) {
+        event = event || window.event; //兼容IE
+        var x = event.clientX || event.x; //兼容IE
+        var y = event.clientY || event.y; //兼容IE
+        console.log("鼠标位置：(" + x + ", " + y + ")");
+      };
+    </script>
+  </body>
+</html>

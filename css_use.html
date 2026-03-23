@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>css使用技巧总结</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      article p {
+        margin: 10px 0;
+      }
+
+      article p.test {
+        border: 1px solid #ccc;
+        padding: 10px 4px;
+        text-indent: 2rem;
+        color: #999;
+      }
+      /* 当 opacity 属性的值应用于某个元素上时，是把这个元素（包括它的内容）当成一个整体看待，即使这个值没有被子元素继承。因此，一个元素和它包含的子元素都会具有和元素背景相同的透明度，哪怕这个元素和它的子元素有不同的 opacity 属性值。 */
+      div.article > p {
+        opacity: 0.3;
+        /* opacity属性值是一个 0.0 到 1.0 范围内的数字值，这个数值既包含也代表通道的透明度，也就是 alpha 通道的值。任何一个溢出这个取值区间的值，尽管有效，但会被解析为在取值范围内最靠近它的值。 */
+        /* Alpha 通道指定 <color> 的透明度。颜色以数字形式表示，每个数字代表颜色的一个分量的强度或强度级别。这些分量被称为通道。 */
+        filter: alpha(opacity=30);
+        /* border: 1px solid transparent; */
+        background-color: transparent;
+      }
+
+      div.article > p:hover {
+        /* progress进度加载圆圈 */
+        /* cursor: progress; */
+        background-color: blue;
+        transition: background-color 1s ease;
+      }
+      div.testBorder {
+        color: white;
+        text-align: center;
+        width: 100px;
+        height: 100px;
+        line-height: 100px;
+        border: 1px solid #ccc;
+        border-top-left-radius: 10%;
+        background-color: #999;
+      }
+      div.show-box > ul > li {
+        width: 300px;
+        height: 120px;
+        line-height: 120px;
+        font-size: 1.5rem;
+        /* 不能居中 */
+        /* text-align: center; */
+        box-sizing: content-box;
+        background: url("img/bg1.jpg") no-repeat;
+        background-color: antiquewhite;
+        transition: background 0.3s linear;
+        margin: 20px 0;
+        list-style-type: none;
+      }
+      div.show-box > ul > li:hover {
+        background: -10px 0;
+      }
+      div.news {
+        width: 100%;
+        box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3);
+      }
+      div.news > div {
+        padding: 20px;
+        display: inline-block;
+        box-sizing: border-box;
+        width: 20%;
+        margin: 20px;
+        height: 400px;
+        background: url("img/tiger.jpeg") no-repeat;
+        color: wheat;
+        position: relative;
+      }
+      div.cover {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 65%;
+        height: 100%;
+        /* background-color: rgba(); */
+        background: #f7f7f7;
+        opacity: 0.7;
+        transition: background 0.3s linear;
+      }
+      div.cover:hover {
+        background: transparent;
+      }
+      ul.mySelect > li ul {
+        height: 0;
+        transition: height 0.3s linear;
+      }
+      ul.mySelect > li:hover ul {
+        height: 120px;
+      }
+      div.testMargin {
+        background-color: #999;
+        border: 4px solid greenyellow;
+      }
+      div.testMargin > div {
+        border: 1px solid red;
+      }
+      div.testMargin > div:first-child {
+        margin-top: 20px;
+      }
+      div.testMargin > div:nth-child(2) {
+        /* margin: 40px 0; */
+      }
+      div.testMargin > div:last-child {
+        margin-bottom: 20px;
+      }
+      .box {
+        width: 100px;
+        height: 100px;
+        background-color: lightblue;
+        transition: width 1s ease-in-out;
+      }
+      .box:hover {
+        width: 200px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>css使用技巧总结</h1>
+      <div>
+        <h2>下拉菜单</h2>
+        <div>
+          <ul class="mySelect">
+            <li>
+              一级选项001
+              <ul>
+                <li>二级选项1</li>
+                <li>二级选项2</li>
+                <li>二级选项3</li>
+              </ul>
+            </li>
+            <li>
+              一级选项002
+              <ul>
+                <li>二级选项1</li>
+                <li>二级选项2</li>
+                <li>二级选项3</li>
+              </ul>
+            </li>
+            <li>
+              一级选项003
+              <ul>
+                <li>二级选项1</li>
+                <li>二级选项2</li>
+                <li>二级选项3</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <article>
+        <p>在html中,没有设置宽度的话默认auto（默认值auto，浏览器可计算出实际的宽度。）,没有设置高度的话（默认auto，浏览器会计算出实际的高度。）,只能由内容撑开。元素高度百分比需要向上遍历父标签要找到一个定值高度才能起作用，如果中途有个height为auto或是没有设置height属性，则高度百分比不起作用。</p>
+        <p class="test">应用：层层设置宽高100%，撑满屏幕。</p>
+      </article>
+      <div class="article">
+        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Corrupti tempora architecto mollitia dolorum incidunt. Libero asperiores, iusto, quod enim pariatur dolorem voluptas voluptatum minima sequi rem laudantium ea quo impedit.</p>
+      </div>
+      <div class="testBorder">testBorder</div>
+      <div class="show-box">
+        <ul>
+          <li>黄河远上白云间</li>
+          <li>一片孤城万仞山</li>
+          <li>羌笛何须怨杨柳</li>
+          <li>春风不度玉门关</li>
+        </ul>
+      </div>
+      <div>遮罩层，半透明图片（0.7）宽度45%，遮住图像一部分。</div>
+      <div class="news">
+        <div>
+          <div class="cover"></div>
+          <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit. Nihil, asperiores culpa velit quo sequi aut doloribus optio ipsam autem ab voluptatum repellendus ad similique dolorum et, ea architecto unde consequuntur.</p>
+        </div>
+        <div>
+          <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit. Nihil, asperiores culpa velit quo sequi aut doloribus optio ipsam autem ab voluptatum repellendus ad similique dolorum et, ea architecto unde consequuntur.</p>
+        </div>
+        <div>
+          <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit. Nihil, asperiores culpa velit quo sequi aut doloribus optio ipsam autem ab voluptatum repellendus ad similique dolorum et, ea architecto unde consequuntur.</p>
+        </div>
+        <div>
+          <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit. Nihil, asperiores culpa velit quo sequi aut doloribus optio ipsam autem ab voluptatum repellendus ad similique dolorum et, ea architecto unde consequuntur.</p>
+        </div>
+      </div>
+      <div>
+        <h2>外边距溢出</h2>
+        <p>父元素无边框且设置的是第一个子元素或最后一个子元素的上外边距时，效果会作用在父元素上。</p>
+        <div class="testMargin">
+          <div>testDiv1</div>
+          <div>testDiv2</div>
+          <div>testDiv3</div>
+        </div>
+      </div>
+      <div>Lorem ipsum dolor sit, amet consectetur adipisicing elit. Ea rerum recusandae culpa eos molestias sunt voluptatum modi dolore facilis distinctio quia aliquid sequi possimus deleniti reiciendis, ipsam ipsa quo ullam?</div>
+    </div>
+    <script>
+      console.log("王".charCodeAt().toString(2)); //111001110001011
+    </script>
+  </body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      legend {
+        background-color: #000;
+        color: #fff;
+        padding: 3px 6px;
+      }
+
+      input {
+        margin: 0.4rem;
+      }
+      table {
+        /* table-layout: auto;
+        width: 100%; */
+        table-layout: fixed;
+        width: 400px;
+        border: 1px solid #000;
+        background-color: antiquewhite;
+        /* 标题位置 */
+        caption-side: top;
+        /* 边框合并 */
+        border-collapse: collapse;
+        /* border-spacing 在 border-collapse 设置为 collapse 时将无效。 */
+        /* border-spacing: 10px; */
+        tr {
+          border: 1px solid #000;
+          td {
+            border: 1px solid #000;
+            padding: 2em;
+          }
+          th {
+            border: 1px solid #000;
+            padding: 2em;
+          }
+        }
+      }
+
+      table.table2 {
+        border-collapse: collapse;
+        border: 2px solid rgb(140 140 140);
+        font-family: sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+
+        .batman {
+          background-color: #d7d9f2;
+        }
+
+        .flash {
+          background-color: #ffe8d4;
+        }
+
+        caption {
+          caption-side: bottom;
+          padding: 10px;
+        }
+
+        th,
+        td {
+          border: 1px solid rgb(160 160 160);
+          padding: 8px 6px;
+        }
+
+        td {
+          text-align: center;
+        }
+      }
+      /* 按钮示例 */
+      /* 属性选择器 */
+      [role="button"] {
+        padding: 2px;
+        background-color: navy;
+        color: white;
+        cursor: default;
+      }
+      [role="button"]:hover,
+      [role="button"]:focus,
+      [role="button"]:active {
+        background-color: white;
+        color: navy;
+      }
+      /* ul {
+        list-style: none;
+        list-style-position: inside;
+        list-style-image: url();
+      } */
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>标签元素</h1>
+      <h2>有序列表</h2>
+      <ol type="A" start="3">
+        <li>有序列表</li>
+        <li>有序列表</li>
+        <li>有序列表</li>
+        <li>有序列表</li>
+        <li>有序列表</li>
+      </ol>
+      <h2>无序列表</h2>
+      <ul type="circle">
+        <li>无序列表</li>
+        <li>无序列表</li>
+        <li>无序列表</li>
+        <li>无序列表</li>
+        <li>无序列表</li>
+      </ul>
+      <h2>dl</h2>
+      <dl>
+        <dt>title</dt>
+        <dd>description</dd>
+        <dt>title</dt>
+        <dd>description</dd>
+        <dt>title</dt>
+        <dd>description</dd>
+      </dl>
+      <div>
+        <h2>表单分组fieldset</h2>
+        <p>
+          fieldset 元素将一个 HTML 表单的一部分组成一组，内置了一个 legend>元素作为 fieldset 的标题。这个元素有几个属性，最值得注意的是 form，其可以包含同一页面的 form 元素的 id，以使 fieldset>成为这个 form 的一部分，即使 fieldset 不在其内。还有 disabled 属性，可将
+          fieldset>及其所有内容设置为不可用。
+        </p>
+        <form>
+          <fieldset>
+            <legend>Choose your favorite monster</legend>
+
+            <input type="radio" id="kraken" name="monster" value="K" />
+            <label for="kraken">Kraken</label>
+            <br />
+
+            <input type="radio" id="sasquatch" name="monster" value="S" />
+            <label for="sasquatch">Sasquatch</label>
+            <br />
+
+            <input type="radio" id="mothman" name="monster" value="M" />
+            <label for="mothman">Mothman</label>
+          </fieldset>
+          <fieldset>
+            <legend>测试input</legend>
+            <label for="color">color</label>
+            <input type="color" name="color" value="#000000" />
+            <br />
+            <label for="email">email</label>
+            <input type="email" name="email" value="" />
+            <br />
+            <input type="image" name="image" src="./img/btn.png" />
+            <br />
+            <input type="date" name="date" value="" />
+            <br />
+            <input type="datetime" name="datetime" value="" />
+            <br />
+            <input type="datetime-local" name="datetime-local" value="" />
+            <br />
+            <input type="month" name="month" value="" />
+            <br />
+            <input type="week" name="week" value="" />
+            <br />
+            <input type="time" name="time" value="" />
+            <br />
+            <input type="number" name="number" value="" />
+            <br />
+            <input type="password" name="password" value="" />
+            <br />
+            <input type="range" name="range" value="" />
+            <br />
+            <input type="reset" name="reset" value="" />
+            <br />
+            <input type="search" name="search" value="" />
+            <br />
+            <input type="tel" name="tel" value="" />
+            <br />
+            <input type="text" name="text" value="" />
+            <br />
+            <input type="url" name="url" value="" />
+          </fieldset>
+          <textarea name="myTxt" id="myTxt" rows="10" cols="30"></textarea>
+          <br />
+          <!-- size	number	规定下拉列表中可见选项的数目。 -->
+          <select name="mySelect" id="mySelect" multiple size="1">
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+          <fieldset>
+            <legend>Select a maintenance drone:</legend>
+
+            <div>
+              <input type="radio" id="huey" name="drone" value="huey" checked />
+              <label for="huey">Huey</label>
+            </div>
+
+            <div>
+              <input type="radio" id="dewey" name="drone" value="dewey" />
+              <label for="dewey">Dewey</label>
+            </div>
+
+            <div>
+              <input type="radio" id="louie" name="drone" value="louie" />
+              <label for="louie">Louie</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Choose your monster's features:</legend>
+
+            <div>
+              <input type="checkbox" id="scales" name="scales" checked />
+              <label for="scales">Scales</label>
+            </div>
+
+            <div>
+              <input type="checkbox" id="horns" name="horns" />
+              <label for="horns">Horns</label>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+      <div>
+        <h2>描述列表元素dl</h2>
+        <dl>
+          <dt>Name</dt>
+          <dd>Godzilla</dd>
+          <dt>Born</dt>
+          <dd>1952</dd>
+          <dt>Birthplace</dt>
+          <dd>Japan</dd>
+          <dt>Color</dt>
+          <dd>Green</dd>
+        </dl>
+      </div>
+      <div>
+        <dl>
+          <dt>Firefox</dt>
+          <dd>A free, open source, cross-platform, graphical web browser developed by the Mozilla Corporation and hundreds of volunteers.</dd>
+          <dd>The Red Panda also known as the Lesser Panda, Wah, Bear Cat or Firefox, is a mostly herbivorous mammal, slightly larger than a domestic cat (60 cm long).</dd>
+
+          <!-- Other terms and descriptions -->
+        </dl>
+      </div>
+      <div>
+        <p>
+          border-spacing 属性指定相邻单元格边框之间的距离（只适用于 边框分离模式 ）。相当于 HTML 中的 cellspacing 属性，但是第二个可选的值可以用来设置不同于水平间距的垂直间距。 border-spacing
+          值也适用于表格的外层边框上，即表格的边框和第一行的、第一列的、最后一行的、最后一列的单元格之间的间距是由表格相应的（水平的或垂直的）边框间距（border-spacing）和相应的（上，右，下或左）内边距之和。 该属性只适用于 border-collapse 值是 separate 的时候。
+        </p>
+        <table>
+          <!-- 表格的summary属性定义了概括表格内容的替代文本。请使用 <caption> 元素代替。 -->
+          <caption>表格标题，表格上方居中显示。</caption>
+          <thead>
+            <tr>
+              <th>Term</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>color</td>
+              <td>red</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">表格tfoot</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <hr />
+      <div>
+        <table class="table2">
+          <caption>Superheros and sidekicks</caption>
+          <!-- <colgroup> HTML 元素定义了表格中的一组列。为列单独设置样式。 -->
+          <colgroup>
+            <col />
+            <col span="2" class="batman" />
+            <col span="2" class="flash" />
+          </colgroup>
+          <tr>
+            <td></td>
+            <th scope="col">Batman</th>
+            <th scope="col">Robin</th>
+            <th scope="col">The Flash</th>
+            <th scope="col">Kid Flash</th>
+          </tr>
+          <tr>
+            <th scope="row">Skill</th>
+            <td>Smarts, strong</td>
+            <td>Dex, acrobat</td>
+            <td>Super speed</td>
+            <td>Super speed</td>
+          </tr>
+        </table>
+      </div>
+      <div>
+        <h2>测试当前页面的锚点</h2>
+        <p id="findP">锚点定位的内容</p>
+        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Quis, et ea. Unde quaerat quo, quidem quasi non cupiditate atque harum voluptate voluptatibus eum neque nemo, eveniet in, quos voluptates aperiam!</p>
+      </div>
+      <div>
+        <!-- 页面导航，一般悬浮固定在页面右边。 -->
+        <p><a href="#findP">当前页面的锚</a></p>
+        <p><a href="a.html#findSome">不同页面的锚</a></p>
+      </div>
+      <div>
+        <h2>ARIA 按钮示例</h2>
+        <ul id="nameList"></ul>
+        <label for="newName">输入你的名字：</label>
+        <input type="text" id="newName" />
+        <!-- 角色：button、checkbox、menuitem、menuitemcheckbox、menuitemradio、option、radio、switch、tab 或 treeitem。（ 也是允许的，但不建议这样做。） -->
+        <span role="button" tabindex="0" onclick="handleCommand(event)" onKeyDown="handleCommand(event)">添加名字</span>
+      </div>
+      <div>
+        <h2>带有指定的 tab 键导航顺序的链接</h2>
+        <a href="//www.runoob.com//" tabindex="2">runoob.com 菜鸟教程</a>
+        <br />
+        <a href="//www.google.com/" tabindex="1">Google</a>
+        <br />
+        <a href="//www.microsoft.com/" tabindex="3">Microsoft</a>
+      </div>
+      <div class="aside">
+        <p>（正文完）</p>
+        <aside>
+          <h2>参考</h2>
+          <div>
+            <ul>
+              <li>JavaScript高级程序设计（第4版）</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <script>
+      "use strict";
+      console.log(navigator.appName); //Netscape
+      console.log(navigator.appVersion); //5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36 Edg/134.0.0.0
+      console.log(navigator.userAgent); //Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 QuarkPC/2.4.0.281
+
+      //按钮示例
+      function handleCommand(event) {
+        // 处理鼠标单击以及 Enter 或 Space 的按键激活
+
+        // 除 Enter 或 Space 之外的按键不应该触发命令
+        if (event instanceof KeyboardEvent && event.key !== "Enter" && event.key !== " ") {
+          return;
+        }
+
+        // 从输入框中获取新的名字
+        const newNameInput = document.getElementById("newName");
+        const name = newNameInput.value;
+        newNameInput.value = ""; // 清除文本框
+        newNameInput.focus(); // 给予文本框焦点，以允许添加额外的名称。
+
+        // 不要在列表中添加空白项。
+        if (name.length > 0) {
+          const listItem = document.createElement("li");
+          listItem.appendChild(document.createTextNode(name));
+
+          // 在列表中添加新的名字。
+          const list = document.getElementById("nameList");
+          list.appendChild(listItem);
+        }
+      }
+    </script>
+  </body>
+</html>

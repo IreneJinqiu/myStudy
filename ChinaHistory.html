@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>中国历史文化长河</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js"
+        }
+      }
+    </script>
+    <style>
+      div.content {
+        width: 80%;
+        background-color: #f2cda5;
+        margin: 0 auto;
+        padding: 20px;
+        h1 {
+          color: #7d4d1b;
+          font-size: 2.4rem;
+        }
+      }
+      /* 媒体查询 */
+      /* 手机（竖屏） */
+      @media only screen and (max-width: 480px) {
+        div.content {
+          width: 100%;
+        }
+      }
+
+      /* 平板（竖屏） */
+      @media only screen and (min-width: 481px) and (max-width: 768px) {
+        div.content {
+          width: 100%;
+        }
+      }
+
+      /* 平板（横屏） */
+      @media only screen and (min-width: 769px) and (max-width: 1024px) {
+        div.content {
+          width: 80%;
+        }
+      }
+
+      /* 桌面 */
+      @media only screen and (min-width: 1025px) {
+        div.content {
+          width: 900px;
+        }
+      }
+
+      /* 桌面 */
+      @media only screen and (min-width: 2000px) {
+        div.content {
+          width: 1200px;
+        }
+      }
+
+      div.fixedBox {
+        position: fixed;
+        bottom: 0;
+        left: 10px;
+        width: 100%;
+        background-color: #282727;
+        opacity: 0.8;
+        box-sizing: border-box;
+        padding: 0 10px 10px 10px;
+        border: 1px solid rgb(157, 149, 149);
+
+        p {
+          /* text-align: center; */
+          color: #fff;
+          padding-left: 4rem;
+          span {
+            font-weight: bold;
+            color: #a36a30;
+          }
+        }
+      }
+      div.fixedBox:hover {
+        opacity: 0;
+        /* 过渡动画 逐渐隐藏 */
+        transition: opacity 1s linear;
+      }
+
+      .dynastyCard {
+        border: 1px solid #a36a30;
+        border-radius: 8px;
+        padding: 16px;
+        margin: 16px 0;
+        box-shadow: 0 2px 4px rgba(163, 106, 48, 0.1);
+      }
+
+      .dynastyName {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #a36a30;
+        margin-bottom: 8px;
+      }
+
+      .dynastyPeriod {
+        font-size: 1rem;
+        color: #7d4d1b;
+        margin-bottom: 12px;
+      }
+
+      div.dynastyMilestone {
+        font-size: 1.2rem;
+        font-weight: bolder;
+        color: #76400e;
+        margin: 10px 0;
+      }
+
+      .dynastyDescription {
+        font-size: 1rem;
+        color: #673a18;
+      }
+
+      div.dynastyBox {
+        margin-bottom: 200px;
+      }
+      div.blank {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="container">
+      <div class="content">
+        <h1>中国历史文化长河</h1>
+        <div class="dynastyBox">
+          <div v-for="dynasty in dynastyList" class="dynastyCard">
+            <div class="dynastyName">{{ dynasty.name }}</div>
+            <div v-if="dynasty.children" v-for="child in dynasty.children" class="dynastyCard">
+              <div class="dynastyName">{{ child.name }}</div>
+              <div class="dynastyPeriod">{{ child.period }}</div>
+              <div v-if="child.milestone" class="dynastyMilestone">{{ child.milestone }}</div>
+              <div v-if="child.description" class="dynastyDescription">{{ child.description }}</div>
+            </div>
+            <div v-else>
+              <div class="dynastyPeriod">{{ dynasty.period }}</div>
+              <div class="dynastyMilestone">{{ dynasty.milestone }}</div>
+              <div class="dynastyDescription">{{ dynasty.description }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="blank">空</div>
+      </div>
+      <div class="fixedBox">
+        <p>
+          <span>简易版朝代歌：</span>
+          三皇五帝夏商周，春战秦汉三国休，两晋南北隋唐立，五代宋元明清民。
+        </p>
+        <p>
+          <span>其他版本：</span>
+          三皇五帝始，尧舜禹相传；夏商与西周，东周分两段；春秋和战国，一统秦两汉；三分魏蜀吴，两晋前后延；南北朝并立，隋唐五代传；宋元明清后，皇朝至此完。
+        </p>
+      </div>
+    </div>
+
+    <!-- vue3 -->
+    <script src="./js/vue.global.js"></script>
+    <script type="module">
+      //设计思路
+      //以模态框的形式展示详情
+      import { createApp } from "vue";
+
+      createApp({
+        data() {
+          return {
+            dynastyList: [
+              {
+                name: "夏朝",
+                period: "约公元前2070年—约公元前1600年",
+                between: {
+                  start: "-2070",
+                  end: "-1600",
+                },
+                milestone: "中国最早的王朝出现",
+                description: "考古发现夏朝中晚期都城：二里头遗址",
+              },
+              {
+                name: "商朝",
+                period: "约公元前1600年—约公元前1046年",
+                between: {
+                  start: "-1600",
+                  end: "-1046",
+                },
+                milestone: "中国年代最早的成熟文字系统出现",
+                description: "甲骨文",
+              },
+              {
+                name: "西周",
+                period: "约公元前1046年—公元前770年",
+                between: {
+                  start: "-1046",
+                  end: "-770",
+                },
+                milestone: "青铜器鼎盛的时代",
+                description: "包括礼乐器、兵器及杂器",
+              },
+              {
+                name: "东周",
+                period: "公元前770年—公元前256年",
+                between: {
+                  start: "-770",
+                  end: "-256",
+                },
+                milestone: "中国文化的【轴心时代】",
+                description: "学术下移、私学兴起，奠定了中国传统文化的基本格局。",
+              },
+              {
+                name: "秦",
+                period: "公元前221年—公元前206年",
+                between: {
+                  start: "-221",
+                  end: "-206",
+                },
+                milestone: "秦国统一中国",
+                description: "车同轨、书同文",
+              },
+              {
+                name: "西汉",
+                period: "公元前206年—公元9年",
+                between: {
+                  start: "-206",
+                  end: "9",
+                },
+                milestone: "儒学思想取得统治地位",
+                description: "汉武帝罢黜百家、独尊儒术",
+              },
+              {
+                name: "东汉",
+                period: "公元25年—公元220年",
+                between: {
+                  start: "25",
+                  end: "220",
+                },
+                milestone: "佛教传入中国",
+                description: "【白马驮经】的传说",
+              },
+              {
+                name: "三国",
+                children: [
+                  {
+                    name: "魏",
+                    period: "公元220年—公元265年",
+                    between: {
+                      start: "220",
+                      end: "265",
+                    },
+                    milestone: "玄学诞生",
+                    description: "何晏、王弼用道家思想解释《周易》，认为【天地万物皆以无为本】，即【无】是宇宙的本体。",
+                  },
+                  {
+                    name: "蜀",
+                    period: "公元221年—公元263年",
+                    between: {
+                      start: "221",
+                      end: "263",
+                    },
+                  },
+                  {
+                    name: "吴",
+                    period: "公元222年—公元280年",
+                    between: {
+                      start: "222",
+                      end: "280",
+                    },
+                  },
+                ],
+              },
+              {
+                name: "西晋",
+                period: "公元265年—公元316年",
+                between: {
+                  start: "265",
+                  end: "316",
+                },
+                milestone: "清谈玄学盛行",
+                description: "【有生于无】，道先于自然而存在。",
+              },
+              {
+                name: "十六国",
+                period: "公元304年—公元439年",
+                between: {
+                  start: "304",
+                  end: "439",
+                },
+                milestone: "佛教兴盛",
+                description: "建造敦煌莫高窟和麦积山石窟",
+              },
+              {
+                name: "东晋",
+                period: "公元317年—公元420年",
+                between: {
+                  start: "317",
+                  end: "420",
+                },
+                milestone: "隋唐诗文盛世的孕育期",
+                description: "谢灵运、陶渊明等人改革旧体诗",
+              },
+              {
+                name: "南北朝",
+                children: [
+                  {
+                    name: "北魏",
+                    period: "公元386年—公元534年",
+                    between: {
+                      start: "386",
+                      end: "534",
+                    },
+                    milestone: "佛教艺术兴盛",
+                    description: "建造云冈石窟、龙门石窟、佛教造像【中国化】",
+                  },
+                  {
+                    name: "宋",
+                    period: "公元420年—公元479年",
+                    between: {
+                      start: "420",
+                      end: "479",
+                    },
+                    milestone: "文学学科独立",
+                    description: "宋文帝在儒学、玄学、史学三馆外，别立文学馆。",
+                  },
+                  {
+                    name: "齐",
+                    period: "公元479年—公元502年",
+                    between: {
+                      start: "479",
+                      end: "502",
+                    },
+                    milestone: "近体诗即将出现",
+                  },
+                  {
+                    name: "梁",
+                    period: "公元502年—公元557年",
+                    between: {
+                      start: "502",
+                      end: "557",
+                    },
+                    milestone: "梁代文学大盛",
+                  },
+                  {
+                    name: "陈",
+                    period: "公元557年—公元589年",
+                    between: {
+                      start: "557",
+                      end: "589",
+                    },
+                  },
+                  {
+                    name: "东魏",
+                    period: "公元534年—公元550年",
+                    between: {
+                      start: "534",
+                      end: "550",
+                    },
+                  },
+                  {
+                    name: "北齐",
+                    period: "公元550年—公元577年",
+                    between: {
+                      start: "550",
+                      end: "577",
+                    },
+                    milestone: "佛教取得了近乎独尊的地位",
+                    description: "邺都成为中原佛教中心，高僧云集。",
+                  },
+                  {
+                    name: "西魏",
+                    period: "公元535年—公元556年",
+                    between: {
+                      start: "535",
+                      end: "556",
+                    },
+                    milestone: "儒家地位再次提升",
+                    description: "宇文泰好儒术",
+                  },
+                  {
+                    name: "北周",
+                    period: "公元557年—公元581年",
+                    between: {
+                      start: "557",
+                      end: "581",
+                    },
+                    milestone: "奠定了隋代七部乐",
+                    description: "北狄乐、西域音乐、中原旧乐、南朝音乐、鼓吹曲、杂曲音乐等实现了初步融合。",
+                  },
+                ],
+              },
+              {
+                name: "隋",
+                period: "公元581年—公元618年",
+                between: {
+                  start: "581",
+                  end: "618",
+                },
+                milestone: "统一书面声韵",
+                description: "陆法言记录颜之推、萧该、长孙纳言等人议论要旨，写就《切韵》五卷。",
+              },
+              {
+                name: "唐",
+                period: "公元618年—公元907年",
+                between: {
+                  start: "618",
+                  end: "907",
+                },
+                milestone: "诗歌的王朝",
+                description: "中国古代文化最为开放、鼎盛的时期。",
+              },
+              {
+                name: "五代十国",
+                period: "公元907年—公元979年",
+                between: {
+                  start: "907",
+                  end: "979",
+                },
+                milestone: "雕版印刷术大规模应用",
+                description: "中原地区利用雕版印刷术刻印儒家《九经》",
+              },
+              {
+                name: "辽",
+                period: "公元916年—公元1125年",
+                between: {
+                  start: "916",
+                  end: "1125",
+                },
+                milestone: "诗歌绘画艺术繁荣",
+                description: "名家辈出，如耶律倍、胡寰、胡虔、耶律题子、萧瀜等。",
+              },
+              {
+                name: "北宋",
+                period: "公元960年—公元1127年",
+                between: {
+                  start: "960",
+                  end: "1127",
+                },
+                milestone: "宋学兴起",
+                description: "从周敦颐开始，先后有北宋的张载、程颢（“昊”的通假字）、程颐、邵雍，南宋的朱熹、陆九渊等人，致力于理学思想的探讨。",
+              },
+              {
+                name: "南宋",
+                period: "公元1127年—公元1279年",
+                between: {
+                  start: "1127",
+                  end: "1279",
+                },
+                milestone: "史上第二次【百家争鸣】",
+                description: "南宋学术界先后形成了理学、心学、永嘉学派、婺学、永康学派等主要学派，形成了继春秋战国之后，中国历史上第二次【百家争鸣】的盛况。",
+              },
+              {
+                name: "金",
+                period: "公元1115年—公元1234年",
+                between: {
+                  start: "1115",
+                  end: "1234",
+                },
+                milestone: "出现三大新兴道派",
+                description: "金朝出现全真教、大道教和太一教等三大新兴教派，奠定了现代道教的基础。",
+              },
+              {
+                name: "元",
+                period: "公元1279年—公元1368年",
+                between: {
+                  start: "1279",
+                  end: "1368",
+                },
+                milestone: "散曲与杂剧兴盛",
+                description: "元曲分为散曲与杂剧，散曲是元代的新体诗，杂剧是元代的歌剧。",
+              },
+              {
+                name: "明",
+                period: "公元1368年—公元1644年",
+                between: {
+                  start: "1368",
+                  end: "1644",
+                },
+                milestone: "诞生了世界最大的百科全书",
+                description: "明成祖时期，编纂《永乐大典》，汇集了古今图书七八千种，是迄今为止世界最大的百科全书。",
+              },
+              {
+                name: "清",
+                period: "公元1644年—公元1911年",
+                between: {
+                  start: "1644",
+                  end: "1911",
+                },
+                milestone: "考据学大盛",
+                description: "形成了著名的乾嘉学派",
+              },
+              {
+                name: "中华民国",
+                period: "公元1912年—公元1949年",
+                between: {
+                  start: "1912",
+                  end: "1949",
+                },
+                milestone: "",
+                description: "",
+              },
+            ],
+          };
+        },
+        computed: {},
+        methods: {},
+        mounted() {},
+      }).mount("#app");
+    </script>
+  </body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTML博客配图</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: #f0f0f0;
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+
+      .graphic-container {
+        width: 356px;
+        height: 200px;
+        background: linear-gradient(135deg, #428ad3 0%, #1a2530 100%);
+        border-radius: 6px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .html-text {
+        font-size: 48px;
+        font-weight: 800;
+        color: #fff;
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        letter-spacing: 1px;
+        z-index: 2;
+      }
+
+      .tag {
+        font-size: 16px;
+        color: #e44d26;
+        margin-top: 4px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        z-index: 2;
+      }
+
+      /* 装饰元素 */
+      .corner {
+        position: absolute;
+        width: 0;
+        height: 0;
+        border-style: solid;
+        border-width: 0 12px 12px 0;
+        border-color: transparent #e44d26 transparent transparent;
+        top: 0;
+        right: 0;
+      }
+
+      .code-decoration {
+        position: absolute;
+        bottom: 5px;
+        right: 8px;
+        color: rgba(255, 255, 255, 0.15);
+        font-size: 10px;
+        font-family: monospace;
+        z-index: 1;
+      }
+
+      .pixel {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.3);
+        z-index: 1;
+      }
+
+      .pixel:nth-child(1) {
+        top: 15px;
+        left: 15px;
+      }
+      .pixel:nth-child(2) {
+        top: 25px;
+        left: 30px;
+      }
+      .pixel:nth-child(3) {
+        top: 35px;
+        left: 20px;
+      }
+      .pixel:nth-child(4) {
+        bottom: 15px;
+        right: 15px;
+      }
+      .pixel:nth-child(5) {
+        bottom: 25px;
+        right: 30px;
+      }
+      .pixel:nth-child(6) {
+        bottom: 35px;
+        right: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="graphic-container">
+      <!-- 装饰像素点 -->
+      <div class="pixel"></div>
+      <div class="pixel"></div>
+      <div class="pixel"></div>
+      <div class="pixel"></div>
+      <div class="pixel"></div>
+      <div class="pixel"></div>
+
+      <!-- 右上角装饰 -->
+      <div class="corner"></div>
+
+      <!-- 主文字 -->
+      <div class="html-text">web前端开发</div>
+      <div class="tag">更高效、更实时、更强大、更简单</div>
+
+      <!-- 代码装饰 -->
+      <div class="code-decoration">&lt;/&gt;</div>
+    </div>
+  </body>
+</html>

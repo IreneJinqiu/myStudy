@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JavaScript数组和字符串方法完整指南</title>
+    <style>
+      :root {
+        --primary: #4361ee;
+        --secondary: #3a0ca3;
+        --accent: #7209b7;
+        --light: #f8f9fa;
+        --dark: #212529;
+        --success: #4cc9f0;
+        --warning: #f72585;
+        --info: #4895ef;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #1a2a6c, #3a0ca3, #4361ee);
+        color: var(--dark);
+        line-height: 1.6;
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+        color: white;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+      }
+
+      h1 {
+        font-size: 2.8rem;
+        margin-bottom: 15px;
+        background: linear-gradient(to right, #f72585, #4cc9f0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .description {
+        font-size: 1.2rem;
+        max-width: 900px;
+        margin: 0 auto;
+        opacity: 0.9;
+      }
+
+      .tabs {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .tab-btn {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+      }
+
+      .tab-btn:hover {
+        background: rgba(255, 255, 255, 0.25);
+        transform: translateY(-3px);
+      }
+
+      .tab-btn.active {
+        background: var(--accent);
+        box-shadow: 0 5px 15px rgba(114, 9, 183, 0.4);
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .methods-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+      }
+
+      .method-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        transition: all 0.3s ease;
+        border-left: 5px solid var(--primary);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .method-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+      }
+
+      .method-card.modifies {
+        border-left-color: var(--warning);
+      }
+
+      .method-card.accessor {
+        border-left-color: var(--info);
+      }
+
+      .method-card.iteration {
+        border-left-color: var(--success);
+      }
+
+      .method-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+      }
+
+      .method-name {
+        font-weight: bold;
+        color: var(--primary);
+        font-size: 1.2rem;
+        font-family: "Courier New", monospace;
+      }
+
+      .method-type {
+        background: var(--primary);
+        color: white;
+        padding: 3px 8px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: bold;
+      }
+
+      .method-type.modifies {
+        background: var(--warning);
+      }
+
+      .method-type.accessor {
+        background: var(--info);
+      }
+
+      .method-type.iteration {
+        background: var(--success);
+      }
+
+      .method-desc {
+        color: #555;
+        margin-bottom: 15px;
+        flex-grow: 1;
+      }
+
+      .method-syntax {
+        background: #f1f3f4;
+        padding: 10px;
+        border-radius: 5px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+        border-left: 3px solid var(--primary);
+      }
+
+      .method-example {
+        background: #2d3748;
+        color: #e2e8f0;
+        padding: 12px;
+        border-radius: 5px;
+        font-family: "Courier New", monospace;
+        font-size: 0.85rem;
+        overflow-x: auto;
+        margin-top: 10px;
+      }
+
+      .demo-section {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        margin-top: 30px;
+      }
+
+      .demo-area {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-top: 20px;
+      }
+
+      @media (max-width: 768px) {
+        .demo-area {
+          grid-template-columns: 1fr;
+        }
+
+        .methods-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .demo-box {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid #e9ecef;
+      }
+
+      .demo-box h3 {
+        margin-bottom: 15px;
+        color: var(--secondary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .demo-box h3 i {
+        font-size: 1.5rem;
+      }
+
+      .code-block {
+        background: #2d3748;
+        color: #e2e8f0;
+        padding: 15px;
+        border-radius: 8px;
+        font-family: "Courier New", monospace;
+        overflow-x: auto;
+        margin: 15px 0;
+        border-left: 4px solid var(--accent);
+      }
+
+      .result {
+        background: #edf2f7;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        font-family: "Courier New", monospace;
+        min-height: 100px;
+        white-space: pre-wrap;
+        border-left: 4px solid var(--info);
+      }
+
+      .btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 15px;
+      }
+
+      .btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        flex-grow: 1;
+        text-align: center;
+      }
+
+      .btn:hover {
+        background: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .btn-warning {
+        background: var(--warning);
+      }
+
+      .btn-success {
+        background: var(--success);
+      }
+
+      .btn-info {
+        background: var(--info);
+      }
+
+      .search-box {
+        margin: 20px 0;
+        position: relative;
+      }
+
+      .search-box input {
+        width: 100%;
+        padding: 12px 20px;
+        border-radius: 30px;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        font-size: 1rem;
+        padding-left: 45px;
+      }
+
+      .search-box i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 50px;
+        color: white;
+        opacity: 0.8;
+        padding: 20px;
+      }
+
+      .method-count {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 5px 15px;
+        border-radius: 20px;
+        margin: 10px 0;
+        font-size: 0.9rem;
+      }
+
+      .highlight {
+        background-color: yellow;
+        font-weight: bold;
+      }
+      .demo-box h4 {
+        margin: 15px 0 10px 0;
+        color: var(--secondary);
+      }
+
+      .demo-box ul {
+        padding-left: 20px;
+        margin: 10px 0;
+      }
+
+      .demo-box li {
+        margin: 5px 0;
+      }
+
+      .demo-box ol {
+        padding-left: 20px;
+        margin: 10px 0;
+      }
+
+      .demo-box code {
+        background-color: #e9ecef;
+        padding: 2px 5px;
+        border-radius: 3px;
+        font-family: "Courier New", monospace;
+      }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>JavaScript数组和字符串方法完整指南</h1>
+        <p class="description">全面探索JavaScript中所有数组和字符串方法，包括不常用的方法</p>
+        <div class="method-count">
+          共收录
+          <span id="total-methods">0</span>
+          个方法
+        </div>
+        <p>数组方法：36个（包括ES6+新增方法）</p>
+        <p>字符串方法：36个（包括ES6+新增方法）</p>
+      </header>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="array-methods">数组方法</button>
+        <button class="tab-btn" data-tab="string-methods">字符串方法</button>
+        <button class="tab-btn" data-tab="unicode">码元与码点</button>
+        <button class="tab-btn" data-tab="demo">交互演示</button>
+      </div>
+
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="search-input" placeholder="搜索方法名称或描述..." />
+      </div>
+
+      <div class="tab-content active" id="array-methods">
+        <h2>数组方法</h2>
+        <div class="methods-grid" id="array-methods-grid">
+          <!-- 数组方法将通过JavaScript动态生成 -->
+        </div>
+      </div>
+
+      <div class="tab-content" id="string-methods">
+        <h2>字符串方法</h2>
+        <div class="methods-grid" id="string-methods-grid">
+          <!-- 字符串方法将通过JavaScript动态生成 -->
+        </div>
+      </div>
+
+      <div class="tab-content" id="demo">
+        <div class="demo-section">
+          <h2>
+            <i class="fas fa-code"></i>
+            方法交互演示
+          </h2>
+          <p>在下方输入自定义数据或使用默认数据，然后尝试不同的方法：</p>
+
+          <div class="demo-area">
+            <div class="demo-box">
+              <h3>
+                <i class="fas fa-list"></i>
+                数组方法演示
+              </h3>
+              <div class="code-block" id="array-code">// 默认数组 let arr = [1, 2, 3, 4, 5];</div>
+              <div class="btn-group">
+                <button class="btn" onclick="demoArrayMethod('push', 6)">push(6)</button>
+                <button class="btn" onclick="demoArrayMethod('pop')">pop()</button>
+                <button class="btn" onclick="demoArrayMethod('shift')">shift()</button>
+                <button class="btn" onclick="demoArrayMethod('unshift', 0)">unshift(0)</button>
+                <button class="btn" onclick="demoArrayMethod('slice', 1, 4)">slice(1,4)</button>
+                <button class="btn" onclick="demoArrayMethod('splice', 2, 1, 'a', 'b')">splice(2,1,'a','b')</button>
+                <button class="btn btn-success" onclick="demoArrayMethod('map', 'x*2')">map(x=>x*2)</button>
+                <button class="btn btn-success" onclick="demoArrayMethod('filter', 'x>2')">filter(x=>x>2)</button>
+                <button class="btn btn-info" onclick="demoArrayMethod('reduce', 'sum+x', 0)">reduce((sum,x)=>sum+x,0)</button>
+                <button class="btn" onclick="demoArrayMethod('reverse')">reverse()</button>
+                <button class="btn" onclick="demoArrayMethod('sort')">sort()</button>
+                <button class="btn btn-warning" onclick="resetArray()">重置数组</button>
+              </div>
+              <div class="result" id="array-result">// 结果将在这里显示</div>
+            </div>
+
+            <div class="demo-box">
+              <h3>
+                <i class="fas fa-font"></i>
+                字符串方法演示
+              </h3>
+              <div class="code-block" id="string-code">// 默认字符串 let str = "Hello, JavaScript World!";</div>
+              <div class="btn-group">
+                <button class="btn" onclick="demoStringMethod('slice', 7, 17)">slice(7,17)</button>
+                <button class="btn" onclick="demoStringMethod('substring', 7, 17)">substring(7,17)</button>
+                <button class="btn" onclick="demoStringMethod('split', ' ')">split(' ')</button>
+                <button class="btn" onclick="demoStringMethod('replace', 'JavaScript', 'TypeScript')">replace('JavaScript','TypeScript')</button>
+                <button class="btn" onclick="demoStringMethod('toUpperCase')">toUpperCase()</button>
+                <button class="btn" onclick="demoStringMethod('toLowerCase')">toLowerCase()</button>
+                <button class="btn" onclick="demoStringMethod('charAt', 4)">charAt(4)</button>
+                <button class="btn" onclick="demoStringMethod('indexOf', 'World')">indexOf('World')</button>
+                <button class="btn" onclick="demoStringMethod('includes', 'JavaScript')">includes('JavaScript')</button>
+                <button class="btn" onclick="demoStringMethod('trim')">trim()</button>
+                <button class="btn" onclick="demoStringMethod('padStart', 30, '-')">padStart(30, '-')</button>
+                <button class="btn btn-warning" onclick="resetString()">重置字符串</button>
+              </div>
+              <div class="result" id="string-result">// 结果将在这里显示</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- id="demo" -->
+
+      <div class="tab-content" id="unicode">
+        <div class="demo-section">
+          <h2>
+            <i class="fas fa-language"></i>
+            码元（Code Unit）与码点（Code Point）
+          </h2>
+          <p>在JavaScript中处理字符串时，理解Unicode字符、码点和码元的区别非常重要。</p>
+
+          <div class="demo-area">
+            <div class="demo-box">
+              <h3>
+                <i class="fas fa-book"></i>
+                基本概念
+              </h3>
+
+              <h4>码点（Code Point）</h4>
+              <p>码点是Unicode标准中每个字符的唯一编号。例如：</p>
+              <ul>
+                <li>字母"A"的码点是U+0041</li>
+                <li>汉字"中"的码点是U+4E2D</li>
+                <li>笑脸表情"😀"的码点是U+1F600</li>
+              </ul>
+
+              <h4>码元（Code Unit）</h4>
+              <p>码元是特定编码格式中表示字符的最小单位：</p>
+              <ul>
+                <li>在UTF-16中，码元是16位（2字节）</li>
+                <li>在UTF-8中，码元是8位（1字节）</li>
+                <li>在ASCII中，码元是7位（通常存储为8位）</li>
+              </ul>
+
+              <h4>基本多文种平面（BMP）与代理对</h4>
+              <p>Unicode字符分为：</p>
+              <ul>
+                <li>BMP字符：码点范围U+0000到U+FFFF，可以用一个UTF-16码元表示</li>
+                <li>辅助平面字符：码点范围U+10000到U+10FFFF，需要用两个UTF-16码元（代理对）表示</li>
+              </ul>
+            </div>
+
+            <div class="demo-box">
+              <h3>
+                <i class="fas fa-laptop-code"></i>
+                JavaScript中的实际应用
+              </h3>
+
+              <h4>相关方法对比</h4>
+              <div class="code-block">
+                // charAt() 和 charCodeAt() 处理码元 let str = "A中😀"; console.log(str.charAt(0)); // "A" console.log(str.charCodeAt(0)); // 65 (U+0041) // codePointAt() 和 fromCodePoint() 处理码点 console.log(str.codePointAt(0)); // 65 (U+0041) console.log(String.fromCodePoint(65)); // "A"
+              </div>
+
+              <h4>长度差异示例</h4>
+              <div class="code-block">
+                let emoji = "😀"; // 一个笑脸表情符号 // 在UTF-16中，这个emoji需要两个码元表示 console.log(emoji.length); // 2 (码元数量) console.log([...emoji].length); // 1 (码点数量) let str = "A中😀"; console.log(str.length); // 4 (前两个字符各占1个码元，emoji占2个码元)
+                console.log([...str].length); // 3 (实际字符数量)
+              </div>
+
+              <h4>字符串操作注意事项</h4>
+              <div class="code-block">
+                let str = "Hello 😀 World"; // 使用传统方法可能会出错 console.log(str.charAt(6)); // "" (第一个代理项) console.log(str.charAt(7)); // "" (第二个代理项) // 使用现代方法更安全 console.log(str.codePointAt(6)); // 128512 (😀 的码点) console.log([...str][6]); // "World"
+                (正确获取第7个字符)
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <h3>
+                <i class="fas fa-exclamation-triangle"></i>
+                常见陷阱
+              </h3>
+
+              <h4>1. 字符串长度计算</h4>
+              <p>
+                使用
+                <code>.length</code>
+                属性可能得到意外结果：
+              </p>
+              <div class="code-block">let emojis = "🏳️‍🌈"; // 彩虹旗emoji console.log(emojis.length); // 6 (而不是1) console.log([...emojis].length); // 1 (实际字符数)</div>
+
+              <h4>2. 字符串截取问题</h4>
+              <p>
+                使用
+                <code>.substring()</code>
+                或
+                <code>.slice()</code>
+                可能破坏代理对：
+              </p>
+              <div class="code-block">
+                let str = "Hello 😀 World"; // 错误的方式 - 可能截断代理对 console.log(str.slice(0, 7)); // "Hello " // 正确的方式 - 使用码点 function safeSlice(str, start, end) { return [...str].slice(start, end).join(''); } console.log(safeSlice(str, 0, 7)); // "Hello 😀"
+              </div>
+
+              <h4>3. 字符串反转</h4>
+              <p>简单的字符反转可能破坏emoji：</p>
+              <div class="code-block">let str = "Hello 😀"; // 错误的方式 console.log(str.split('').reverse().join('')); // " olleH" // 正确的方式 console.log([...str].reverse().join('')); // "😀 olleH"</div>
+            </div>
+
+            <div class="demo-box">
+              <h3>
+                <i class="fas fa-check-circle"></i>
+                最佳实践
+              </h3>
+
+              <ol>
+                <li>
+                  使用扩展运算符
+                  <code>[...str]</code>
+                  或
+                  <code>Array.from(str)</code>
+                  获取实际字符数
+                </li>
+                <li>
+                  使用
+                  <code>codePointAt()</code>
+                  和
+                  <code>fromCodePoint()</code>
+                  处理码点
+                </li>
+                <li>在处理国际化字符串时特别注意emoji和特殊字符</li>
+                <li>
+                  使用
+                  <code>Intl.Segmenter</code>
+                  进行更复杂的文本分割（现代浏览器）
+                </li>
+              </ol>
+
+              <h4>实用工具函数</h4>
+              <div class="code-block">
+                <p>安全获取字符串长度</p>
+                <div>function getStringLength(str) { return [...str].length; }</div>
+                <p>安全获取指定位置的字符</p>
+                <div>function getCharAt(str, index) { return [...str][index]; }</div>
+                <p>安全截取字符串</p>
+                <div>function safeSubstring(str, start, end) { return [...str].slice(start, end).join(''); }</div>
+                <p>安全反转字符串</p>
+                <div>function reverseString(str) { return [...str].reverse().join(''); }</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <p>JavaScript数组和字符串方法完整指南 &copy; 2023</p>
+        <p>包含所有ES5、ES6+方法，持续更新中</p>
+      </footer>
+    </div>
+
+    <script>
+      // 功能亮点
+      // 这个完整的JavaScript数组和字符串方法指南包含以下特点：
+
+      // 清晰的分类：
+      // 修改原数据的方法（红色标签）
+      // 访问器方法（蓝色标签）
+      // 迭代方法（绿色标签）
+      // 强大的搜索功能：
+      // 实时搜索方法名称、描述和语法
+      // 搜索结果高亮显示
+
+      // 交互式演示：
+      // 实时执行代码并显示结果
+      // 区分修改原数据和不修改原数据的方法
+      // 显示返回值和原数据状态
+
+      // 响应式设计：
+      // 适配各种屏幕尺寸
+      // 移动设备友好
+
+      // 美观的UI：
+      // 现代化卡片设计
+      // 渐变色背景
+      // 平滑动画效果
+
+      // 总结一下主要添加的内容：
+      // 添加了一个新的"码元与码点"标签页，解释了这两个重要概念
+      // 介绍了码点和码元的基本定义
+      // 解释了BMP字符和辅助平面字符的区别
+      // 展示了JavaScript中相关的API，如codePointAt()和fromCodePoint()
+      // 提供了常见陷阱的示例，比如字符串长度计算和截取问题
+      // 给出了处理Unicode字符串的最佳实践和实用工具函数
+
+      // 方法数据
+      const arrayMethods = [
+        {
+          name: "push()",
+          type: "modifies",
+          description: "在数组末尾添加一个或多个元素，返回新长度",
+          syntax: "arr.push(element1, ..., elementN)",
+          example: "let arr = [1, 2];\narr.push(3); // 返回 3, arr 变为 [1, 2, 3]",
+        },
+        {
+          name: "pop()",
+          type: "modifies",
+          description: "删除数组的最后一个元素，返回该元素",
+          syntax: "arr.pop()",
+          example: "let arr = [1, 2, 3];\narr.pop(); // 返回 3, arr 变为 [1, 2]",
+        },
+        {
+          name: "shift()",
+          type: "modifies",
+          description: "删除数组的第一个元素，返回该元素",
+          syntax: "arr.shift()",
+          example: "let arr = [1, 2, 3];\narr.shift(); // 返回 1, arr 变为 [2, 3]",
+        },
+        {
+          name: "unshift()",
+          type: "modifies",
+          description: "在数组开头添加一个或多个元素，返回新长度",
+          syntax: "arr.unshift(element1, ..., elementN)",
+          example: "let arr = [2, 3];\narr.unshift(1); // 返回 3, arr 变为 [1, 2, 3]",
+        },
+        {
+          name: "concat()",
+          type: "accessor",
+          description: "合并两个或多个数组，返回新数组。不会修改原数组。",
+          syntax: "arr.concat(arr2, ..., arrN)",
+          example: "let arr1 = [1, 2];\nlet arr2 = [3, 4];\narr1.concat(arr2); // 返回 [1, 2, 3, 4]",
+        },
+        {
+          name: "slice()",
+          type: "accessor",
+          description: "提取数组的一部分，返回新数组",
+          syntax: "arr.slice(start, end);start: 起始索引（包含,可为负数表示倒数）end: 结束索引（不包含，可省略）",
+          example: "let arr = [1, 2, 3, 4];\narr.slice(1, 3); // 返回 [2, 3]",
+        },
+        {
+          name: "splice()",
+          type: "modifies",
+          description: "添加/删除数组元素，返回被删除的元素",
+          syntax: "arr.splice(start, deleteCount, item1, ..., itemN);start: 起始索引，可为负数表示倒数。deleteCount: 要删除的元素数量，可为0或省略。item1, ..., itemN: 要添加的元素",
+          example: "let arr = [1, 2, 3, 4];\narr.splice(1, 2, 'a', 'b'); // 返回 [2, 3], arr 变为 [1, 'a', 'b', 4]",
+        },
+        {
+          name: "indexOf()",
+          type: "accessor",
+          description: "返回指定元素第一次出现的索引，未找到返回-1",
+          syntax: "arr.indexOf(searchElement, fromIndex)",
+          example: "let arr = [1, 2, 3, 2];\narr.indexOf(2); // 返回 1",
+        },
+        {
+          name: "lastIndexOf()",
+          type: "accessor",
+          description: "返回指定元素最后一次出现的索引，未找到返回-1",
+          syntax: "arr.lastIndexOf(searchElement, fromIndex)",
+          example: "let arr = [1, 2, 3, 2];\narr.lastIndexOf(2); // 返回 3",
+        },
+        {
+          name: "includes()",
+          type: "accessor",
+          description: "判断数组是否包含指定元素，返回布尔值",
+          syntax: "arr.includes(valueToFind, fromIndex)",
+          example: "let arr = [1, 2, 3];\narr.includes(2); // 返回 true",
+        },
+        {
+          name: "find()",
+          type: "iteration",
+          description: "返回满足测试函数的第一个元素的值，找不到则返回undefined",
+          syntax: "arr.find(callback(element, index, array))",
+          example: "let arr = [5, 12, 8, 130, 44];\narr.find(x => x > 10); // 返回 12",
+        },
+        {
+          name: "findIndex()",
+          type: "iteration",
+          description: "返回满足测试函数的第一个元素的索引，找不到返回-1",
+          syntax: "arr.findIndex(callback(element, index, array))",
+          example: "let arr = [5, 12, 8, 130, 44];\narr.findIndex(x => x > 10); // 返回 1",
+        },
+        {
+          name: "filter()",
+          type: "iteration",
+          description: "创建新数组，包含通过测试函数的所有元素，如果没有则返回空数组。",
+          syntax: "arr.filter(callback(element, index, array))",
+          example: "let arr = [1, 2, 3, 4, 5];\narr.filter(x => x > 2); // 返回 [3, 4, 5]",
+        },
+        {
+          name: "map()",
+          type: "iteration",
+          description: "创建新数组，结果是原数组每个元素调用函数的结果",
+          syntax: "arr.map(callback(element, index, array))",
+          example: "let arr = [1, 2, 3];\narr.map(x => x * 2); // 返回 [2, 4, 6]",
+        },
+        {
+          name: "reduce()",
+          type: "iteration",
+          description: "对数组元素执行 reducer 函数，返回单个结果",
+          syntax: "arr.reduce(callback(accumulator, currentValue, index, array), initialValue)",
+          example: "let arr = [1, 2, 3, 4];\narr.reduce((sum, x) => sum + x, 0); // 返回 10",
+        },
+        {
+          name: "reduceRight()",
+          type: "iteration",
+          description: "从右到左对数组元素执行 reducer 函数，返回单个结果",
+          syntax: "arr.reduceRight(callback(accumulator, currentValue, index, array), initialValue)",
+          example: "let arr = [1, 2, 3, 4];\narr.reduceRight((sum, x) => sum + x, 0); // 返回 10",
+        },
+        {
+          name: "forEach()",
+          type: "iteration",
+          description: "对数组的每个元素执行一次提供的函数",
+          syntax: "arr.forEach(callback(element, index, array))",
+          example: "let arr = [1, 2, 3];\narr.forEach(x => console.log(x)); // 输出 1, 2, 3",
+        },
+        {
+          name: "every()",
+          type: "iteration",
+          description: "测试数组的所有元素是否都通过了指定函数的测试",
+          syntax: "arr.every(callback(element, index, array))",
+          example: "let arr = [1, 2, 3];\narr.every(x => x < 5); // 返回 true",
+        },
+        {
+          name: "some()",
+          type: "iteration",
+          description: "测试数组中的某些元素是否通过指定函数的测试",
+          syntax: "arr.some(callback(element, index, array))",
+          example: "let arr = [1, 2, 3];\narr.some(x => x > 2); // 返回 true",
+        },
+        {
+          name: "sort()",
+          type: "modifies",
+          description: "改变原数组。对数组元素进行排序，并返回数组",
+          syntax: "arr.sort();默认为升序排序。fn: 可选的比较函数，需要返回负值、零或正值。",
+          example: "let arr = [3, 1, 2];\narr.sort(); // 返回 [1, 2, 3], arr 变为 [1, 2, 3]",
+        },
+        {
+          name: "reverse()",
+          type: "modifies",
+          description: "改变原数组，反转数组中元素的顺序",
+          syntax: "arr.reverse()",
+          example: "let arr = [1, 2, 3];\narr.reverse(); // 返回 [3, 2, 1], arr 变为 [3, 2, 1]",
+        },
+        {
+          name: "join()",
+          type: "accessor",
+          description: "将数组的所有元素连接成一个字符串返回",
+          syntax: "arr.join(separator);separator: 可选，指定用于分隔数组元素的字符串，默认是逗号",
+          example: "let arr = [1, 2, 3];\narr.join('-'); // 返回 '1-2-3'",
+        },
+        {
+          name: "toString()",
+          type: "accessor",
+          description: "将数组的所有元素用逗号连接成一个字符串返回",
+          syntax: "arr.toString()",
+          example: "let arr = [1, 2, 3];\narr.toString(); // 返回 '1,2,3'",
+        },
+        {
+          //toLocaleString() 方法是 JavaScript 1.0 就引入的方法，所有浏览器都支持
+          //在实际开发中，toLocaleString() 方法特别适用于：
+          // 国际化应用：根据不同地区显示数字和日期
+          // 货币格式化：显示符合当地习惯的货币格式
+          // 用户界面本地化：让应用显示符合用户地区习惯的格式
+          // 总的来说，toLocaleString() 是 JavaScript 中一个强大的本地化工具，尤其在处理数字和日期格式时非常有用。对于字符串数组，它与 toString() 方法效果相同，但对于数字和日期数组，它可以提供符合地区习惯的格式化输出。
+          name: "toLocaleString()",
+          type: "accessor",
+          description: "返回表示指定数组及其元素的字符串",
+          syntax: "arr.toLocaleString()",
+          example: "let arr = [1, 2, 3];\narr.toLocaleString(); // 返回 '1,2,3'",
+        },
+        {
+          name: "valueOf()",
+          type: "继承",
+          description: "这个方法是所有对象都继承自 Object 的方法之一",
+          syntax: "arr.valueOf()",
+          example: "valueOf() 方法返回指定对象的原始值。对于数组对象，valueOf() 方法返回数组本身，而不是数组的字符串表示。",
+        },
+        {
+          name: "flat()",
+          type: "accessor",
+          description: "按照一个可指定的深度递归遍历数组，并将所有元素与遍历到的子数组中的元素合并为一个新数组返回",
+          syntax: "arr.flat(depth)",
+          example: "let arr = [1, [2, [3, [4]]]];\narr.flat(2); // 返回 [1, 2, 3, [4]]",
+        },
+        {
+          name: "flatMap()",
+          type: "iteration",
+          description: "首先使用映射函数映射每个元素，然后将结果压缩成一个新数组",
+          syntax: "arr.flatMap(callback(element, index, array))",
+          example: "let arr = [1, 2, 3];\narr.flatMap(x => [x, x*2]); // 返回 [1, 2, 2, 4, 3, 6]",
+        },
+        {
+          name: "at()",
+          type: "accessor",
+          description: "接受一个整数值并返回该索引对应的元素，允许正数和负数。负数从数组末尾开始计数",
+          syntax: "arr.at(index)",
+          example: "let arr = [1, 2, 3];\narr.at(-1); // 返回 3",
+        },
+        {
+          name: "copyWithin()",
+          type: "modifies",
+          description: "浅复制数组的一部分到同一数组中的另一个位置，并返回它，不会改变原数组的长度",
+          syntax: "arr.copyWithin(target, start, end)",
+          example: "let arr = [1, 2, 3, 4, 5];\narr.copyWithin(0, 3); // 返回 [4, 5, 3, 4, 5]",
+        },
+        {
+          name: "fill()",
+          type: "modifies",
+          description: "用一个固定值填充一个数组中从起始索引到终止索引内的全部元素",
+          syntax: "arr.fill(value, start, end)",
+          example: "let arr = [1, 2, 3];\narr.fill(0); // 返回 [0, 0, 0], arr 变为 [0, 0, 0]",
+        },
+        {
+          name: "entries()",
+          type: "iteration",
+          description: "返回一个新的Array Iterator对象，该对象包含数组中每个索引的键/值对",
+          syntax: "arr.entries()",
+          example: "let arr = ['a', 'b', 'c'];\nfor (let [index, element] of arr.entries()) {\n  console.log(index, element);\n}",
+        },
+        {
+          name: "keys()",
+          type: "iteration",
+          description: "返回一个包含数组中每个索引键的Array Iterator对象",
+          syntax: "arr.keys()",
+          example: "let arr = ['a', 'b', 'c'];\nfor (let key of arr.keys()) {\n  console.log(key); // 0, 1, 2\n}",
+        },
+        {
+          name: "values()",
+          type: "iteration",
+          description: "返回一个新的 Array Iterator 对象，该对象包含数组每个索引的值",
+          syntax: "arr.values()",
+          example: "let arr = ['a', 'b', 'c'];\nfor (let value of arr.values()) {\n  console.log(value); // 'a', 'b', 'c'\n}",
+        },
+        {
+          name: "Array.from()",
+          type: "accessor",
+          description: "从类数组或可迭代对象创建一个新的数组实例",
+          syntax: "Array.from(arrayLike, mapFn, thisArg)",
+          example: "Array.from('foo'); // 返回 ['f', 'o', 'o']",
+        },
+        {
+          name: "Array.isArray()",
+          type: "accessor",
+          description: "用于确定传递的值是否是一个 Array",
+          syntax: "Array.isArray(value)",
+          example: "Array.isArray([1, 2, 3]); // 返回 true",
+        },
+        {
+          name: "Array.of()",
+          type: "accessor",
+          description: "创建一个具有可变数量参数的新数组实例，而不考虑参数的数量或类型",
+          syntax: "Array.of(element0, element1, ..., elementN)",
+          example: "Array.of(1, 2, 3); // 返回 [1, 2, 3]",
+        },
+      ];
+
+      const stringMethods = [
+        {
+          name: "charAt()",
+          type: "accessor",
+          description: "返回指定位置的字符",
+          syntax: "str.charAt(index)",
+          example: "let str = 'Hello';\nstr.charAt(1); // 返回 'e'",
+        },
+        {
+          name: "charCodeAt()",
+          type: "accessor",
+          description: "返回指定位置的字符的 Unicode 编码",
+          syntax: "str.charCodeAt(index)",
+          example: "let str = 'Hello';\nstr.charCodeAt(1); // 返回 101",
+        },
+        {
+          name: "fromCharCode()",
+          type: "accessor",
+          description: "接收任意数量的码元，返回对应字符拼接的字符串。",
+          syntax: "String.fromCharCode(101)",
+          example: "String.fromCharCode(101); // 输出 'e'",
+        },
+        {
+          name: "codePointAt()",
+          type: "accessor",
+          description: "返回指定位置的字符的 Unicode 码点",
+          syntax: "str.codePointAt(pos)",
+          example: "let str = 'Hello';\nstr.codePointAt(1); // 返回 101",
+        },
+        {
+          name: "fromCodePoint()",
+          type: "accessor",
+          description: "接收任意数量的码点，返回对应字符拼接的字符串",
+          syntax: "String.fromCodePoint(128552)",
+          example: "String.fromCodePoint(128552); // 输出 '🚀'",
+        },
+        {
+          name: "concat()",
+          type: "accessor",
+          description: "连接两个或多个字符串，返回新字符串",
+          syntax: "str.concat(str2, ..., strN)",
+          example: "let str1 = 'Hello';\nlet str2 = 'World';\nstr1.concat(' ', str2); // 返回 'Hello World'",
+        },
+        {
+          name: "includes()",
+          type: "accessor",
+          description: "判断字符串是否包含指定的子字符串，返回布尔值",
+          syntax: "str.includes(searchString, position)",
+          example: "let str = 'Hello World';\nstr.includes('World'); // 返回 true",
+        },
+        {
+          //区分大小写。length 超出范围时，使用字符串实际长度
+          name: "endsWith()",
+          type: "accessor",
+          description: "判断当前字符串是否以指定的子字符串结尾，返回布尔值",
+          syntax: "str.endsWith(searchString, length)",
+          example: 'const text = "Hello world, welcome to the universe.";\ntext.endsWith("world", 11) //true (只检查前11个字符)',
+        },
+        {
+          // 推荐使用
+          // if (url.startsWith("https://")) {
+          //   // 处理安全连接
+          // }
+
+          // // 不推荐使用（性能较差）
+          // if (url.indexOf("https://") === 0) {
+          //   // 处理安全连接
+          // }
+
+          // // 更不推荐使用（性能最差）
+          // if (/^https:\/\//.test(url)) {
+          //   // 处理安全连接
+          // }
+          name: "startsWith()",
+          type: "accessor",
+          description: "判断当前字符串是否以指定的子字符串开头，返回布尔值",
+          syntax: "str.startsWith(searchString, position) position（可选）：开始搜索的位置，默认为 0",
+          example: 'const text = "Hello world";\ntext.startsWith("world", 6); //true (从索引6开始搜索)',
+        },
+        {
+          name: "indexOf()",
+          type: "accessor",
+          description: "返回指定值在字符串中首次出现的位置，未找到返回-1",
+          syntax: "str.indexOf(searchValue, fromIndex)",
+          example: "let str = 'Hello World';\nstr.indexOf('World'); // 返回 6",
+        },
+        {
+          name: "lastIndexOf()",
+          type: "accessor",
+          description: "返回指定值在字符串中最后出现的位置，未找到返回-1",
+          syntax: "str.lastIndexOf(searchValue, fromIndex)",
+          example: "let str = 'Hello World, Hello JavaScript';\nstr.lastIndexOf('Hello'); // 返回 13",
+        },
+        {
+          //localeCompare() 方法并没有被废弃。它仍然是 JavaScript 中一个有效的字符串方法，用于比较两个字符串并考虑本地化规则。
+          // localeCompare() 方法的主要用途包括：
+
+          // 字符串比较：比较两个字符串，返回一个数字表示它们的相对顺序（-1、0 或 1）。
+          // 本地化排序：根据特定语言环境进行字符串排序，这对于处理不同语言的文本非常重要。
+          // 复杂排序：在数组的 sort() 方法中作为比较函数使用，特别是对包含国际字符的文本进行排序。
+          name: "localeCompare()",
+          type: "accessor",
+          description: "返回一个数字来指示一个参考字符串是否在排序顺序前面或之后或与给定字符串相同",
+          syntax: "str.localeCompare(compareString, locales, options)",
+          example: "let str = 'apple';\nstr.localeCompare('banana'); // 返回 -1",
+        },
+        {
+          //只返回匹配的字符串，不包含捕获组
+          name: "match()",
+          type: "accessor",
+          description: "返回一个数组，包含所有匹配正则表达式的子串，或null没有匹配",
+          syntax: "str.match(regexp)",
+          example: "let str = 'The rain in SPAIN stays mainly in the plain';\nstr.match(/ain/g); // 返回 ['ain', 'ain', 'ain']",
+        },
+        // matchAll() 与 match() 方法的区别
+        // const text = "test1test2";
+        // const regex = /test(\d)/g;
+
+        // // 使用 match() 方法
+        // console.log(text.match(regex));
+        // // 输出: ['test1', 'test2'] - 只返回匹配的字符串，不包含捕获组
+
+        // // 使用 matchAll() 方法
+        // console.log([...text.matchAll(regex)]);
+        // // 输出:
+        // // [
+        // //   ['test1', '1', index: 0, input: 'test1test2', groups: undefined],
+        // //   ['test2', '2', index: 5, input: 'test1test2', groups: undefined]
+        // // ]
+        // // 包含完整的匹配信息和捕获组
+        {
+          // 包含完整的匹配信息和捕获组
+          // 提取所有电话号码
+          // const text = "联系方式：13800138000, 13900139000, 13700137000";
+          // const phoneRegex = /1[3-9]\d{9}/g;
+
+          // for (const match of text.matchAll(phoneRegex)) {
+          //   console.log(`找到电话号码: ${match[0]} 位置: ${match.index}`);
+          // }
+
+          //处理捕获组
+          //const text = "日期: 2023-12-25, 2024-01-01";
+          // const dateRegex = /(\d{4})-(\d{2})-(\d{2})/g;
+
+          // for (const match of text.matchAll(dateRegex)) {
+          //   const [fullMatch, year, month, day] = match;
+          //   console.log(`完整日期: ${fullMatch}`);
+          //   console.log(`年: ${year}, 月: ${month}, 日: ${day}`);
+          // }
+          // // 输出:
+          // // 完整日期: 2023-12-25
+          // // 年: 2023, 月: 12, 日: 25
+          // // 完整日期: 2024-01-01
+          // // 年: 2024, 月: 01, 日: 01
+          name: "matchAll()",
+          type: "accessor",
+          description: "返回一个包含所有匹配正则表达式的结果及分组捕获组的迭代器，如果没有匹配项，则返回 null。",
+          syntax: "str.matchAll(regexp)",
+          example: "let str = 'test1test2';\nfor (const match of str.matchAll(/test(\\d)/g)) {\n  console.log(match);\n}",
+        },
+        {
+          name: "normalize()",
+          type: "accessor",
+          description: "按照指定的一种 Unicode 正规形式将当前字符串正规化",
+          syntax: "str.normalize(form)",
+          example: "let str = '\\u1E9B\\u0323';\nstr.normalize('NFC'); // 返回 'ẛ̣'",
+        },
+        {
+          name: "padEnd()",
+          type: "accessor",
+          description: "会用指定字符串填充当前字符串尾部（如果需要的话则重复填充），返回填充后达到指定长度的字符串",
+          syntax: "str.padEnd(targetLength, padString)",
+          example: "let str = 'Hello';\nstr.padEnd(10, '.'); // 返回 'Hello.....'",
+        },
+        {
+          name: "padStart()",
+          type: "accessor",
+          description: "会用指定字符串填充当前字符串头部（如果需要的话则重复填充），返回填充后达到指定长度的字符串",
+          syntax: "str.padStart(targetLength, padString)",
+          example: "let str = '5';\nstr.padStart(3, '0'); // 返回 '005'",
+        },
+        {
+          name: "repeat()",
+          type: "accessor",
+          description: "返回一个新字符串，表示将原字符串重复了指定次数后的结果",
+          syntax: "str.repeat(count)",
+          example: "let str = 'Hello';\nstr.repeat(2); // 返回 'HelloHello'",
+        },
+        {
+          name: "replace()",
+          type: "accessor",
+          description: "返回一个由替换值替换部分或所有的模式匹配项后的新字符串",
+          syntax: "str.replace(regexp|substr, newSubstr|function)",
+          example: "let str = 'Hello World';\nstr.replace('World', 'JavaScript'); // 返回 'Hello JavaScript'",
+        },
+        // replaceAll() 和 replace() 两者的主要区别
+        // 特性	replace()	replaceAll()
+        // 默认替换范围	仅第一个匹配项	所有匹配项
+        // 字符串参数	只替换第一个	替换所有
+        // 正则表达式	可选全局标志	必须带全局标志
+        // 引入时间	JavaScript 早期	ES2021 (ES12)
+        // 特殊字符处理	需要转义	自动处理
+        // 捕获组支持	支持	支持（仅正则表达式）
+        {
+          name: "replaceAll()",
+          type: "accessor",
+          description: "返回一个新字符串，新字符串所有满足模式的部分都已被替换项替换",
+          syntax: "str.replaceAll(regexp|substr, newSubstr|function)",
+          example: "let str = 'Hello World World';\nstr.replaceAll('World', 'JavaScript'); // 返回 'Hello JavaScript JavaScript'",
+        },
+        {
+          name: "search()",
+          type: "accessor",
+          description: "返回字符串中匹配正则表达式的第一个索引，如果没有匹配项，则返回-1",
+          syntax: "str.search(regexp)",
+          example: "let str = 'Hello World';\nstr.search(/World/); // 返回 6",
+        },
+        {
+          name: "slice()",
+          type: "accessor",
+          description: "返回一个字符串的子串，从 start 开始到 end 结束（不包括 end）",
+          syntax: "str.slice(start, end)",
+          example: "let str = 'Hello World';\nstr.slice(6, 11); // 返回 'World'",
+        },
+        {
+          // separator（可选）：指定用来分割字符串的字符或正则表达式。如果省略此参数或传入 undefined，则返回的数组包含整个字符串作为唯一元素。
+          //limit（可选）：一个非负整数，限制返回数组的长度，而不是限制子字符串的数量。
+          //limit 为 0 时返回空数组
+          //当达到 limit 指定的长度时，剩余的字符串将作为数组最后一个元素返回（如果还有剩余的话）
+          //如果在达到限制前就到达字符串末尾，返回的数组可能少于 limit 指定的长度
+          //limit 参数用于限制返回数组的长度，这对于处理大型字符串或只需要前几个分割结果时非常有用
+          //如果分隔符出现在字符串开头或结尾，或者连续出现，结果数组中会包含空字符串
+          name: "split()",
+          type: "accessor",
+          description: "将字符串分割为子字符串数组，并返回该数组",
+          name: "split()",
+          syntax: "str.split(separator/regexp, limit);limit限制返回数组的长度。",
+          example: "let str = 'Hello World';\nstr.split(' '); // 返回 ['Hello', 'World']",
+        },
+        {
+          name: "substring()",
+          type: "accessor",
+          description: "返回一个字符串的子串，从 start 开始到 end 结束（不包括 end）",
+          syntax: "str.substring(start, end)",
+          example: "let str = 'Hello World';\nstr.substring(6, 11); // 返回 'World'",
+        },
+        {
+          name: "substr()",
+          type: "accessor",
+          description: "返回一个字符串从开始索引，截取指定长度的子字符串",
+          syntax: "str.substr(start: number, length?: number)",
+          example: "let str = 'Hello World';\nstr.substr(6, 1); // 返回 'W'",
+        },
+        {
+          name: "toLowerCase()",
+          type: "accessor",
+          description: "会将调用该方法的字符串值转为小写形式，并返回",
+          syntax: "str.toLowerCase()",
+          example: "let str = 'Hello World';\nstr.toLowerCase(); // 返回 'hello world'",
+        },
+        {
+          name: "toUpperCase()",
+          type: "accessor",
+          description: "会将调用该方法的字符串值转为大写形式，并返回",
+          syntax: "str.toUpperCase()",
+          example: "let str = 'Hello World';\nstr.toUpperCase(); // 返回 'HELLO WORLD'",
+        },
+        {
+          name: "toLocaleLowerCase()",
+          type: "accessor",
+          description: "会将调用该方法的字符串值转为小写形式，并返回",
+          syntax: "str.toLocaleLowerCase(locales?: string|string[])",
+          example: '"İ".toLocaleLowerCase("tr") → "i"',
+        },
+        {
+          name: "toLocaleUpperCase()",
+          type: "accessor",
+          description: "会将调用该方法的字符串值转为大写形式，并返回",
+          syntax: "str.toLocaleUpperCase(locales?: string|string[])",
+          example: '"i".toLocaleUpperCase("tr") → "İ"',
+        },
+        {
+          name: "trim()",
+          type: "accessor",
+          description: "会从一个字符串的两端删除空白字符",
+          syntax: "str.trim()",
+          example: "let str = '   Hello World   ';\nstr.trim(); // 返回 'Hello World'",
+        },
+        {
+          name: "trimStart()",
+          type: "accessor",
+          description: "从字符串的开头删除空格，返回一个新字符串",
+          syntax: "str.trimStart()",
+          example: "let str = '   Hello World   ';\nstr.trimStart(); // 返回 'Hello World   '",
+        },
+        {
+          name: "trimEnd()",
+          type: "accessor",
+          description: "从一个字符串的末端移除空白字符，返回一个新字符串",
+          syntax: "str.trimEnd()",
+          example: "let str = '   Hello World   ';\nstr.trimEnd(); // 返回 '   Hello World'",
+        },
+        {
+          name: "valueOf()",
+          type: "accessor",
+          description: "返回 String 对象的原始值",
+          syntax: "str.valueOf()",
+          example: "let str = new String('Hello World');\nstr.valueOf(); // 返回 'Hello World'",
+        },
+        {
+          name: "toString()",
+          type: "accessor",
+          description: "返回指定对象的字符串形式",
+          syntax: "str.toString()",
+          example: "let str = new String('Hello World');\nstr.toString(); // 返回 'Hello World'",
+        },
+        {
+          name: "toLocaleString()",
+          type: "继承",
+          description: "行为与 toString() 方法基本相同",
+          syntax: "str.toLocaleString()",
+          example: "toLocaleString()不会根据语言环境进行特殊处理(不会像 Number 或 Date 对象那样进行本地化格式化)，而是直接返回字符串本身。",
+        },
+        {
+          name: "at()",
+          type: "accessor",
+          description: "接受一个整数值并返回该索引对应的字符，允许正数和负数。负数从字符串末尾开始计数",
+          syntax: "str.at(index)",
+          example: "let str = 'Hello';\nstr.at(-1); // 返回 'o'",
+        },
+      ];
+
+      // 初始化方法
+      function initMethods() {
+        renderMethods("array-methods-grid", arrayMethods);
+        renderMethods("string-methods-grid", stringMethods);
+
+        // 更新方法总数
+        document.getElementById("total-methods").textContent = arrayMethods.length + stringMethods.length;
+      }
+
+      function renderMethods(containerId, methods) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+
+        methods.forEach((method) => {
+          const card = document.createElement("div");
+          card.className = `method-card ${method.type}`;
+
+          card.innerHTML = `
+                        <div class="method-header">
+                            <div class="method-name">${method.name}</div>
+                            <div class="method-type ${method.type}">${getTypeLabel(method.type)}</div>
+                        </div>
+                        <div class="method-desc">${method.description}</div>
+                        <div class="method-syntax">${method.syntax}</div>
+                        <div class="method-example">${method.example}</div>
+                    `;
+
+          container.appendChild(card);
+        });
+      }
+
+      function getTypeLabel(type) {
+        const labels = {
+          modifies: "修改原数据",
+          accessor: "访问器",
+          iteration: "迭代方法",
+        };
+        return labels[type] || type;
+      }
+
+      // 标签切换
+      function initTabs() {
+        const tabBtns = document.querySelectorAll(".tab-btn");
+        const tabContents = document.querySelectorAll(".tab-content");
+
+        tabBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            // 移除所有active类
+            tabBtns.forEach((b) => b.classList.remove("active"));
+            tabContents.forEach((c) => c.classList.remove("active"));
+
+            // 添加active类到当前标签
+            btn.classList.add("active");
+            const tabId = btn.getAttribute("data-tab");
+            document.getElementById(tabId).classList.add("active");
+          });
+        });
+      }
+
+      // 搜索功能
+      function initSearch() {
+        const searchInput = document.getElementById("search-input");
+
+        searchInput.addEventListener("input", () => {
+          const searchTerm = searchInput.value.toLowerCase();
+
+          // 搜索数组方法
+          filterMethods("array-methods-grid", arrayMethods, searchTerm);
+
+          // 搜索字符串方法
+          filterMethods("string-methods-grid", stringMethods, searchTerm);
+        });
+      }
+
+      function filterMethods(containerId, methods, searchTerm) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+
+        const filteredMethods = methods.filter((method) => method.name.toLowerCase().includes(searchTerm) || method.description.toLowerCase().includes(searchTerm) || method.syntax.toLowerCase().includes(searchTerm));
+
+        if (filteredMethods.length === 0) {
+          container.innerHTML = `<div class="no-results">未找到匹配的方法</div>`;
+        } else {
+          renderMethods(containerId, filteredMethods);
+
+          // 高亮搜索词
+          if (searchTerm) {
+            const cards = container.querySelectorAll(".method-card");
+            cards.forEach((card) => {
+              const text = card.textContent;
+              const regex = new RegExp(`(${searchTerm})`, "gi");
+              card.innerHTML = card.innerHTML.replace(regex, '<span class="highlight">$1</span>');
+            });
+          }
+        }
+      }
+
+      // 演示功能
+      let demoArray = [1, 2, 3, 4, 5];
+      let demoString = "Hello, JavaScript World!";
+
+      function updateCodeDisplay() {
+        document.getElementById("array-code").textContent = `let arr = [${demoArray.join(", ")}];`;
+        document.getElementById("string-code").textContent = `let str = "${demoString}";`;
+      }
+
+      function demoArrayMethod(method, ...args) {
+        updateCodeDisplay();
+        let result = `初始数组: [${demoArray.join(", ")}]\n`;
+        result += `执行 arr.${method}(${args.map((a) => (typeof a === "string" ? `"${a}"` : a)).join(", ")})...\n\n`;
+
+        let returnValue;
+        let arrayBefore = [...demoArray];
+
+        try {
+          switch (method) {
+            case "push":
+              returnValue = demoArray.push(...args);
+              break;
+            case "pop":
+              returnValue = demoArray.pop();
+              break;
+            case "shift":
+              returnValue = demoArray.shift();
+              break;
+            case "unshift":
+              returnValue = demoArray.unshift(...args);
+              break;
+            case "slice":
+              returnValue = demoArray.slice(...args);
+              break;
+            case "splice":
+              returnValue = demoArray.splice(...args);
+              break;
+            case "map":
+              returnValue = demoArray.map((x) => eval(`(${args[0]})`));
+              break;
+            case "filter":
+              returnValue = demoArray.filter((x) => eval(`(${args[0]})`));
+              break;
+            case "reduce":
+              returnValue = demoArray.reduce((acc, x) => eval(`(${args[0]})`), args[1]);
+              break;
+            case "reverse":
+              returnValue = demoArray.reverse();
+              break;
+            case "sort":
+              returnValue = demoArray.sort();
+              break;
+          }
+
+          result += `返回值: ${JSON.stringify(returnValue)}\n\n`;
+
+          if (["push", "pop", "shift", "unshift", "splice", "reverse", "sort"].includes(method)) {
+            result += `原数组已被修改: [${demoArray.join(", ")}]`;
+          } else {
+            result += `新数组: [${Array.isArray(returnValue) ? returnValue.join(", ") : returnValue}]\n`;
+            result += `原数组未被修改: [${arrayBefore.join(", ")}]`;
+          }
+        } catch (error) {
+          result += `错误: ${error.message}`;
+        }
+
+        document.getElementById("array-result").textContent = result;
+      }
+
+      function demoStringMethod(method, ...args) {
+        updateCodeDisplay();
+        let result = `初始字符串: "${demoString}"\n`;
+        result += `执行 str.${method}(${args.map((a) => (typeof a === "string" ? `"${a}"` : a)).join(", ")})...\n\n`;
+
+        let returnValue;
+
+        try {
+          switch (method) {
+            case "slice":
+              returnValue = demoString.slice(...args);
+              break;
+            case "substring":
+              returnValue = demoString.substring(...args);
+              break;
+            case "split":
+              returnValue = demoString.split(...args);
+              break;
+            case "replace":
+              returnValue = demoString.replace(...args);
+              break;
+            case "toUpperCase":
+              returnValue = demoString.toUpperCase();
+              break;
+            case "toLowerCase":
+              returnValue = demoString.toLowerCase();
+              break;
+            case "charAt":
+              returnValue = demoString.charAt(...args);
+              break;
+            case "indexOf":
+              returnValue = demoString.indexOf(...args);
+              break;
+            case "includes":
+              returnValue = demoString.includes(...args);
+              break;
+            case "trim":
+              returnValue = demoString.trim();
+              break;
+            case "padStart":
+              returnValue = demoString.padStart(...args);
+              break;
+          }
+
+          result += `返回值: ${typeof returnValue === "string" ? `"${returnValue}"` : returnValue}\n\n`;
+          result += `原字符串未被修改: "${demoString}"`;
+        } catch (error) {
+          result += `错误: ${error.message}`;
+        }
+
+        document.getElementById("string-result").textContent = result;
+      }
+
+      function resetArray() {
+        demoArray = [1, 2, 3, 4, 5];
+        updateCodeDisplay();
+        document.getElementById("array-result").textContent = "数组已重置为 [1, 2, 3, 4, 5]";
+      }
+
+      function resetString() {
+        demoString = "Hello, JavaScript World!";
+        updateCodeDisplay();
+        document.getElementById("string-result").textContent = '字符串已重置为 "Hello, JavaScript World!"';
+      }
+
+      // 初始化
+      document.addEventListener("DOMContentLoaded", () => {
+        initMethods();
+        initTabs();
+        initSearch();
+        updateCodeDisplay();
+      });
+    </script>
+  </body>
+</html>

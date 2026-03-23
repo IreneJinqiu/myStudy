@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div></div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第7章：迭代器与生成器",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //7.2.2迭代器协议
+      // 示例代码
+
+      //可迭代对象
+      let arr = ["foo", "bar"];
+      //迭代器工厂函数
+      console.log(arr[Symbol.iterator]); //ƒ values() { [native code] }
+      console.log(typeof arr[Symbol.iterator]); //function
+      //调用迭代器工厂函数，返回一个迭代器对象
+      let iterator = arr[Symbol.iterator]();
+      console.log(iterator); //Array Iterator {}
+      console.log(typeof iterator); //object
+      //执行迭代
+      //调用迭代器对象的next()方法，返回一个IteratorResult对象
+      console.log(iterator.next()); //{value: "foo", done: false}
+      console.log(iterator.next()); //{value: "bar", done: false}
+      console.log(iterator.next()); //{value: undefined, done: true}
+      //这里通过创建迭代器并调用next()方法按顺序迭代了数组，直至不再产生新值。
+      //只要迭代器到达done:true状态，就不会再产生新值了。
+      //如果继续调用next()方法，返回的仍然是{value: undefined, done: true}。
+      //每个迭代器都表示对可迭代对象的一次性有序遍历。不同迭代器实例相互之间没有联系。
+      let iterator2 = arr[Symbol.iterator]();
+      console.log(iterator2.next()); //{value: "foo", done: false}
+      console.log(iterator2.next()); //{value: "bar", done: false}
+      console.log(iterator2.next()); //{value: undefined, done: true}
+      //迭代器并不与可迭代对象某个时刻的快照绑定，而仅仅是使用游标来记录遍历可迭代对象的历程。
+      //如果可迭代对象在迭代期间被修改了，那么迭代器也会反映相应的变化。
+      // arr.push("baz");
+      // let iterator3 = arr[Symbol.iterator]();
+      // console.log(iterator3.next()); //{value: "foo", done: false}
+      // console.log(iterator3.next()); //{value: "bar", done: false}
+      // console.log(iterator3.next()); //{value: "baz", done: false}
+      // console.log(iterator3.next()); //{value: undefined, done: true}
+      console.log(arr); //["foo", "bar"]
+      arr.splice(1, 0, "baz"); //在索引1位置插入"baz"
+      console.log(arr); //["foo", "baz", "bar"]
+      let iterator3 = arr[Symbol.iterator]();
+      console.log(iterator3.next()); //{value: "foo", done: false}
+      console.log(iterator3.next()); //{value: "baz", done: false}
+      console.log(iterator3.next()); //{value: "bar", done: false}
+      console.log(iterator3.next()); //{value: undefined, done: true}
+
+      //比较一个显式的迭代器实现和一个原生的迭代器实现
+      class Foo {
+        [Symbol.iterator]() {
+          //迭代器实现
+          return {
+            next() {
+              return { value: "foo", done: false };
+            },
+          };
+        }
+      }
+      let f = new Foo();
+      //调用迭代器工厂函数，返回一个迭代器对象
+      console.log(f[Symbol.iterator]); //ƒ [Symbol.iterator]() { return { next() { return { value: "foo", done: false }; } }; }
+      console.log(f[Symbol.iterator]().next()); //{value: "foo", done: false}
+
+      //Array.prototype[Symbol.iterator]是内置的迭代器工厂函数
+      console.log(Array.prototype[Symbol.iterator]); //ƒ values() { [native code] }
+      console.log([1, 2, 3][Symbol.iterator]()); //Array Iterator {}
+      console.log([1, 2, 3][Symbol.iterator]().next()); //{value: 1, done: false}
+
+      //自定义迭代器
+      //示例：Counter类只能迭代一定的次数
+      class Counter {
+        constructor(limit) {
+          this.count = 1;
+          this.limit = limit;
+        }
+        //next()方法可以写在Symbol.iterator方法里，也可以单独写在类里。
+        //将 next() 方法定义为类的方法（外部方式）
+        next() {
+          //迭代器方法
+          if (this.count <= this.limit) {
+            return { value: this.count++, done: false };
+          } else {
+            return { value: undefined, done: true };
+          }
+        }
+        //让迭代器本身也是可迭代的
+        [Symbol.iterator]() {
+          return this; //返回迭代器对象本身，这样迭代器也实现了Iterable接口
+        }
+      }
+      let counter = new Counter(3);
+      // console.log(counter.next()); //{value: 1, done: false}
+      // console.log(counter.next()); //{value: 2, done: false}
+      // console.log(counter.next()); //{value: 3, done: false}
+      // console.log(counter.next()); //{value: undefined, done: true}
+      //for-of循环会自动调用可迭代对象的迭代器工厂函数创建一个迭代器，然后反复调用迭代器的next()方法，直到done:true为止。
+      // for (const i of counter) {
+      //   console.log(i); //1 2 3
+      // } //不会输出任何东西，因为迭代器已经到达done:true状态
+      for (const i of counter) {
+        console.log(i); //1 2 3
+      }
+      //counter类实现了可迭代接口，但不理想，因为它的每个实例只能被迭代一次。
+      for (const i of counter) {
+        console.log(i); //不会输出任何东西，因为迭代器已经到达done:true状态
+      }
+
+      //为了让一个可迭代对象都能够创建多个迭代器，必须每创建一个迭代器就对应一个新计数器。为此，可以把计数器变量放到闭包里，然后通过闭包返回迭代器。
+      class Counter2 {
+        constructor(limit) {
+          this.limit = limit;
+        }
+        // 可迭代对象需要有 Symbol.iterator 方法
+        [Symbol.iterator]() {
+          let count = 1; //把计数器变量放到闭包里
+          let limit = this.limit;
+          return {
+            //返回一个迭代器，这个迭代器实现 next() 方法，不可迭代，只能通过 next() 方法获取下一个值。
+            next() {
+              //在 Symbol.iterator 方法内部定义 next() 方法（内联方式）
+              if (count <= limit) {
+                return { value: count++, done: false };
+              } else {
+                return { value: undefined, done: true };
+              }
+            },
+          };
+        }
+      }
+      let counter2 = new Counter2(3);
+      for (const i of counter2) {
+        console.log(i); //1 2 3
+      }
+      for (const i of counter2) {
+        console.log(i); //1 2 3
+      }
+
+      //每个以这种方式创建的迭代器也实现了Iterable接口。
+      //Symbol.iterator属性引用的工厂函数会返回相同的迭代器对象。
+      let arr2 = ["foo", "bar", "baz"];
+      let t1 = arr2[Symbol.iterator]();
+      console.log(t1); //Array Iterator {}
+      console.log(t1[Symbol.iterator]); //[Symbol.iterator]() { [native code] }
+      let t2 = t1[Symbol.iterator]();
+      console.log(t2); //Array Iterator {}
+      console.log(t1 === t2); //true
+      //因为每个迭代器也实现了Iterable接口，所以它们可以用在任何期待可迭代对象的地方，比如for-of循环。
+      for (const i of arr2) {
+        console.log(i); //foo bar baz
+      }
+      for (const i of t1) {
+        console.log(i); //foo bar baz
+      }
+      for (const i of t2) {
+        console.log(i); //不会输出任何东西，因为迭代器已经到达done:true状态
+      }
+
+      let iterator4 = counter[Symbol.iterator]();
+      console.log(iterator4); //Counter {count: 4, limit: 3}
+      console.log(iterator4[Symbol.iterator]() === iterator4); //true
+
+      let iterator5 = counter2[Symbol.iterator]();
+      console.log(iterator5); //{next: ƒ} 迭代器对象
+      // 检查是否有 Symbol.iterator 方法
+      console.log("是否有 Symbol.iterator 方法:", typeof iterator5[Symbol.iterator]); // 是否有 Symbol.iterator 方法: undefined
+      console.log(iterator5[Symbol.iterator]()); //Uncaught TypeError: iterator5[Symbol.iterator] is not a function
+      /*
+       * iterator5[Symbol.iterator] is not a function
+       *
+       * 这个错误意味着你试图在 iterator5 对象上调用 [Symbol.iterator]() 方法，
+       * 但是 iterator5 对象没有定义 Symbol.iterator 方法，因此它不是一个可迭代对象。
+       *
+       * 常见原因：
+       * 1. 直接创建了一个迭代器对象，而不是可迭代对象
+       * 2. 忘记在类或对象中实现 Symbol.iterator 方法
+       * 3. 错误地将迭代器和可迭代对象混淆
+       *
+       * 理解迭代器和可迭代对象的区别：
+       * - 可迭代对象 (Iterable)：实现了 [Symbol.iterator] 方法的对象
+       * - 迭代器 (Iterator)：有 next() 方法的对象，可能还有 return() 和 throw() 方法
+       */
+
+      /*
+       * 总结避免 TypeError 的要点：
+       * 1. 确保要在 for...of 循环中使用的对象实现了 [Symbol.iterator] 方法
+       * 2. 区分可迭代对象（有 [Symbol.iterator]）和迭代器（有 next() 方法）
+       * 3. 可以让迭代器本身也是可迭代的，通过让 [Symbol.iterator] 返回 this
+       * 4. 在使用对象进行迭代前，可以先检查它是否可迭代
+       */
+
+      //Map
+      //使用嵌套数组初始化映射
+      // let m1 = new Map([
+      //   [1, "a"],
+      //   [2, "b"],
+      //   [3, "c"],
+      // ]);
+      // console.log(m1.size);
+
+      // let m2 = new Map({
+      //   //生成器函数使用function*关键字声明，与普通函数不同，它们可以返回一个迭代器对象，该对象遵循迭代器协议，可以逐步生成值。
+      //   [Symbol.iterator]: function* () {
+      //     //当生成器函数执行到yield表达式时，它会暂停执行，并将yield后面的值返回给调用者。函数的状态会被保存，以便稍后可以从暂停的地方继续执行。
+      //     yield [1, "a"];
+      //     yield [2, "b"];
+      //     yield [3, "c"];
+      //   },
+      // });
+      // console.log(m2.size);
+
+      // console.log(m2.entries === m2[Symbol.iterator]);
+
+      // console.log([...m2]);
+
+      // //把数组复制到映射
+      // let testArr2 = [1, 2, 3];
+      // const m3 = new Map(testArr2.map((item) => [item, item * 2]));
+      // console.log(m3);
+
+      //测试迭代器实例的return属性是不是函数对象。
+      // let iterator = [1, 2, 3, 4, 5][Symbol.iterator]();
+      // console.log(iterator.return === iterator.next); //false
+      // iterator.return = function () {
+      //   console.log("Exiting early");
+      //   return { done: true };
+      // };
+      // //提前退出
+      // for (let i of iterator) {
+      //   console.log(i);
+      //   if (i > 2) {
+      //     break;
+      //   }
+      // }
+      // //数组的迭代器是不能关闭的。
+      // //如果迭代器没有关闭，则还可以继续从上次离开的地方继续迭代。
+      // for (let i of iterator) {
+      //   console.log(i);
+      // }
+
+      ///console.log(iterator.return()); //{done: true}
+      //console.log([...iterator]); //[1, 2, 3, 4, 5]
+      //console.log(iterator.next()); //{value: undefined, done: true}
+
+      //通过yield关键字退出生成器函数
+      // function* generator() {
+      //   yield "foo";
+      //   yield "bar";
+      //   return "baz";
+      // }
+      // let g = generator();
+      // console.log(g.next()); //{value: "foo", done: false}
+      // console.log(g.next()); //{value: "bar", done: false}
+      // console.log(g.next()); //{value: "baz", done: true}
+
+      //生成器对象作为可迭代对象
+      // function* generator() {
+      //   yield 1;
+      //   yield 2;
+      //   yield 3;
+      // }
+      // for (const i of generator()) {
+      //   console.log(i);
+      // }
+
+      // function* generator(initial) {
+      //   console.log(initial);
+      //   //yield除了可以作为函数的中间返回语句使用，还可以作为函数的中间参数使用。
+      //   //上一次让生成器函数暂停的yield关键字会接收传给next()方法的第一个值。
+      //   console.log(yield);
+      //   console.log(yield);
+      // }
+      // let g = generator("foo");
+      // g.next(""); //foo
+      // g.next("baz"); //baz
+      // g.next("qux"); //qux
+
+      //yield关键字可以同时用于输入和输出
+      // function* generator() {
+      //   return yield "foo";
+      // }
+      // let g = generator("foo");
+      // console.log(g.next()); //{value: "foo", done: false}
+      // console.log(g.next("bar")); //{value: "bar", done: true}
+
+      // function* generator1() {
+      //   for (const x of [1, 2, 3]) {
+      //     yield x;
+      //   }
+      // }
+
+      // for (const item of generator1()) {
+      //   console.log(item);
+      // }
+      // //等价写法
+      // function* generator2() {
+      //   yield* [1, 2, 3];
+      // }
+
+      // for (const item of generator2()) {
+      //   console.log(item);
+      // }
+
+      //for-of循环等内置语言结构会忽略状态为done:true的IteratorObject内部返回的值。
+      // function* generator() {
+      //   yield* [1, 2, 3, 4, 5];
+      // }
+      // let g = generator();
+
+      // console.log(g.next()); //{value: 1, done: false}
+
+      // for (const x of g) {
+      //   if (x > 2) {
+      //     g.return(4);
+      //   }
+      //   console.log(x);
+      // }
+      // console.log(g.next()); //{value: undefined, done: true}
+      // console.log(g.return(5)); //{value: 5, done: true}
+
+      //throw()方法会在暂停的时候将一个提供的错误注入到生成器对象中，如果错误未被处理，生成器就会关闭。
+      // function* generator() {
+      //   for (const x of [1, 2, 3, 4, 5]) {
+      //     try {
+      //       yield x;
+      //     } catch (error) {
+      //       console.log(error);
+      //     }
+      //   }
+      // }
+      // let g = generator();
+      // console.log(g.next()); //{value: 1, done: false}
+      // //g.throw(new Error("出错了")); //Error: 出错了
+      // g.throw("foo"); //foo
+      // console.log(g.next()); //{value: 3, done: false}
+
+      /*
+       * Symbol.iterator 和 Symbol.asyncIterator 的区别
+       *
+       * 1. Symbol.iterator:
+       *    - 用于同步迭代
+       *    - next() 方法直接返回 IteratorResult 对象
+       *    - 与 for...of 循环配合使用
+       *
+       * 2. Symbol.asyncIterator:
+       *    - 用于异步迭代
+       *    - next() 方法返回 Promise，该 Promise 解析为 IteratorResult 对象
+       *    - 与 for await...of 循环配合使用
+       */
+
+      /*
+       * 总结：
+       * 1. Symbol.iterator 用于同步迭代，next() 直接返回值
+       * 2. Symbol.asyncIterator 用于异步迭代，next() 返回 Promise
+       * 3. for...of 用于同步迭代，for await...of 用于异步迭代
+       * 4. 异步迭代适用于需要等待的操作（网络请求、文件读取等）
+       * 5. 需要考虑浏览器兼容性，Symbol.asyncIterator 是较新的特性
+       */
+    </script>
+  </body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>
+        <p>File API仍然以表单中的文件输入字段为基础，增加了直接访问文件信息的能力。</p>
+        <p>HTML5在DOM上为文件输入元素增加了files集合，集合中包含一组File对象，表示被选中 的文件。</p>
+      </div>
+      <hr />
+      <div>
+        <p>window.URL.createObjectURL()，传入File或Blob对象，函数返回值是一个指向内存中地址的字符串。因为这个字符串是URL，所以可以在DOM中直接使用。</p>
+      </div>
+      <hr />
+      <div>
+        <p>并不是所有浏览器都支持<audio>和<video>的所有编解码器，因此需要提供多个媒体源。</p>
+        <p>有JavaScript API用来检测浏览器是否支持给定格式和编解码器。</p>
+      </div>
+      <div>
+        <p>测试</p>
+        <div>
+          <form action="">
+            <input type="file" name="myFile" id="myFile" multiple />
+            <br />
+            <small>选择多个文件</small>
+          </form>
+        </div>
+        <hr />
+        <p>测试</p>
+        <div id="output">显示图片</div>
+        <hr />
+        <p>测试</p>
+        <div>
+          <video width="320" controls muted loop>
+            <source src="./source/fish.mp4" type="video/mp4" />
+            您的浏览器不支持 video 元素。
+          </video>
+        </div>
+        <hr/>
+        <div>
+          <audio controls>
+            <!-- 注意type的格式 -->
+            <!-- <source src="./source/cicada.m4a" type="audio/m4a" /> -->
+            <source src="./source/cicada.m4a" type="audio/mp4" />
+            您的浏览器不支持 audio 元素。
+          </audio>
+        </div>
+      </div>
+      <hr />
+      <div id="droptarget"></div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第20章：JavaScript API",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //监听change事件然后遍历files集合可以取得每个选中文件的信息。
+      document.querySelector("input[type=file]").addEventListener("change", function (e) {
+        var files = e.target.files;
+        // 由于拼写错误 legnth，循环条件永远为 false，导致无法遍历选中的文件
+        for (var i = 0, file = files[i]; i < files.length; i++) {
+          var info = ["文件名: " + file.name, "文件大小: " + file.size, "最后修改时间: " + file.lastModifiedDate].join("\n");
+          console.log(info);
+        }
+      });
+
+      //使用对象URL在页面中显示一张图片
+      document.querySelector("input[type=file]").addEventListener("change", function (e) {
+        let output = document.querySelector("#output"),
+          files = e.target.files,
+          //创建对象URL
+          // window.URL.createObjectURL()，传入File或Blob对象，函数返回值是一个指向内存中地址的字符串。因为这个字符串是URL，所以可以在DOM中直接使用。
+          url = window.URL.createObjectURL(files[0]);
+        //console.log(files);
+        if (url) {
+          if (/image/.test(files[0].type)) {
+            output.innerHTML = `<img src="${url}" alt="图片预览">`;
+          } else {
+            output.innerHTML = "选择的不是图片！";
+          }
+        } else {
+          output.innerHTML = "当前浏览器不支持URL！";
+        }
+      });
+
+      //并不是所有浏览器都支持<audio>和<video>的所有编解码器，因此需要提供多个媒体源。
+      //有JavaScript API用来检测浏览器是否支持给定格式和编解码器。
+      let audio = document.querySelector("audio");
+
+      if(audio.canPlayType("audio/mp4") === "probably") {
+        console.log("支持mp4格式");
+      } else if (audio.canPlayType("audio/mpeg") === "probably") {
+        console.log("支持mp3格式");
+      } else {
+        console.log("不支持常见音频格式");
+      }
+
+      if(audio.canPlayType("audio/mp4; codecs=\"vorbis\"")){
+        console.log("支持vorbis编码的mp4格式");
+      }
+
+      //事件处理工具函数 EventUtil
+      var EventUtil = {
+        addHandler: function (element, type, handler) {
+          if (element.addEventListener) {
+            element.addEventListener(type, handler, false);
+          } else if (element.attachEvent) {
+            element.attachEvent("on" + type, handler);
+          } else {
+            //使用中括号计算属性名
+            element["on" + type] = handler;
+          }
+        },
+        reomveHandler: function (element, type, handler) {
+          if (element.removeEventListener) {
+            element.removeEventListener(type, handler, false);
+          } else if (element.detachEvent) {
+            element.detachEvent("on" + type, handler);
+          } else {
+            element["on" + type] = null;
+          }
+        },
+      };
+
+      //要通过Audio播放音频，只需创建一个新实例并传入音频源文件。
+      // 创建Audio的新实例就会开始自动下载指定的文件。
+      // 下载完毕后，可以调用play()来播放音频。
+      // let myAudio = new Audio("./source/cicada.m4a");
+      // EventUtil.addHandler(myAudio, "canplaythrough", function() {
+      //   myAudio.play();
+      // });
+
+      //通过覆盖dragenter和dragover事件的默认行为，可以把任何元素转换为有效的放置目标。
+      let droptarget = document.getElementById("droptarget");
+      EventUtil.addHandler(droptarget, "dragenter", function(e) {
+        e.preventDefault();
+      });
+      EventUtil.addHandler(droptarget, "dragover", function(e) {
+        e.preventDefault();
+      });
+
+      //window.performance.now() 方法返回一个微秒精度的浮点值。
+      // performance.now() 计时器采用相对度量。
+      // 这个计时器在执行上下文创建时从0开始计时。
+      // performance.timeOrigin属性返回计时器初始化时全局系统时钟的值。
+      const relativeTimestamp = performance.now();
+      const absoluteTimestamp = performance.timeOrigin + relativeTimestamp;
+      console.log(`relativeTimestamp: ${relativeTimestamp}`); 
+      console.log(`absoluteTimestamp: ${absoluteTimestamp}`);
+
+    </script>
+  </body>
+</html>

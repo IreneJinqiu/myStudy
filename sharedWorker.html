@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div>共享工作者线程</div>
+    </div>
+    <script>
+      //与专用工作者线程一样，共享工作者线程也在独立执行上下文中运行，也只能与其他上下文异步通信。
+      //const worker = new SharedWorker("./js/sharedWorker.js");
+
+      //每次调用SharedWorker()构造函数，无论是否创建了工作者线程，都会在共享线程内触发connect事件。
+      for (let i = 0; i < 5; ++i) {
+        new SharedWorker("./js/sharedWorker.js");
+      }
+    </script>
+  </body>
+</html>

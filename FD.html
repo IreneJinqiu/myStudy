@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>访问器方法与迭代方法详解</title>
+    <style>
+      :root {
+        --accessor-color: #4361ee;
+        --iteration-color: #4cc9f0;
+        --mutator-color: #f72585;
+        --light: #f8f9fa;
+        --dark: #212529;
+        --gray: #6c757d;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #1a2a6c, #3a0ca3);
+        color: var(--dark);
+        line-height: 1.6;
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+        color: white;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        background: linear-gradient(to right, #4cc9f0, #f72585);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .description {
+        font-size: 1.1rem;
+        max-width: 800px;
+        margin: 0 auto;
+        opacity: 0.9;
+      }
+
+      .content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-bottom: 40px;
+      }
+
+      @media (max-width: 768px) {
+        .content {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        padding: 25px;
+        transition: all 0.3s ease;
+        height: 100%;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+      }
+
+      .card.accessor {
+        border-top: 5px solid var(--accessor-color);
+      }
+
+      .card.iteration {
+        border-top: 5px solid var(--iteration-color);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-size: 1.5rem;
+        color: white;
+      }
+
+      .accessor .icon {
+        background: var(--accessor-color);
+      }
+
+      .iteration .icon {
+        background: var(--iteration-color);
+      }
+
+      .card-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+      }
+
+      .accessor .card-title {
+        color: var(--accessor-color);
+      }
+
+      .iteration .card-title {
+        color: var(--iteration-color);
+      }
+
+      .definition {
+        font-size: 1.1rem;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid var(--gray);
+      }
+
+      .characteristics {
+        margin-bottom: 25px;
+      }
+
+      .characteristics h3 {
+        margin-bottom: 15px;
+        color: var(--dark);
+        font-size: 1.2rem;
+      }
+
+      .characteristics ul {
+        list-style-type: none;
+      }
+
+      .characteristics li {
+        padding: 8px 0;
+        border-bottom: 1px solid #e9ecef;
+        position: relative;
+        padding-left: 25px;
+      }
+
+      .characteristics li:before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: var(--accessor-color);
+        font-weight: bold;
+      }
+
+      .iteration .characteristics li:before {
+        color: var(--iteration-color);
+      }
+
+      .examples {
+        margin-top: 25px;
+      }
+
+      .examples h3 {
+        margin-bottom: 15px;
+        color: var(--dark);
+        font-size: 1.2rem;
+      }
+
+      .example {
+        background: #2d3748;
+        color: #e2e8f0;
+        padding: 15px;
+        border-radius: 8px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+        overflow-x: auto;
+        border-left: 4px solid var(--accessor-color);
+      }
+
+      .iteration .example {
+        border-left-color: var(--iteration-color);
+      }
+
+      .comparison {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        padding: 25px;
+        margin-bottom: 40px;
+      }
+
+      .comparison h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        color: var(--dark);
+        font-size: 1.8rem;
+      }
+
+      .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .comparison-table th {
+        background: #f8f9fa;
+        padding: 15px;
+        text-align: left;
+        border-bottom: 2px solid #dee2e6;
+      }
+
+      .comparison-table td {
+        padding: 15px;
+        border-bottom: 1px solid #dee2e6;
+      }
+
+      .comparison-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .accessor-badge {
+        background: var(--accessor-color);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+      }
+
+      .iteration-badge {
+        background: var(--iteration-color);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+      }
+
+      .mutator-badge {
+        background: var(--mutator-color);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+      }
+
+      .demo-section {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        padding: 25px;
+        margin-bottom: 40px;
+      }
+
+      .demo-section h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        color: var(--dark);
+        font-size: 1.8rem;
+      }
+
+      .demo-area {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      @media (max-width: 768px) {
+        .demo-area {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .demo-box {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+      }
+
+      .demo-box h3 {
+        margin-bottom: 15px;
+        color: var(--dark);
+      }
+
+      .code-block {
+        background: #2d3748;
+        color: #e2e8f0;
+        padding: 15px;
+        border-radius: 8px;
+        font-family: "Courier New", monospace;
+        overflow-x: auto;
+        margin: 15px 0;
+      }
+
+      .result {
+        background: #edf2f7;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        font-family: "Courier New", monospace;
+        min-height: 100px;
+        white-space: pre-wrap;
+      }
+
+      .btn {
+        background: var(--accessor-color);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+      }
+
+      .btn:hover {
+        background: #3a56d4;
+        transform: translateY(-2px);
+      }
+
+      .btn-iteration {
+        background: var(--iteration-color);
+      }
+
+      .btn-iteration:hover {
+        background: #3ab4d4;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 40px;
+        color: white;
+        opacity: 0.8;
+        padding: 20px;
+      }
+
+      .key-point {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 0 8px 8px 0;
+      }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>访问器方法与迭代方法详解</h1>
+        <p class="description">深入理解JavaScript中访问器方法和迭代方法的区别、特点和使用场景</p>
+      </header>
+
+      <div class="content">
+        <div class="card accessor">
+          <div class="card-header">
+            <div class="icon">
+              <i class="fas fa-eye"></i>
+            </div>
+            <div class="card-title">访问器方法 (Accessor Methods)</div>
+          </div>
+
+          <div class="definition">
+            <p>
+              访问器方法用于访问或获取数据的某些信息，但
+              <strong>不会修改原始数据</strong>
+              。它们返回基于原始数据的新值或新数据结构。
+            </p>
+          </div>
+
+          <div class="characteristics">
+            <h3>主要特点</h3>
+            <ul>
+              <li>不修改原始数组/字符串</li>
+              <li>返回新值或新数据结构</li>
+              <li>通常用于查询或提取数据</li>
+              <li>无副作用（纯函数特性）</li>
+              <li>可以链式调用</li>
+            </ul>
+          </div>
+
+          <div class="examples">
+            <h3>常见访问器方法示例</h3>
+            <div class="example">
+              // 数组访问器方法
+              <br />
+              let arr = [1, 2, 3, 4, 5];
+              <br />
+              <br />
+              let sliced = arr.slice(1, 4); // [2, 3, 4]
+              <br />
+              let index = arr.indexOf(3); // 2
+              <br />
+              let joined = arr.join('-'); // "1-2-3-4-5"
+              <br />
+              <br />
+              console.log(arr); // [1, 2, 3, 4, 5] (未改变)
+            </div>
+
+            <div class="example">
+              // 字符串访问器方法
+              <br />
+              let str = "Hello World";
+              <br />
+              <br />
+              let substr = str.substring(0, 5); // "Hello"
+              <br />
+              let index = str.indexOf('W'); // 6
+              <br />
+              let upper = str.toUpperCase(); // "HELLO WORLD"
+              <br />
+              <br />
+              console.log(str); // "Hello World" (未改变)
+            </div>
+          </div>
+        </div>
+
+        <div class="card iteration">
+          <div class="card-header">
+            <div class="icon">
+              <i class="fas fa-sync-alt"></i>
+            </div>
+            <div class="card-title">迭代方法 (Iteration Methods)</div>
+          </div>
+
+          <div class="definition">
+            <p>
+              迭代方法用于遍历数据集的每个元素，并对每个元素执行特定操作。它们
+              <strong>可能返回新值</strong>
+              ，但通常
+              <strong>不会修改原始数据</strong>
+              。
+            </p>
+          </div>
+
+          <div class="characteristics">
+            <h3>主要特点</h3>
+            <ul>
+              <li>遍历集合中的每个元素</li>
+              <li>对每个元素执行回调函数</li>
+              <li>通常不修改原始数组（除了forEach）</li>
+              <li>返回新数组、值或不返回值</li>
+              <li>支持函数式编程模式</li>
+            </ul>
+          </div>
+
+          <div class="examples">
+            <h3>常见迭代方法示例</h3>
+            <div class="example">
+              // 数组迭代方法
+              <br />
+              let arr = [1, 2, 3, 4, 5];
+              <br />
+              <br />
+              let doubled = arr.map(x => x * 2); // [2, 4, 6, 8, 10]
+              <br />
+              let filtered = arr.filter(x => x > 2); // [3, 4, 5]
+              <br />
+              let sum = arr.reduce((a, b) => a + b); // 15
+              <br />
+              <br />
+              console.log(arr); // [1, 2, 3, 4, 5] (未改变)
+            </div>
+
+            <div class="example">
+              // 字符串"迭代"（通过数组转换）
+              <br />
+              let str = "hello";
+              <br />
+              <br />
+              let chars = Array.from(str);
+              <br />
+              let upperChars = chars.map(c => c.toUpperCase()); // ['H','E','L','L','O']
+              <br />
+              let result = upperChars.join(''); // "HELLO"
+              <br />
+              <br />
+              console.log(str); // "hello" (未改变)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="key-point">
+        <h3>
+          <i class="fas fa-lightbulb"></i>
+          关键区别
+        </h3>
+        <p>
+          访问器方法主要关注
+          <strong>获取数据的特定部分或信息</strong>
+          ，而迭代方法主要关注
+          <strong>对数据集合中的每个元素执行操作</strong>
+          。两者通常都不修改原始数据，这是它们与修改器方法(Mutator Methods)的主要区别。
+        </p>
+      </div>
+
+      <div class="comparison">
+        <h2>方法类型对比</h2>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>特性</th>
+              <th>访问器方法</th>
+              <th>迭代方法</th>
+              <th>修改器方法</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>修改原数据</td>
+              <td>❌ 不修改</td>
+              <td>❌ 通常不修改</td>
+              <td>✅ 修改</td>
+            </tr>
+            <tr>
+              <td>返回值</td>
+              <td>新值或新数据结构</td>
+              <td>新数组、值或不返回</td>
+              <td>通常返回修改后的数据</td>
+            </tr>
+            <tr>
+              <td>主要用途</td>
+              <td>查询、提取数据</td>
+              <td>遍历、转换数据</td>
+              <td>添加、删除、排序数据</td>
+            </tr>
+            <tr>
+              <td>示例</td>
+              <td>
+                <span class="accessor-badge">slice()</span>
+                <span class="accessor-badge">indexOf()</span>
+              </td>
+              <td>
+                <span class="iteration-badge">map()</span>
+                <span class="iteration-badge">filter()</span>
+              </td>
+              <td>
+                <span class="mutator-badge">push()</span>
+                <span class="mutator-badge">sort()</span>
+              </td>
+            </tr>
+            <tr>
+              <td>函数式编程</td>
+              <td>✅ 适合</td>
+              <td>✅ 非常适合</td>
+              <td>❌ 不适合</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="demo-section">
+        <h2>实时演示</h2>
+        <p>在下面的演示中体验不同类型方法的行为：</p>
+
+        <div class="demo-area">
+          <div class="demo-box">
+            <h3>访问器方法演示</h3>
+            <div class="code-block" id="accessor-code">
+              // 初始数组
+              <br />
+              let numbers = [10, 20, 30, 40, 50];
+            </div>
+            <button class="btn" onclick="demoAccessor('slice')">演示 slice(1, 4)</button>
+            <button class="btn" onclick="demoAccessor('concat')">演示 concat([60, 70])</button>
+            <button class="btn" onclick="demoAccessor('indexOf')">演示 indexOf(30)</button>
+            <button class="btn" onclick="demoAccessor('join')">演示 join(' - ')</button>
+            <div class="result" id="accessor-result">// 结果将在这里显示</div>
+          </div>
+
+          <div class="demo-box">
+            <h3>迭代方法演示</h3>
+            <div class="code-block" id="iteration-code">
+              // 初始数组
+              <br />
+              let numbers = [10, 20, 30, 40, 50];
+            </div>
+            <button class="btn btn-iteration" onclick="demoIteration('map')">演示 map(x => x * 2)</button>
+            <button class="btn btn-iteration" onclick="demoIteration('filter')">演示 filter(x => x > 25)</button>
+            <button class="btn btn-iteration" onclick="demoIteration('reduce')">演示 reduce((a, b) => a + b)</button>
+            <button class="btn btn-iteration" onclick="demoIteration('forEach')">演示 forEach(console.log)</button>
+            <div class="result" id="iteration-result">// 结果将在这里显示</div>
+          </div>
+        </div>
+
+        <div class="key-point">
+          <h3>
+            <i class="fas fa-check-circle"></i>
+            观察重点
+          </h3>
+          <p>
+            注意观察：访问器方法和迭代方法执行后，原始数组
+            <strong>保持不变</strong>
+            。这是它们与修改器方法的关键区别！
+          </p>
+        </div>
+      </div>
+
+      <footer>
+        <p>JavaScript方法类型详解 &copy; 2023</p>
+        <p>理解方法类型有助于编写更可预测、更易维护的代码</p>
+      </footer>
+    </div>
+
+    <script>
+      // 功能说明
+      // 这个页面详细解释了访问器方法和迭代方法的概念，具有以下特点：
+
+      // 清晰的概念解释：
+      // 访问器方法：用于获取数据信息但不修改原数据
+      // 迭代方法：用于遍历数据集合并对每个元素执行操作
+
+      // 直观的对比：
+      // 使用颜色编码区分不同类型的方法
+      // 通过表格对比三种方法类型的特点
+
+      // 丰富的示例：
+      // 提供实际的代码示例展示每种方法的使用
+      // 示例代码突出显示方法的行为和返回值
+
+      // 交互式演示：
+      // 实时演示访问器方法和迭代方法的执行
+      // 显示方法返回值并确认原始数据未被修改
+
+      // 响应式设计：
+      // 适配各种屏幕尺寸
+      // 在移动设备上也能良好显示
+
+      // 这个页面不仅解释了概念，还通过实际示例和交互演示帮助用户深入理解这两种方法的区别和适用场景。
+
+      // 函数式编程
+      // 函数式编程是一种软件设计范式，它基于数学函数的计算过程，将函数作为数据处理单元，并利用函数组合和递归等方法来处理数据。
+
+      // 初始数据
+      let numbers = [10, 20, 30, 40, 50];
+
+      // 更新代码显示
+      function updateCodeDisplay() {
+        document.getElementById("accessor-code").innerHTML = `// 初始数组<br>let numbers = [${numbers.join(", ")}];`;
+        document.getElementById("iteration-code").innerHTML = `// 初始数组<br>let numbers = [${numbers.join(", ")}];`;
+      }
+
+      // 访问器方法演示
+      function demoAccessor(method) {
+        updateCodeDisplay();
+        let result = `初始数组: [${numbers.join(", ")}]\n\n`;
+        let returnValue;
+
+        switch (method) {
+          case "slice":
+            result += `执行 numbers.slice(1, 4)...\n`;
+            returnValue = numbers.slice(1, 4);
+            result += `返回值: [${returnValue.join(", ")}]\n\n`;
+            break;
+
+          case "concat":
+            result += `执行 numbers.concat([60, 70])...\n`;
+            returnValue = numbers.concat([60, 70]);
+            result += `返回值: [${returnValue.join(", ")}]\n\n`;
+            break;
+
+          case "indexOf":
+            result += `执行 numbers.indexOf(30)...\n`;
+            returnValue = numbers.indexOf(30);
+            result += `返回值: ${returnValue}\n\n`;
+            break;
+
+          case "join":
+            result += `执行 numbers.join(' - ')...\n`;
+            returnValue = numbers.join(" - ");
+            result += `返回值: "${returnValue}"\n\n`;
+            break;
+        }
+
+        result += `原始数组未改变: [${numbers.join(", ")}]`;
+        document.getElementById("accessor-result").textContent = result;
+      }
+
+      // 迭代方法演示
+      function demoIteration(method) {
+        updateCodeDisplay();
+        let result = `初始数组: [${numbers.join(", ")}]\n\n`;
+        let returnValue;
+
+        switch (method) {
+          case "map":
+            result += `执行 numbers.map(x => x * 2)...\n`;
+            returnValue = numbers.map((x) => x * 2);
+            result += `返回值: [${returnValue.join(", ")}]\n\n`;
+            break;
+
+          case "filter":
+            result += `执行 numbers.filter(x => x > 25)...\n`;
+            returnValue = numbers.filter((x) => x > 25);
+            result += `返回值: [${returnValue.join(", ")}]\n\n`;
+            break;
+
+          case "reduce":
+            result += `执行 numbers.reduce((a, b) => a + b)...\n`;
+            returnValue = numbers.reduce((a, b) => a + b);
+            result += `返回值: ${returnValue}\n\n`;
+            break;
+
+          case "forEach":
+            result += `执行 numbers.forEach(x => console.log(x))...\n`;
+            // 模拟console.log输出
+            let logOutput = "";
+            numbers.forEach((x) => {
+              logOutput += x + "\n";
+            });
+            result += `控制台输出:\n${logOutput}\n`;
+            returnValue = undefined;
+            result += `返回值: ${returnValue}\n\n`;
+            break;
+        }
+
+        result += `原始数组未改变: [${numbers.join(", ")}]`;
+        document.getElementById("iteration-result").textContent = result;
+      }
+
+      // 初始化
+      updateCodeDisplay();
+    </script>
+  </body>
+</html>

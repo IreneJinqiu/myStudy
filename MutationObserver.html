@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <style>
+      #target {
+        border: 1px solid black;
+        padding: 10px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <p>MutationObserver 的回调函数可以多次执行。每当观察到 DOM 树的变化时，回调函数就会被调用。这些变化包括但不限于节点的添加、删除、属性的更改等。</p>
+      <p>测试</p>
+      <div id="target">这是一个目标元素。</div>
+      <br />
+      <button onclick="changeText()">改变文本</button>
+    </div>
+
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "MutationObserver",
+        chapter: "",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      // 选择需要观察变动的节点
+      const targetNode = document.getElementById("target");
+
+      // 配置观察选项
+      const config = { childList: true, subtree: true, attributes: true, characterData: true };
+
+      // 创建一个回调函数，当观察到DOM变动时会被调用
+      const callback = function (mutationsList, observer) {
+        console.log("DOM changed");
+        for (let mutation of mutationsList) {
+          if (mutation.type === "childList") {
+            console.log("A child node has been added or removed.");
+          } else if (mutation.type === "attributes") {
+            console.log(`The ${mutation.attributeName} attribute was modified.`);
+          } else if (mutation.type === "characterData") {
+            console.log("Character data in the node has been changed.");
+          }
+        }
+      };
+
+      // 创建一个观察器实例并传入回调函数
+      const observer = new MutationObserver(callback);
+
+      // 开始观察目标节点
+      observer.observe(targetNode, config);
+
+      // 函数用于改变目标元素的文本内容
+      let count = 0;
+      function changeText() {
+        targetNode.textContent = `文本已被第 ${++count} 次改变！`;
+      }
+    </script>
+  </body>
+</html>

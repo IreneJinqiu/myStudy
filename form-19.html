@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      /* 自定义 fieldset 样式 */
+      fieldset {
+        border: 2px solid #ccc;
+        border-radius: 5px;
+        padding: 15px;
+        margin: 10px 0;
+      }
+
+      /* 自定义 legend 样式 */
+      legend {
+        font-weight: bold;
+        color: #333;
+        padding: 0 10px;
+      }
+
+      /* 移除默认边框 */
+      fieldset.no-border {
+        border: none;
+      }
+
+      iframe {
+        width: 400px;
+        height: 400px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>
+        <p>
+          fieldset 是HTML中的一个表单元素，用于将表单内的相关元素进行分组。
+          <br />
+          它在表单设计中起着重要的组织和结构化作用。
+          <br />
+          fieldset 元素的主要特点
+          <br />
+          表单元素分组
+          <br />
+          将相关的表单控件组织在一起
+          <br />
+          提供语义化的分组结构
+          <br />
+          默认会绘制一个边框包围分组内容
+          <br />
+          可访问性增强
+          <br />
+          与 legend 元素配合使用，提供分组标题
+          <br />
+          屏幕阅读器可以识别分组结构
+          <br />
+          提升表单的可访问性 功能特性
+          <br />
+          可以通过 disabled 属性禁用整个分组
+          <br />
+          支持所有全局HTML属性
+        </p>
+      </div>
+      <form id="form" name="myForm">
+        <textarea name="" id="textBox1">123456789</textarea>
+        <br>
+        <p>HTML5为文本字段新增了pattern属性，用于指定一个正则表达式，用户输入的文本必须与之匹配。</p>
+        <input type="text" name="textBox" id="textBox" pattern="[a-zA-Z]+" placeholder="请输入英文"></input>
+        <hr />
+        <!-- 个人信息分组 -->
+        <fieldset>
+          <legend>个人信息</legend>
+          <label for="name">姓名:</label>
+          <input type="text" id="name" name="name" />
+
+          <label for="email">邮箱:</label>
+          <input type="email" id="email" name="email" />
+        </fieldset>
+
+        <!-- 地址信息分组 -->
+        <fieldset>
+          <legend>地址信息</legend>
+          <label for="street">街道:</label>
+          <input type="text" id="street" name="street" />
+
+          <label for="city">城市:</label>
+          <input type="text" id="city" name="city" />
+        </fieldset>
+
+        <!-- 禁用的分组示例 -->
+        <fieldset disabled>
+          <legend>支付信息（暂不可用）</legend>
+          <label for="card">信用卡号:</label>
+          <input type="text" id="card" name="card" />
+        </fieldset>
+        <br />
+        <input type="text" autofocus />
+        <br />
+        <br />
+        <button name="submit-btn" type="submit">提交按钮</button>
+        <br />
+        <br />
+        <!-- 选择框列表 select 列表 -->
+         <select name="mySelect" id="mySelect" multiple title="请选择">
+          <option value="1">a</option>
+          <option value="2">b</option>
+          <option value="3">c</option>
+          <option value="">d</option>
+          <option>e</option>
+         </select>
+         <!-- 通过表单提交富文本 隐藏字段 -->
+          <input type="hidden" name="richtext" id="richtext" />
+      </form>
+      <br />
+      <div contenteditable id="richeditBox">Lorem ipsum dolor sit amet consectetur, adipisicing elit. Dolores, sapiente. Ex sapiente accusantium eligendi, laudantium quos voluptates alias officiis cupiditate ut provident. Eveniet culpa mollitia deleniti officia at perferendis minus!</div>
+        <br />
+        <iframe name="richedit" title="可编辑的空白页"></iframe>
+        <br />
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第19章：表单脚本",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //获取form引用
+      // 使用 querySelector 选择第一个 form 元素
+      //let form = document.querySelector("form");
+
+      // 或者使用表单的 name 属性（如果有的话）
+      // let form = document.forms['myForm'];
+
+      // 或者通过索引获取页面上的第一个表单
+      // let form = document.forms[0];
+
+      //4种方式提交表单
+      //提交表单会在向服务器发送请求之前触发submit事件，这样就提供了一个验证表单数据的机会。阻止这个事件的默认行为就可以取消提交表单。
+      // let form = document.getElementById("form");
+      // form.addEventListener("submit", function(e) {
+      //   e.preventDefault();
+      // });
+
+      //避免重复提交表单的两种方式
+      // let form = document.getElementById("form");
+      // form.addEventListener("submit", function (e) {
+      //   //form.submitted 是一个自定义属性，通常用于跟踪表单的提交状态。它不是HTML原生属性，而是开发者添加的属性，用于标识表单是否已经被提交。
+      //   if (form.submitted) {
+      //     e.preventDefault();
+      //   } else {
+      //     form.submitted = true;
+      //   }
+      // });
+
+      // 获取 fieldset 元素
+      let fieldset = document.querySelector("fieldset");
+
+      // 禁用整个分组
+      fieldset.disabled = true;
+
+      // 检查分组是否被禁用
+      if (fieldset.disabled) {
+        console.log("该分组已被禁用");
+      }
+
+      // 获取分组内的所有表单元素
+      let elements = fieldset.elements;
+      for (let i = 0; i < elements.length; i++) {
+        console.log(elements[i].name);
+      }
+      //因为不同浏览器触发事件的时机不一样，
+      //有些浏览器会在触发表单的submit事件前先触发提交按钮的click事件，
+      //有的则会后触发click事件。
+      //因此，不能使用提交按钮的click事件来禁用提交按钮，而是要在表单的submit事件上注册事件处理程序。
+      //只有提交按钮才能触发submit事件
+      // let form = document.getElementById("form");
+      // form.addEventListener("submit", (e) => {
+      //   console.log("提交按钮被点击");
+      //   let target = e.target;
+      //   //提交按钮
+      //   let submitBtn = target.elements["submit-btn"];
+      //   //禁用提交按钮
+      //   submitBtn.disabled = true;
+      // });
+
+      // //设置表单字段获得浏览器焦点（监听load事件）
+      // window.addEventListener("load", (e) => {
+      //   console.log("表单字段获得浏览器焦点");
+      //   let ele = document.forms[0].elements[0];
+      //   console.log(ele);
+      //   if (ele.autofocus !== true) {
+      //     ele.focus();
+      //   }
+      // });
+
+      // //使用selectionStart和selectionEnd属性获取表单字段选中的文本
+      // let textBox = document.getElementById("textBox1");
+      // textBox.addEventListener("select", (e) => {
+      //   console.log("textBox select");
+      //   let ele = e.target;
+      //   console.log(ele.selectionStart);
+      //   console.log(ele.selectionEnd);
+      //   console.log(ele.value.substring(ele.selectionStart, ele.selectionEnd));
+      // });
+      // //部分选中文本
+      // textBox.addEventListener("click", (e) => {
+      //   console.log("textBox click");
+      //   let ele = e.target;
+      //   ele.setSelectionRange(0, 4);
+      // });
+
+      // //checkValidity()方法可以检测表单中任意给定字段是否有效。
+      // if(document.forms[0].checkValidity()){
+      //   console.log("表单有效");
+      // }else{
+      //   console.log("表单无效");
+      // }
+
+      // let select = document.forms[0].elements["mySelect"];
+      // console.log(select.options[0].firstChild.nodeValue);
+      // console.log(select.options[0].getAttribute("value"));
+
+      //获取select列表选中的值
+      //let select = document.getElementById("mySelect");
+      // console.log(select.options[0].text);
+      // console.log(select.options[0].value);
+      // let select = document.forms[0].elements["mySelect"];
+      // select.addEventListener("change", (e) => {
+      //   //console.log(e.target.value);
+      //   //获取选中项
+      //   console.log(select.selectedIndex);
+      //   console.log(select.options[select.selectedIndex].text);
+      //   console.log(select.options[select.selectedIndex].value);
+      // });
+
+      //给select列表添加option的3种方式
+      let select = document.getElementById("mySelect");
+      // DOM方法
+      let option = document.createElement("option");
+      //option.appendChild(document.createTextNode("新增的选项"));
+      //option.setAttribute("value", "newValue");
+      option.text = "新增的选项1";
+      option.value = "newValue1";
+      select.appendChild(option);
+      // 使用Option构造函数
+      let option2 = new Option("新增的选项2", "newValue2");
+      select.appendChild(option2);
+      // 使用选择框的add()方法
+      let option3 = new Option("新增的选项3", "newValue3");
+      //添加到指定索引位置
+      //select.add(option3, select.options[0]);
+      // 添加到末尾
+      select.add(option3,undefined);//最佳方案
+
+      // 循环移除所有项
+      // 你提供的代码片段中使用了错误的循环方式来删除选择框的所有选项，这是导致无法完全删除所有选项的原因。
+      // 动态集合变化：select.options 是一个动态的 HTMLCollection，当你删除选项时，这个集合会实时变化
+      // 循环变量与操作不匹配：虽然你遍历了 option，但每次都删除索引为 0 的选项
+      // 长度变化导致循环提前结束：随着选项被删除，集合长度减少，可能导致循环提前结束
+      // for (let option of select.options) {
+      //   select.remove(0);
+      //   console.log(select.options.length);
+      // }
+
+      // 推荐方式1：反向循环
+      function removeAllOptions1() {
+        for (let i = select.options.length - 1; i >= 0; i--) {
+          select.remove(i);
+        }
+      }
+
+      // 推荐方式2：while循环
+      function removeAllOptions2() {
+        while (select.options.length > 0) {
+          //移除第一项会自动将所有选项向前移一位。
+          select.remove(0);
+        }
+      }
+
+      // 推荐方式3：直接设置长度
+      function removeAllOptions3() {
+        select.options.length = 0;
+      }
+
+      // 方法4：使用 removeAll() 方法（如果支持）
+      function removeAllOptions4() {
+        select.innerHTML = "";
+      }
+
+      // 测试
+      // console.log("删除前选项数量:", select.options.length);
+      // removeAllOptions4();
+      // console.log("删除后选项数量:", select.options.length);
+
+      //表单序列化通常不包含任何按钮，因为序列化得到的字符串很可能以其他方式提交。
+      //表单序列化
+
+    function serialize(form){
+      let parts=[];//存储字段
+      let optValue;//存储字段值
+      for(let field of form.elements){//遍历所有字段
+        //switch语句在比较每个条件的值时会使用全等操作符，因此不会强制转换数据类型（比如，字符串“10”不等于数值10）。
+        switch(field.type){//根据字段类型
+          case "select-one"://单选框
+          //没有break（连续匹配多个条件），继续匹配下一个条件。单选框或者多选框的选项
+          case "select-multiple"://多选框
+            if(field.name.length){//存在字段名
+              for(let option of field.options){//遍历所有选项
+                if(option.selected){//选中
+                  // 修复：正确检查 value 属性是否存在
+                  if(option.hasAttribute && option.hasAttribute("value")){//DOM合规的浏览器
+                    optValue = option.value;
+                  } else if(option.attributes && option.attributes["value"] && option.attributes["value"].specified){//IE8及以下
+                    optValue = option.value;
+                  } else {
+                    optValue = option.text;
+                  }
+                  parts.push(encodeURIComponent(field.name) + "=" + encodeURIComponent(optValue));
+                }
+              }
+            }
+            break;//跳出switch 使程序终止循环，执行后面的语句，常与if，switch一起使用。 
+          case undefined: //字段集 <fieldset>没有type属性 type属性是undefined 不必纳入序列化
+          case "file"://文件上传
+          case "reset"://重置
+          case "submit"://提交
+          case "button"://按钮
+            break;
+          case "radio"://单选框
+          case "checkbox"://复选框
+            if (!field.checked) {
+              break;
+            }
+          default://default 关键字定义在任何条件都不匹配时执行的语句。前面执行的case后面没有break也会执行default。
+            if(field.name.length){//忽略没有name属性的元素
+              parts.push(encodeURIComponent(field.name) + "=" + encodeURIComponent(field.value));
+            }
+        }
+      }
+      return parts.join("&");
+    }
+
+    window.onload = function () {
+        frames["richedit"].document.designMode = "on";
+      };
+
+    //通过表单提交富文本
+    //在表单中添加一个隐藏字段，使用内嵌窗格或指定contenteditable属性的元素的HTML，在表单提交时，更新隐藏字段的值。
+    let form = document.getElementById("form");
+    let richeditBox = document.getElementById("richeditBox");
+    //只有提交按钮才能触发submit事件
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();//阻止表单的默认提交行为
+      let target = event.target;
+      //将富文本编辑框的HTML内容赋值给隐藏字段
+      //指定了contenteditable属性的元素，其内容将作为HTML提交给服务器。
+      //target.elements["richtext"].value  = richeditBox.innerHTML;
+      //如果使用内嵌窗格
+      target.elements["richtext"].value  = frames["richedit"].document.body.innerHTML;
+      serialize(form);
+      console.log("表单序列化结果:", serialize(form));
+    });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>7个少为人知的可以增强用户体验的属性</h1>
+      <div>
+        <form action="/search">
+          <input type="text" enterkeyhint="search" name="q" />
+          <input type="submit" value="Search" />
+        </form>
+      </div>
+      <div>
+        <ol reversed>
+          <li>List item...</li>
+          <li>List item...</li>
+          <li>List item...</li>
+        </ol>
+
+        <ol start="20" type="1">
+          <li>Typee: A Peep at Polynesian Life (1846)</li>
+          <li>Omoo: A Narrative of Adventures in the South Seas (1847)</li>
+          <li>Mardi: and aVoyage Thither (1849)</li>
+          <li>Redburn: His First Voyage (1849)</li>
+          <li value="100">White-Jacket; or, The World in a Man-of-War (1850)</li>
+          <li>Moby-Dick; or, The Whale (1851)</li>
+          <li>Pierre; or, The Ambiguities (1852)</li>
+          <li>Isle of the Cross (1853 unpublished, and now lost)</li>
+        </ol>
+      </div>
+      <div class="test"></div>
+    </div>
+    <script>
+      "use strict";
+      //下面的示例中，当图像下载时，页面上可能会显示空图像。设置 decoding 无法避免这种情况。
+      // const img = new Image();
+      // img.decoding = "sync";
+      // img.src = "img/google_logo.svg";
+      // document.body.appendChild(img);
+
+      //图片下载后再插入时，decoding 属性才更有效：
+      function loadImage(url, elem) {
+        return new Promise((resolve, reject) => {
+          elem.onload = () => resolve(elem);
+          elem.onerror = () => reject(new Error("图像加载失败"));
+          elem.src = url;
+          elem.decoding = "sync"; // 设置在 src 之后
+        });
+      }
+
+      async function insertImg() {
+        const testBox = document.querySelector(".test");
+        const p = document.createElement("p");
+
+        try {
+          const img = new Image();
+          await loadImage("img/google_logo.svg", img);
+          testBox.appendChild(img);
+          p.textContent = "图像已全部加载！";
+        } catch (error) {
+          console.error(error);
+          p.textContent = error.message;
+          p.style.color = "red";
+        }
+
+        testBox.appendChild(p);
+      }
+
+      //通义灵码优化代码
+      //await 只能在 async 函数内部使用，但代码中直接在函数体使用了 await，却未将其包裹在 async 函数中（虽然函数声明是 async，但在函数内部又嵌套了一个异步操作）。
+
+      //将 loadImage 定义移到 insertImg 外部或移除内部函数封装，直接使用 Promise 和 await 链式调用，避免嵌套定义导致的逻辑混乱。
+
+      //原始代码中 await loadImage(...) 虽然在 async 函数内，但 loadImage 是一个内部函数，容易引起理解与维护问题。
+      //优化后的代码结构更清晰，将 loadImage 封装为可复用的函数，并确保 await 正确等待图片加载完成后再进行 DOM 操作。
+      //使用 img.decoding = "sync" 可以控制图片渲染时机，避免页面闪烁。
+      // async function insertImg() {
+      //   const img = new Image();
+      //   img.src = "img/google_logo.svg";
+      //   //注意 img.decoding = "sync" 应在设置 src 之后。
+      //   img.decoding = "sync";
+
+      //   // 封装加载图片为 Promise
+      //   const loadImage = (image) => {
+      //     return new Promise((resolve, reject) => {
+      //       image.onload = () => resolve(image);
+      //       image.onerror = () => reject(new Error("图像加载失败"));
+      //     });
+      //   };
+
+      //   var testBox = document.querySelector(".test");
+      //   const p = document.createElement("p");
+
+      //   try {
+      //     //await 位于 try 块中但函数内部未正确使用 async 上下文，或存在语法结构错误。
+      //     await loadImage(img);
+      //     testBox.appendChild(img);
+      //     p.textContent = "图像已全部加载！";
+      //   } catch (error) {
+      //     console.error(error);
+      //     p.textContent = "图像加载失败。";
+      //     p.style.color = "red";
+      //   }
+      //   testBox.appendChild(p);
+      // }
+
+      // 调用函数
+      insertImg();
+
+      //如果解码时间较长，使用 img.decoding = "async" 可以避免其他内容被耽搁。
+      // const img = new Image();
+      // img.decoding = "async";
+      // img.src = "img/google_logo.svg";
+      // document.body.appendChild(img);
+
+      //对象解构 解构赋值
+      var person = { name: "Tom", age: 18, gender: "male" };
+      var { name, age } = person;
+      console.log(name, age);
+    </script>
+  </body>
+</html>

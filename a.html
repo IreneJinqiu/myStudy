@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      canvas {
+        background: #fff;
+        border: 1px dashed;
+      }
+      a {
+        display: inline-block;
+        background: #69c;
+        color: #fff;
+        padding: 5px 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>使用 a 标签的 download 属性将 canvas 保存为 PNG 格式</h1>
+      <p>要把 canvas 元素的内容保存为图片，你可以创建一个链接，其中 href 是用 JavaScript 创建的 data: URL 的 canvas 数据， download 属性提供了下载的 PNG 文件的文件名。</p>
+      <div>
+        <h2>含有保存链接的示例画图程序</h2>
+        <p>
+          按下鼠标并移动来完成你的作画。
+          <a href="" download="my_painting.png">下载我的绘画</a>
+        </p>
+        <canvas width="600" height="400"></canvas>
+      </div>
+      <div>
+        <h2>测试不同页面的锚点</h2>
+        <p id="findSome">我在这里。</p>
+      </div>
+      <div class="aside">
+        <a href="tel:17858409005">电话</a>
+      </div>
+    </div>
+    <script>
+      "use strict";
+      let dom = document;
+      const canvas = dom.querySelector("canvas");
+      const c = canvas.getContext("2d");
+      c.fillStyle = "hotpink";
+      let isDrawing;
+
+      function draw(x, y) {
+        if (isDrawing) {
+          c.beginPath();
+          c.arc(x, y, 10, 0, Math.PI * 2);
+          c.closePath();
+          c.fill();
+        }
+      }
+
+      canvas.addEventListener("mousemove", (event) => draw(event.offsetX, event.offsetY));
+      canvas.addEventListener("mousedown", () => (isDrawing = true));
+      canvas.addEventListener("mouseup", () => (isDrawing = false));
+
+      dom.querySelector("a").addEventListener("click", (event) => (event.target.href = canvas.toDataURL()));
+    </script>
+  </body>
+</html>

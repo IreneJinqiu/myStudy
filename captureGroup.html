@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div>
+        <p>捕获组（Capture Group）是正则表达式中的一个重要概念，用于从匹配的文本中提取特定部分的内容。它通过圆括号 () 来定义，可以将正则表达式的一部分标记为一个独立的单元。</p>
+        <p>捕获组是正则表达式中用于"捕获子匹配内容"的语法结构。当你在正则表达式中使用圆括号将某些部分括起来时，这部分就会被当作一个捕获组，匹配引擎会记住这部分匹配的内容，供后续使用。</p>
+      </div>
+    </div>
+    <script>
+      // 捕获组的作用
+      // 提取子内容：从完整匹配中分离出特定部分
+      // 索引编号：按从左到右出现的顺序分配编号（从1开始）
+      // 复用匹配：可在同一正则表达式中反向引用，或在替换操作中使用
+
+      // 简单捕获组示例
+      const regex = /Hello (World)/;
+      const result = "Hello World".match(regex);
+      console.log(result); // ["Hello World", "World"]
+
+      const dateStr = "2023-12-25";
+      const dateRegex = /(\d{4})-(\d{2})-(\d{2})/;
+      //1. 提取日期信息
+      const match = dateStr.match(dateRegex);
+      if (match) {
+        console.log(match);
+        //["2023-12-25", "2023", "12", "25
+        const [, year, month, day] = match;
+        console.log(`年: ${year}, 月: ${month}, 日: ${day}`);
+        // 输出: 年: 2023, 月: 12, 日: 25
+      }
+
+      //2. 提取URL组件
+      const url = "https://www.example.com:8080/path/to/page?param=value";
+      const urlRegex = /(https?):\/\/([^:/]+)(:(\d+))?([^?]*)(\?([^#]*))?/;
+
+      const match = url.match(urlRegex);
+      if (match) {
+        const [, protocol, host, , port, path, , query] = match;
+        console.log(`协议: ${protocol}`); // https
+        console.log(`主机: ${host}`); // www.example.com
+        console.log(`端口: ${port || "默认"}`); // 8080
+        console.log(`路径: ${path}`); // /path/to/page
+        console.log(`查询: ${query}`); // param=value
+      }
+
+      //3. 在替换操作中使用捕获组
+      // 交换日期格式
+      const date = "2023-12-25";
+      const swapped = date.replace(/(\d{4})-(\d{2})-(\d{2})/, "$2/$3/$1");
+      console.log(swapped); // 12/25/2023
+
+      // 交换姓名格式
+      const name = "John Doe";
+      const swappedName = name.replace(/(\w+)\s+(\w+)/, "$2, $1");
+      console.log(swappedName); // Doe, John
+
+      //4. 在 matchAll() 中使用捕获组
+      const text = "联系方式：张三: 13800138000, 李四: 13900139000";
+      const phoneRegex = /([\u4e00-\u9fa5]+):\s*(\d{11})/g; //匹配中文姓名和手机号
+      //matchAll 返回一个包含所有匹配结果的迭代器，每个结果都包含捕获组的信息
+      for (const match of text.matchAll(phoneRegex)) {
+        console.log(match);
+        //['张三: 13800138000', '张三', '13800138000', index: 5, input: '联系方式：张三: 13800138000, 李四: 13900139000', groups: undefined]
+        const [, name, phone] = match;
+        console.log(`姓名: ${name}, 电话: ${phone}`);
+      }
+      // 输出:
+      // 姓名: 张三, 电话: 13800138000
+      // 姓名: 李四, 电话: 13900139000
+
+      //捕获组按从左到右出现的顺序编号，从1开始：
+      const regex = /((\d{4})-(\d{2}))-(\d{2})/;
+      const match = "2023-12-25".match(regex);
+      console.log(match[1]); // "2023-12" (第一个捕获组)
+      console.log(match[2]); // "2023"    (第二个捕获组)
+      console.log(match[3]); // "12"      (第三个捕获组)
+      console.log(match[4]); // "25"      (第四个捕获组)
+
+      //现代JavaScript支持命名捕获组，提高可读性：
+      const regex = /(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/;
+      const match = "2023-12-25".match(regex);
+
+      if (match) {
+        console.log(match.groups.year); // "2023"
+        console.log(match.groups.month); // "12"
+        console.log(match.groups.day); // "25"
+      }
+
+      //有时我们只想分组但不捕获内容，可以使用非捕获组 (?:...)：
+      // 普通捕获组
+      const regex1 = /(https?|ftp):\/\/([^\/]+)/;
+      const match1 = "https://example.com".match(regex1);
+      console.log(match1[1]); // "https" (协议被捕获)
+
+      // 非捕获组
+      const regex2 = /(?:https?|ftp):\/\/([^\/]+)/;
+      const match2 = "https://example.com".match(regex2);
+      console.log(match2[1]); // "example.com" (只有域名被捕获，协议未被捕获)
+
+      //解析日志条目
+      const logLine = '192.168.1.10 - - [25/Dec/2023:10:00:00 +0000] "GET /index.html HTTP/1.1" 200 1234';
+      const logRegex = /(\d+\.\d+\.\d+\.\d+).*?\[(.*?)\] "(\w+) (.*?) (.*?)" (\d+) (\d+)/;
+
+      const match = logLine.match(logRegex);
+      if (match) {
+        const [, ip, timestamp, method, path, protocol, status, size] = match;
+        console.log(`IP: ${ip}`);
+        console.log(`时间: ${timestamp}`);
+        console.log(`方法: ${method}`);
+        console.log(`路径: ${path}`);
+        console.log(`协议: ${protocol}`);
+        console.log(`状态码: ${status}`);
+        console.log(`大小: ${size} 字节`);
+      }
+
+      // 总结
+      // 捕获组是正则表达式中非常强大的功能，它允许我们：
+
+      // 从复杂文本中提取特定部分
+      // 在替换操作中引用匹配的内容
+      // 组织和结构化复杂的匹配模式
+      // 通过编号或命名方式访问匹配的子内容
+      // 在 matchAll() 方法中，捕获组特别有用，因为它能让我们获取所有匹配项的完整信息，包括每个匹配项中的子组内容，这对于数据提取和文本分析非常有价值。
+    </script>
+  </body>
+</html>

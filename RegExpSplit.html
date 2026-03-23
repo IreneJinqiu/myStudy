@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JavaScript split() 方法正则表达式示例</title>
+    <style>
+      :root {
+        --primary: #4361ee;
+        --secondary: #3a0ca3;
+        --accent: #4cc9f0;
+        --light: #f8f9fa;
+        --dark: #212529;
+        --success: #4bb543;
+        --danger: #dc3545;
+        --warning: #ffc107;
+        --info: #17a2b8;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+        color: var(--dark);
+        line-height: 1.6;
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .subtitle {
+        font-size: 1.2rem;
+        color: #6c757d;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-bottom: 40px;
+      }
+
+      @media (max-width: 900px) {
+        .content {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+      }
+
+      .card h2 {
+        color: var(--primary);
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+        display: flex;
+        align-items: center;
+      }
+
+      .card h2 .icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        background: var(--primary);
+        color: white;
+        border-radius: 8px;
+        margin-right: 12px;
+        font-weight: bold;
+        font-size: 0.9rem;
+      }
+
+      .example-container {
+        background: #2d2d2d;
+        color: #f8f8f2;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 15px 0;
+        overflow-x: auto;
+        font-family: "Consolas", "Monaco", monospace;
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+
+      .result-container {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 15px;
+        border-left: 4px solid var(--primary);
+      }
+
+      .result-title {
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: var(--primary);
+      }
+
+      .test-area {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        margin-top: 40px;
+        grid-column: 1 / -1;
+      }
+
+      .test-title {
+        font-size: 1.5rem;
+        color: var(--primary);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--dark);
+      }
+
+      .input-group input,
+      .input-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .input-group input:focus,
+      .input-group textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+      }
+
+      .btn {
+        display: inline-block;
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background 0.3s ease, transform 0.2s ease;
+      }
+
+      .btn:hover {
+        background: var(--secondary);
+        transform: translateY(-2px);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .highlight {
+        background: #fff9e6;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 30px 0;
+        border-left: 4px solid var(--warning);
+      }
+
+      .highlight h3 {
+        color: #e6a700;
+        margin-bottom: 10px;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 50px;
+        padding: 20px;
+        color: #6c757d;
+        font-size: 0.9rem;
+      }
+
+      .array-display {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .array-item {
+        background: var(--primary);
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+      }
+
+      .array-item:nth-child(2n) {
+        background: var(--accent);
+      }
+
+      .array-item:nth-child(3n) {
+        background: var(--success);
+      }
+
+      .array-item:nth-child(4n) {
+        background: var(--warning);
+        color: var(--dark);
+      }
+
+      .regex-pattern {
+        display: inline-block;
+        background: var(--dark);
+        color: white;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-family: "Consolas", monospace;
+        font-size: 0.9rem;
+      }
+
+      .explanation {
+        margin-top: 15px;
+        padding: 12px;
+        background: #e8f4fd;
+        border-radius: 8px;
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>JavaScript split() 方法正则表达式示例</h1>
+        <p class="subtitle">探索使用正则表达式作为分隔符的各种split()方法应用场景</p>
+      </header>
+
+      <div class="content">
+        <div class="card">
+          <h2>
+            <span class="icon">1</span>
+            分割单词
+          </h2>
+          <p>使用正则表达式按非单词字符分割字符串：</p>
+          <div class="example-container">
+            <pre><code>const text = "Hello, world! How are you today?";
+const words = text.split(/\W+/);
+console.log(words);
+// 输出: ["Hello", "world", "How", "are", "you", "today", ""]</code></pre>
+          </div>
+          <div class="result-container">
+            <div class="result-title">实际输出：</div>
+            <div class="array-display" id="wordSplitResult"></div>
+          </div>
+          <div class="explanation">
+            <strong>解释：</strong>
+            <span class="regex-pattern">\W+</span>
+            匹配一个或多个非单词字符（非字母、数字、下划线）
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span class="icon">2</span>
+            分割数字和字母
+          </h2>
+          <p>在数字和字母之间分割字符串：</p>
+          <div class="example-container">
+            <pre><code>const data = "ABC123DEF456GHI";
+const parts = data.split(/(?&lt;=\d)(?=[a-z])|(?&lt;=[a-z])(?=\d)/i);
+console.log(parts);
+// 输出: ["ABC", "123", "DEF", "456", "GHI"]</code></pre>
+          </div>
+          <div class="result-container">
+            <div class="result-title">实际输出：</div>
+            <div class="array-display" id="digitSplitResult"></div>
+          </div>
+          <div class="explanation">
+            <strong>解释：</strong>
+            使用前瞻和后顾断言在数字和字母之间分割，但不消耗任何字符
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span class="icon">3</span>
+            分割CSV数据
+          </h2>
+          <p>处理包含逗号和引号的CSV数据：</p>
+          <div class="example-container">
+            <pre><code>const csv = 'John,30,"New York, USA",Engineer';
+const fields = csv.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+console.log(fields);
+// 输出: ["John", "30", "\"New York, USA\"", "Engineer"]</code></pre>
+          </div>
+          <div class="result-container">
+            <div class="result-title">实际输出：</div>
+            <div class="array-display" id="csvSplitResult"></div>
+          </div>
+          <div class="explanation">
+            <strong>解释：</strong>
+            只分割不在引号内的逗号，使用复杂的前瞻断言
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span class="icon">4</span>
+            分割多种分隔符
+          </h2>
+          <p>同时使用多种分隔符分割字符串：</p>
+          <div class="example-container">
+            <pre><code>const text = "apple, banana; orange|grape - pineapple";
+const fruits = text.split(/[,;|\-]\s*/);
+console.log(fruits);
+// 输出: ["apple", "banana", "orange", "grape", "pineapple"]</code></pre>
+          </div>
+          <div class="result-container">
+            <div class="result-title">实际输出：</div>
+            <div class="array-display" id="multiSplitResult"></div>
+          </div>
+          <div class="explanation">
+            <strong>解释：</strong>
+            使用字符类
+            <span class="regex-pattern">[,;|\-]</span>
+            匹配逗号、分号、竖线或连字符，后跟可选的空格
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span class="icon">5</span>
+            保留分隔符
+          </h2>
+          <p>使用捕获组在结果中保留分隔符：</p>
+          <div class="example-container">
+            <pre><code>const equation = "10+5*3-8/2";
+const parts = equation.split(/([+\-*/])/);
+console.log(parts);
+// 输出: ["10", "+", "5", "*", "3", "-", "8", "/", "2"]</code></pre>
+          </div>
+          <div class="result-container">
+            <div class="result-title">实际输出：</div>
+            <div class="array-display" id="captureSplitResult"></div>
+          </div>
+          <div class="explanation">
+            <strong>解释：</strong>
+            将分隔符放在捕获组
+            <span class="regex-pattern">([+\-*/])</span>
+            中，分隔符也会包含在结果数组中
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span class="icon">6</span>
+            限制分割数量
+          </h2>
+          <p>使用第二个参数限制返回的数组元素数量：</p>
+          <div class="example-container">
+            <pre><code>const path = "home/user/documents/file.txt";
+const parts = path.split(/\//, 3);
+console.log(parts);
+// 输出: ["home", "user", "documents"]</code></pre>
+          </div>
+          <div class="result-container">
+            <div class="result-title">实际输出：</div>
+            <div class="array-display" id="limitSplitResult"></div>
+          </div>
+          <div class="explanation">
+            <strong>解释：</strong>
+            第二个参数
+            <span class="regex-pattern">3</span>
+            限制结果数组最多包含3个元素
+          </div>
+        </div>
+
+        <div class="test-area">
+          <h2 class="test-title">split() 方法测试器</h2>
+          <p>在这里测试你自己的正则表达式分割：</p>
+
+          <div class="input-group">
+            <label for="regexInput">正则表达式分隔符：</label>
+            <input type="text" id="regexInput" value="/\s+/" placeholder="例如：/\s+/" />
+          </div>
+
+          <div class="input-group">
+            <label for="limitInput">限制数量（可选）：</label>
+            <input type="number" id="limitInput" placeholder="例如：3" />
+          </div>
+
+          <div class="input-group">
+            <label for="textInput">测试文本：</label>
+            <textarea id="textInput" rows="4" placeholder="输入要分割的文本">This is    a test    string with   multiple   spaces</textarea>
+          </div>
+
+          <button class="btn" onclick="testSplit()">测试 split()</button>
+
+          <div class="result-container">
+            <div class="result-title">分割结果：</div>
+            <div id="testResult">点击"测试 split()"按钮查看结果</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="highlight">
+        <h3>split() 方法使用技巧</h3>
+        <p>
+          1.
+          <strong>基本语法：</strong>
+          <code>str.split(separator, limit)</code>
+        </p>
+        <p>
+          2.
+          <strong>separator：</strong>
+          可以是字符串或正则表达式，用于确定分割位置
+        </p>
+        <p>
+          3.
+          <strong>limit：</strong>
+          可选参数，限制返回数组的最大长度
+        </p>
+        <p>
+          4.
+          <strong>捕获组：</strong>
+          如果正则表达式包含捕获组，匹配的文本也会包含在结果数组中
+        </p>
+        <p>
+          5.
+          <strong>空字符串：</strong>
+          如果分隔符出现在字符串开头或结尾，或者连续出现，结果数组中会包含空字符串
+        </p>
+      </div>
+
+      <footer>
+        <p>JavaScript split() 方法正则表达式示例 &copy; 2023 - 本页面仅用于学习目的</p>
+      </footer>
+    </div>
+
+    <script>
+      // 初始化示例
+      document.addEventListener("DOMContentLoaded", function () {
+        // 示例1: 分割单词
+        const text1 = "Hello, world! How are you today?";
+        const words = text1.split(/\W+/);
+        displayArray("wordSplitResult", words);
+
+        // 示例2: 分割数字和字母
+        const data = "ABC123DEF456GHI";
+        const parts = data.split(/(?<=\d)(?=[a-z])|(?<=[a-z])(?=\d)/i);
+        displayArray("digitSplitResult", parts);
+
+        // 示例3: 分割CSV数据
+        const csv = 'John,30,"New York, USA",Engineer';
+        const fields = csv.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+        displayArray("csvSplitResult", fields);
+
+        // 示例4: 分割多种分隔符
+        const text2 = "apple, banana; orange|grape - pineapple";
+        const fruits = text2.split(/[,;|\-]\s*/);
+        displayArray("multiSplitResult", fruits);
+
+        // 示例5: 保留分隔符
+        const equation = "10+5*3-8/2";
+        const equationParts = equation.split(/([+\-*/])/);
+        displayArray("captureSplitResult", equationParts);
+
+        // 示例6: 限制分割数量
+        const path = "home/user/documents/file.txt";
+        const pathParts = path.split(/\//, 3);
+        displayArray("limitSplitResult", pathParts);
+      });
+
+      // 显示数组结果的函数
+      function displayArray(elementId, array) {
+        const element = document.getElementById(elementId);
+        element.innerHTML = "";
+
+        array.forEach((item) => {
+          const itemElement = document.createElement("div");
+          itemElement.className = "array-item";
+          itemElement.textContent = item === "" ? '""' : item;
+          element.appendChild(itemElement);
+        });
+      }
+
+      // 测试split函数
+      function testSplit() {
+        const regexInput = document.getElementById("regexInput").value;
+        const limitInput = document.getElementById("limitInput").value;
+        const textInput = document.getElementById("textInput").value;
+        const resultElement = document.getElementById("testResult");
+
+        try {
+          // 解析正则表达式输入
+          let regex;
+          const regexMatch = regexInput.match(/^\/(.*)\/([gmiyus]*)$/);
+
+          if (regexMatch) {
+            regex = new RegExp(regexMatch[1], regexMatch[2]);
+          } else {
+            // 如果不是 /pattern/flags 格式，尝试直接创建
+            regex = new RegExp(regexInput);
+          }
+
+          let resultHTML = `<p><strong>正则表达式:</strong> ${regex}</p>`;
+          resultHTML += `<p><strong>测试文本:</strong> "${textInput}"</p>`;
+          if (limitInput) {
+            resultHTML += `<p><strong>限制数量:</strong> ${limitInput}</p>`;
+          }
+          resultHTML += `<hr>`;
+
+          // 执行split
+          let splitResult;
+          if (limitInput) {
+            splitResult = textInput.split(regex, parseInt(limitInput));
+          } else {
+            splitResult = textInput.split(regex);
+          }
+
+          resultHTML += `<p><strong>split() 结果:</strong></p>`;
+          resultHTML += `<div class="array-display">`;
+
+          splitResult.forEach((item) => {
+            const displayItem = item === "" ? '""' : item;
+            resultHTML += `<div class="array-item">${displayItem}</div>`;
+          });
+
+          resultHTML += `</div>`;
+          resultHTML += `<p><strong>数组长度:</strong> ${splitResult.length}</p>`;
+
+          resultElement.innerHTML = resultHTML;
+        } catch (error) {
+          resultElement.innerHTML = `<p style="color: var(--danger);"><strong>错误:</strong> ${error.message}</p>`;
+        }
+      }
+    </script>
+  </body>
+</html>

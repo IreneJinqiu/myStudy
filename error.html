@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>
+        <p>与其他语言不同，即使在catch块中不使用错误对象，也必须为它定义名称。</p>
+        <p>try/catch语句中可选的finally 子句始终运行。</p>
+        <p>try或catch块无法阻止finally块执行，包括return语句。</p>
+        <p>只要代码中包含了finally子句，try或catch块中的return语句就会被忽略。</p>
+        <hr />
+        <p>浏览器很少抛出Error类型的错误，该类型主要是用于开发者抛出自定义错误。</p>
+        <p>在try/catch语句的catch块中，可以使用instanceof操作符确定错误的类型。</p>
+      </div>
+      <hr />
+      <div>
+        <p>自定义错误常用的错误类型有：Error、RangeError、ReferenceError、TypeError。</p>
+        <p>通过继承Error可以创建自定义的错误类型。</p>
+        <p>创建自定义错误类型需要提供name和message属性。</p>
+        <p>继承Error的自定义错误类型会被浏览器当做其他内置错误类型。</p>
+        <p>自定义错误类型有助于在捕获错误时更准确地区分错误。</p>
+      </div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第21章：错误处理与调试",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //只要代码中包含了finally子句，try或catch块中的return语句就会被忽略。
+      function test() {
+        try {
+          console.log("In try");
+          return 1;
+        } catch (e) {
+          console.log("In catch");
+          return 2;
+        } finally {
+          console.log("In finally");
+          return 3;
+        }
+      }
+      console.log(test()); // "In try" "In finally" 3
+
+      //在try/catch语句的catch块中，可以使用instanceof操作符确定错误的类型。
+      function test2() {
+        try {
+          throw new TypeError("This is a type error");
+        } catch (e) {
+          if (e instanceof TypeError) {
+            console.log("TypeError: " + e.message);
+          } else if (e instanceof RangeError) {
+            console.log("RangeError: " + e.message);
+          } else if (e instanceof EvalError) {
+            console.log("EvalError: " + e.message);
+          } else {
+            console.log("Unknown error: " + e.message);
+          }
+        }
+      }
+      test2();
+
+      //在 test2() 函数中，当我们执行 throw new TypeError("This is a type error") 时，代码会立即停止执行当前的正常流程，并跳转到 catch 块中处理错误。
+      //如果没有任何 try/catch 语句包围抛出错误的代码，那么程序会立即停止执行后续代码，并在控制台显示错误信息。
+      //例如，如果我们在没有任何错误处理的情况下执行以下代码：
+
+      // throw new Error("Something went wrong");
+      // console.log("This line will never be executed");
+
+      //在这种情况下，"This line will never be executed" 永远不会被打印出来，因为程序在抛出错误后就停止了执行。
+      //这就是为什么需要使用 try/catch 语句来捕获和处理错误，以确保程序可以适当地处理异常情况，而不是直接崩溃。
+
+      //通过继承Error可以创建自定义的错误类型。
+      //创建自定义错误类型需要提供name和message属性。
+      class CustomError extends Error {
+        constructor(message) {
+          //super 调用父类的构造函数
+          super(message);
+          this.name = "CustomError";
+          this.message = message;
+        }
+      }
+      function test3() {
+        try {
+          throw new CustomError("This is a custom error");
+        } catch (e) {
+          if (e instanceof CustomError) {
+            console.log(e.name + ": " + e.message);
+          } else {
+            console.log("Unknown error: " + e.message);
+          }
+        }
+      }
+      test3();
+
+      //在出现已知函数无法正确执行的情况下就应该抛出错误。
+      //浏览器给出的错误消息通常是模棱两可的，而且因浏览器而异，使用适当的信息创建自定义错误可以有效提高代码的可维护性。
+      function divide(a, b) {
+        if (b === 0) {
+          //错误消息包含了函数名和错误原因
+          throw new Error("divide():Division by zero is not allowed.");
+        }
+        return a / b;
+      }
+
+      //divide(4, 0); //抛出错误
+
+      function divide2(a, b) {
+        return a / b;
+      }
+      console.log(divide2(4, 0)); //返回Infinity 不会报错
+
+      console.log(divide2(4, null)); //返回Infinity 不会报错
+
+      console.log(divide2("a", "b")); //返回NaN 不会报错
+
+      //testError(); //调用一个未定义的函数 会报错
+      //这行代码在 window.onerror 定义之前，所以如果这行代码出错，window.onerror 还没有被注册，自然不会执行。
+
+      //onerror事件处理程序需要使用DOM Level0技术指定，不遵循DOM Level2 Events标准格式。
+      //onerror事件处理程序有五个参数：message、source、lineno、colno、error。
+      //onerror事件处理程序返回true来表示浏览器应该继续报告错误，返回false来表示浏览器应该停止报告错误。
+      window.onerror = function (message, source, lineno, colno, error) {
+        console.table([
+          { name: "Error message", value: message },
+          { name: "Source file", value: source },
+          { name: "Line number", value: lineno },
+          { name: "Column number", value: colno },
+          { name: "Error object", value: error },
+        ]);
+
+        // console.log("Error message: " + message); //错误消息
+        // console.log("Source file: " + source); //出错的文件
+        // console.log("Line number: " + lineno); //出错代码的行号
+        // console.log("Column number: " + colno); //出错代码的列号
+        // console.log("Error object: " + error); //错误对象
+        // 返回false来阻止浏览器默认报告错误的行为
+
+        // 现代浏览器中，return false 可能不会完全阻止错误报告
+        // 更好的做法是记录错误并进行适当处理
+
+        // 记录错误到服务器
+        // sendErrorToServer(message, source, lineno, colno, error);
+
+        // 在控制台中也可以选择是否显示错误
+        // console.error("已处理错误: " + message);
+
+        // 返回 true 或 false 在现代浏览器中影响有限
+        // 但为了兼容性，我们仍然保留
+        return false;
+      };
+
+      // 对于 Promise 中的未捕获错误，需要使用 unhandledrejection 事件
+      window.addEventListener("unhandledrejection", function (event) {
+        console.log("未处理的 Promise 错误: " + event.reason);
+        // 阻止默认的错误报告行为
+        event.preventDefault();
+      });
+
+      //测试未定义函数错误
+      // try {
+      //   testError(); //调用一个未定义的函数 会报错
+      // } catch (e) {
+      //   //手动触发 window.onerror（因为错误在 try/catch 中被捕获，不会触发 window.onerror）
+      //   window.onerror(e.message, window.location.href, 0, 0, e);
+      // }
+
+      //testError(); //调用一个未定义的函数 会报错
+
+      //console.log("After calling testError()"); //不会执行
+
+      // 图片也支持error事件。
+      // 任何时候，如果图片src属性中的URL没有返回可识别的图片格式，就会触发error事件。
+      // 这个事件遵循DOM格式，返回一个以图片为目标的event对象。
+      const image = new Image();
+      image.addEventListener("load", (event) => {
+        console.log("图片加载成功:", event);
+      });
+      //当error事件发生时，图片下载过程已结束，不会再恢复。
+      image.addEventListener("error", (event) => {
+        console.log("图片加载失败:", event);
+      });
+      //image.src = "./img/tiger.jpeg"; //替换为一个有效的图片URL试试
+      //image.src = "./img/none.jpg"; //替换为一个无效的图片URL试试
+
+      //对于查询字符串，应该都要通过encodeURIComponent()编码。为此可以专门定义一个处理查询字符串的函数。
+      function encodeQueryString(queryString) {
+        return queryString
+          .split("&")
+          .map((pair) => {
+            const [key, value] = pair.split("=");
+            return encodeURIComponent(key) + "=" + encodeURIComponent(value);
+          })
+          .join("&");
+      }
+      console.log(encodeQueryString("name=木木&message=你好")); //name=%E6%9C%A8%E6%9C%A8&message=%E4%BD%A0%E5%A5%BD
+
+      function encodeQueryStringArg(url, name, value) {
+        // if(url.indexOf("?") === -1){//判断url中是否已经包含了问号
+        //   url += "?";
+        // }else{
+        //   url += "&";
+        // };
+        const separator = url.includes("?") ? "&" : "?"; //判断url中是否已经包含了问号
+        //添加参数
+        return url + separator + encodeURIComponent(name) + "=" + encodeURIComponent(value);
+      }
+      console.log(encodeQueryStringArg("https://example.com/api", "name", "木木")); //https://example.com/api?name=%E6%9C%A8%E6%9C%A8
+      console.log(encodeQueryStringArg("https://example.com/api?a=1", "name", "木木")); //https://example.com/api?a=1&name=%E6%9C%A8%E6%9C%A8
+
+      //把错误记录到服务器中
+      //logError:两个参数，分别表示错误级别和错误信息。
+      function logError(sev, msg) {
+        let img = new Image(),
+          encodeedSev = encodeURIComponent(sev),
+          encodeedMsg = encodeURIComponent(msg);
+        img.src = `log.php?sev=${encodeedSev}&msg=${encodeedMsg}`;
+      }
+
+      try {
+        //模块初始化代码
+      } catch (error) {
+        logError("High", `Module init failed: ${error.message}`);
+      }
+
+      //console是一个全局对象，可以为这个对象添加方法，也可以用自定义的函数重写已有的方法。
+      const originalLog = console.log;
+      console.log = function () {
+        //把所有参数拼接为一个字符串，然后打印出结果
+        //arguments 没有join方法，所以用slice方法转换成数组，再使用join方法拼接为一个字符串
+        const args = Array.prototype.slice.call(arguments);
+        //console.log(args.join("+"));//Uncaught RangeError: Maximum call stack size exceeded
+        //你在新的 console.log 函数内部又调用了 console.log，这就造成了无限递归！每次调用 console.log 都会再次调用自己，直到调用栈溢出。
+        //所以要使用原始的 console.log 方法，可以通过保存原始方法的引用来实现
+        originalLog(args.join(" ++ "));
+        //如果你只是想改变输出格式，可以这样修改：
+        //console.info(args.join("+"));
+      };
+
+      //使用原始方法测试
+      originalLog("aaaaaa", "bbbbbb", "cccccc"); //aaaaaa bbbbbb cccccc
+      //使用重写的方法测试
+      console.log("dddddd", "eeeeee", "ffffff"); //dddddd ++ eeeeee ++ ffffff
+
+      //使用assert()函数抛出自定义错误。
+      //这个函数接收一个应该为true的条件，并在条件为false时抛出错误。
+      function assert(condition, message) {
+        if (!condition) {
+          throw new Error(message || "Assertion failed");
+        }
+      }
+
+      //测试assert函数
+      try {
+        assert(1 === 1, "1 should equal 1"); //不会抛出错误
+        assert(1 === 2, "1 should equal 2"); //会抛出错误
+      } catch (e) {
+        console.log(e.message); //1 should equal 2
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>
+        <p>代理的应用场景，可以创建各种编码模式，比如：跟踪访问、隐藏属性、阻止修改或删除属性、函数参数验证、构造函数参数验证、数据绑定，以及可观察对象等。</p>
+      </div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第9章 代理与反射",
+        section: "9.1 代理基础",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      // //代理
+      // const target = { id: "target", foo: "bar" };
+      // const handler = {};
+      // const proxy = new Proxy(target, handler);
+      // console.log(proxy.id); //target
+      // console.log(target.id); //target
+      // console.log(proxy === target); //false
+
+      // target.id = "foo";
+      // console.log(proxy.id); //foo
+      // console.log(target.id); //foo
+
+      // proxy.id = "bar";
+      // console.log(proxy.id); //bar
+      // console.log(target.id); //bar
+
+      // //hasOwnProperty
+      // console.log(proxy.hasOwnProperty("id")); //true
+      // console.log(target.hasOwnProperty("id")); //true
+
+      // //Proxy.prototype 是undefined
+      // console.log(Proxy.prototype); //undefined
+      // //console.log(target instanceof Proxy);//Uncaught TypeError: Function has non-object prototype 'undefined' in instanceof check
+      // //console.log(proxy instanceof Proxy); //Uncaught TypeError: Function has non-object prototype 'undefined' in instanceof check
+
+      // //JavaScript中触发捕获器
+      // handler.get = function () {
+      //   return "拦截";
+      // };
+      // console.log(proxy.id); //拦截
+      // console.log(Object.create(proxy)["foo"]); //拦截
+      // console.log(Object.create(proxy)["id"]); //拦截
+      // //proxy.get();//Uncaught TypeError: proxy.get is not a function
+      // //handler.get();
+
+      // //使用反射API定义空代理对象
+      // const handler2 = {
+      //   get() {
+      //     return Reflect.get(...arguments);
+      //   },
+      // };
+      // //简写
+      // const handler3 = { get: Reflect.get };
+      // const proxy2 = new Proxy(target, handler2);
+      // console.log(proxy2.id); //bar
+
+      // //空代理
+      // const proxy3 = new Proxy(target, {});
+      // //创建一个可以捕获所有方法，将每个方法转发给对应反射API的空代理，不需要定义处理程序对象。
+      // const proxy4 = new Proxy(target, Reflect);
+
+      // //使用反射API的样板代码，在此基础上修改捕获的方法。
+      // const handler4 = {
+      //   get(target, property) {
+      //     let decoration = "";
+      //     if (property === "id") {
+      //       decoration = "!!!";
+      //     }
+      //     return Reflect.get(...arguments) + decoration;
+      //   },
+      // };
+      // const proxy5 = new Proxy(target, handler4);
+      // console.log(proxy5.id); //bar!!!
+
+      // //撤销代理
+      // //撤销函数和代理对象是在实例化时同时生成的。
+      // const handler5 = {
+      //   get() {
+      //     return "intercepted";
+      //   },
+      // };
+      // const { proxy6, revoke } = Proxy.revocable(target, handler5);
+      // console.log(target.id); //bar
+      // //console.log(proxy6.id); //Uncaught TypeError: Cannot read properties of undefined (reading 'id')
+      // //revoke();
+      // //console.log(proxy6.id);
+
+      // //代理可以拦截反射API的操作，这意味着完全可以创建一个代理，通过它去代理另一个代理。这样就可以在一个目标对象之上构建多层拦截网。
+      // const firstProxy = new Proxy(target, {
+      //   get() {
+      //     console.log("firstProxy");
+      //     return Reflect.get(...arguments);
+      //   },
+      // });
+      // const secondProxy = new Proxy(firstProxy, {
+      //   get() {
+      //     console.log("secondProxy");
+      //     return Reflect.get(...arguments);
+      //   },
+      // });
+      // console.log(secondProxy.foo); //firstProxy secondProxy bar
+
+      //代理中的this
+      const wm = new WeakMap();
+      class User {
+        constructor(id) {
+          wm.set(this, id);
+        }
+        get id() {
+          return wm.get(this);
+        }
+        set id(id) {
+          wm.set(this, id);
+        }
+      }
+      const u = new User(123);
+      console.log(u.id); //123
+      //实现依赖User实例的对象标识，在这个实例被代理时，this指向代理对象，而不是User实例。
+      const proxy = new Proxy(u, {});
+      console.log(proxy.id); //undefined
+      //重新配置代理
+      //把代理User实例改为代理User类本身
+      const proxy2 = new Proxy(User, {});
+      //再创建代理的实例就会以代理实例作为WeakMap的key
+      const p = new proxy2(456);
+      console.log(p.id); //456
+    </script>
+    <script>
+      //代理应用
+      //跟踪属性访问
+      // const user = { name: "Jack" };
+      // const proxy = new Proxy(user, {
+      //   get(target, key) {
+      //     console.log(`Getting ${key}`);
+      //     return Reflect.get(...arguments);
+      //   },
+      //   set(target, key, value) {
+      //     console.log(`Setting ${key} to ${value}`);
+      //     return Reflect.set(...arguments);
+      //   },
+      // });
+      // console.log(proxy.name);
+      // proxy.age = "27";
+      // console.log(proxy.age);
+
+      //隐藏属性
+      // const hiddenProperties = ["foo", "bar"];
+      // const targetObject = { foo: 1, bar: 2, baz: 3 };
+      // const proxy = new Proxy(targetObject, {
+      //   get(target, key) {
+      //     if (hiddenProperties.includes(key)) {
+      //       return undefined;
+      //     }
+      //     return Reflect.get(...arguments);
+      //   },
+      //   has(target, key, value) {
+      //     if (hiddenProperties.includes(key)) {
+      //       return false;
+      //     }
+      //     return Reflect.has(...arguments);
+      //   },
+      // });
+      // console.log(proxy.foo); //undefined
+      // console.log(proxy.bar); //undefined
+      // console.log(proxy.baz); //3
+      // console.log(proxy.hasOwnProperty("foo")); //true
+      // console.log(proxy.hasOwnProperty("bar")); //true
+      // console.log(proxy.hasOwnProperty("baz")); //true
+      // console.log("foo" in proxy); //false
+      // console.log("bar" in proxy); //false
+      // console.log("baz" in proxy); //true
+
+      //属性验证
+      // const target = {
+      //   onlyNumbersGoHere: 0,
+      // };
+      // const proxy = new Proxy(target, {
+      //   set(obj, prop, value) {
+      //     if (typeof value === "number") {
+      //       return Reflect.set(...arguments);
+      //     } else {
+      //       return false;
+      //     }
+      //   },
+      // });
+      // proxy.onlyNumbersGoHere = 123;
+      // console.log(proxy.onlyNumbersGoHere); //123
+      // proxy.onlyNumbersGoHere = "abc";
+      // console.log(proxy.onlyNumbersGoHere); //123
+      // proxy.onlyNumbersGoHere = 456;
+      // console.log(proxy.onlyNumbersGoHere); //456
+
+      //函数和构造函数参数验证
+      // function median(...nums) {
+      //   return nums.sort((a, b) => a - b)[Math.floor(nums.length / 2)];
+      // }
+
+      // const proxy = new Proxy(median, {
+      //   apply(target, thisArg, args) {
+      //     args.forEach((n) => {
+      //       if (typeof n !== "number") {
+      //         throw new TypeError(`${n} is not a number`);
+      //       }
+      //     });
+      //     return Reflect.apply(target, thisArg, args);
+      //   },
+      // });
+      // console.log(proxy(4, 7, 1)); //4
+      // console.log(proxy(4, "7s", 1)); //Uncaught TypeError: 7s is not a number
+
+      //要求实例化时必须给构造函数传参
+      // class User {
+      //   constructor(id) {
+      //     this.id = id;
+      //     console.log(`User ${this.id} created`);
+      //   }
+      // }
+
+      // const proxy = new Proxy(User, {
+      //   construct(target, args) {
+      //     if (args.length < 1) {
+      //       throw new TypeError("必须传入参数");
+      //     }
+      //     return Reflect.construct(...arguments);
+      //   },
+      // });
+      // new proxy("1");
+      // new proxy();//proxy.html:214 Uncaught TypeError: 必须传入参数
+
+      //数据绑定
+      // const userList = [];
+      // class User {
+      //   constructor(name) {
+      //     this.name = name;
+      //     console.log(`User ${this.name} created`);
+      //   }
+      // }
+      // const proxy = new Proxy(User, {
+      //   construct(target, args) {
+      //     const newUser = Reflect.construct(...arguments);
+      //     userList.push(newUser);
+      //     return newUser;
+      //   },
+      // });
+      // new proxy("Lee");
+      // new proxy("John");
+      // console.log(userList);
+
+      //可以把集合绑定到一个事件分派程序，每次插入新实例时都会发送消息。
+      // const userList = [];
+      // function emit(newValue) {
+      //   console.log(newValue);
+      // }
+      // const proxy = new Proxy(userList, {
+      //   set(target, property, value, receiver) {
+      //     const result = Reflect.set(...arguments); //添加新实例 返回布尔值
+      //     if (result) {
+      //       //emit(Reflect.get(...arguments));
+      //       emit(Reflect.get(target, property, receiver)); //获取最新实例
+      //     }
+      //     return result;
+      //   },
+      // });
+      // //undo 会返回序号，不知道序号哪里来的
+      // proxy.push("张三");
+      // proxy.push("李四");
+      // proxy.push("John");
+      // console.log(userList); //[ '张三', '李四', 'John' ]
+    </script>
+  </body>
+</html>

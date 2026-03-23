@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      #testDiv {
+        padding: 40px;
+        background-color: yellow;
+        color: red;
+        text-align: center;
+        font-size: 20px;
+        border: 10px solid red;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="parent">
+      <div class="navBox"></div>
+      <div id="myDiv" class="bg" title="lorem text">
+        <p>test</p>
+        <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Esse natus necessitatibus, quasi ad harum voluptates asperiores soluta facilis nesciunt dolore fugiat maiores neque aut debitis fuga voluptatum delectus, commodi provident?</p>
+      </div>
+      <div>
+        <ul id="myUl">
+          <li>test</li>
+        </ul>
+      </div>
+      <div id="target" class="ta tb tc">
+        <p>test</p>
+        <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Esse natus necessitatibus, quasi ad harum voluptates asperiores soluta facilis nesciunt dolore fugiat maiores neque aut debitis fuga voluptatum delectus, commodi provident?</p>
+      </div>
+      <div>
+        <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Esse natus necessitatibus, quasi ad harum voluptates asperiores soluta facilis nesciunt dolore fugiat maiores neque aut debitis fuga voluptatum delectus, commodi provident?</p>
+        <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Esse natus necessitatibus, quasi ad harum voluptates asperiores soluta facilis nesciunt dolore fugiat maiores neque aut debitis fuga voluptatum delectus, commodi provident?</p>
+        <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Esse natus necessitatibus, quasi ad harum voluptates asperiores soluta facilis nesciunt dolore fugiat maiores neque aut debitis fuga voluptatum delectus, commodi provident?</p>
+        <div>
+          <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Esse natus necessitatibus, quasi ad harum voluptates asperiores soluta facilis nesciunt dolore fugiat maiores neque aut debitis fuga voluptatum delectus, commodi provident?</p>
+          <div id="testDiv">
+            <p>test</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      // //获取当前页面的标题
+      // //修改title属性并不会改变<title>元素
+      // console.log(document.title);
+      // document.title = "改变的标题";
+      // console.log(document.title);
+      // console.log(document.getElementsByTagName("title")[0].innerHTML);
+
+      // //不能设置URL中不包含的值。
+      // console.log(document.URL);
+      // console.log(document.domain); //127.0.0.1
+      // console.log(document.referrer);
+      // //document.domain = "www.baidu.com"; //Uncaught SecurityError: Failed to set the 'domain' property on 'Document': 'www.baidu.com' is not a suffix（后缀，词尾） of '127.0.0.1'.
+      // //document.domain = ""; //Uncaught SecurityError: Failed to set the 'domain' property on 'Document': '' is an empty domain.
+      // console.log(document.domain);
+
+      // //所有HTML元素都有的标准属性。可以获取和修改相应的值。
+      // let div = document.getElementById("myDiv");
+      // console.log(div.id);
+      // console.log(div.className);
+      // console.log(div.title);
+      // div.id = "newDiv";
+      // //getAttribute() 参数是属性名（不区分大小写），与实际属性名一样。支持自定义属性（data-*）。给定属性不存在返回null。
+      // console.log(div.getAttribute("id"));
+      // //注意是class，不是className。
+      // //className是作为对象属性时才那么拼写的。
+      // console.log(div.getAttribute("class"));
+      // //setAttribute()
+      // div.setAttribute("class", "newClass");
+      // console.log(div.getAttribute("class"));
+      // //removeAttribute()
+      // div.removeAttribute("title");
+      // console.log(div.title);
+      // console.log(div.getAttribute("title")); //null
+
+      // //因为元素属性也是DOM对象属性，所以直接给DOM对象的属性赋值也可以修改元素属性的值。
+      // div.align = "center";
+      // //注意，在DOM对象上添加自定义属性，不会自动让它变成元素的属性。
+      // div.myAttr = "myAttrValue";
+      // console.log(div.getAttribute("myAttr")); //null
+
+      // //attributes属性中每个节点的nodeName对应属性的名字，nodeValue是属性的值。
+      // //getNamedItem(name)
+      // console.log(div.attributes.getNamedItem("id").nodeName);
+      // console.log(div.attributes.getNamedItem("id").nodeValue);
+      // //使用中括号访问属性的简写形式
+      // console.log(div.attributes["id"].nodeValue);
+      // //设置属性的值
+      // div.attributes["id"].nodeValue = "newId";
+      // console.log(div.attributes["id"].nodeValue);
+
+      // // console.log(div.attributes.getNamedItem("id").value);
+      // // console.log(div.attributes.getNamedItem("id").textContent);
+      // // console.log(div.attributes.getNamedItem("id").innerHTML);
+      // // console.log(div.attributes.getNamedItem("id").outerHTML);
+      // // console.log(div.attributes.getNamedItem("id").data);
+      // // console.log(div.attributes.getNamedItem("id").text);
+
+      // //迭代元素上所有属性
+      // function outputAttributes(ele) {
+      //   let pairs = [];
+      //   for (let i = 0; i < ele.attributes.length; i++) {
+      //     let attr = ele.attributes[i];
+      //     pairs.push(attr.nodeName + " : " + attr.nodeValue);
+      //   }
+      //   return pairs.join(",");
+      // }
+      // console.log(outputAttributes(div));
+
+      // //获取和修改文本节点
+      // console.log(div.firstChild.nodeValue);
+      // div.firstChild.nodeValue = "Hello World";
+      // console.log(div.childNodes[0].nodeValue);
+      // //由于nodeValue是纯文本操作，HTML标签不会被解析为DOM元素，浏览器会将其当作普通字符处理，不会渲染成HTML元素。
+      // div.firstChild.nodeValue = "some <span>text</span> message";
+      // console.log(div.firstChild.nodeValue);
+      // //使用HTML实体手动转义。这里手动将 < 和 > 替换为 HTML 实体 &lt; 和 &gt;。
+      // //同样作为纯文本存储，最终在页面上输出结果是：some &lt;span&gt;text&lt;/span&gt; message
+      // //因为这是直接赋值的字符串，没有进行自动转义。
+      // div.firstChild.nodeValue = "some &lt;span&gt;text&lt;/span&gt; message";
+      // console.log(div.firstChild.nodeValue);
+      // //使用textContent 属性来设置纯文本内容，以确保安全性。
+      // //此时浏览器会自动将 < 和 > 转义为 &lt; 和 &gt;，从而防止脚本注入攻击（避免 XSS 风险）。
+      // div.firstChild.textContent = "some <span>text</span> message";
+      // console.log(div.firstChild.textContent);
+
+      // //不能直接把文档片段添加到文档。文档片段的作用是充当其他要被添加到文档的节点的仓库。
+      // //document.createDocumentFragment()
+      // var fragment = document.createDocumentFragment();
+      // //给ul元素添加3个li列表项。使用文档片段，避免多次渲染。
+      // for (var i = 0; i < 3; i++) {
+      //   var li = document.createElement("li");
+      //   li.textContent = "list item " + i;
+      //   fragment.appendChild(li);
+      // }
+      // let ul = document.getElementById("myUl");
+      // ul.appendChild(fragment);
+
+      // //<script>元素用于向网页中插入JavaScript代码。
+      // //动态脚本就是在页面初始加载时不存在，之后又通过DOM包含的脚本。
+      // //跨浏览器函数
+      // function createScript(code) {
+      //   var script = document.createElement("script");
+      //   script.type = "text/javascript";
+      //   //引入外部文件
+      //   //script.src = "http://www.example.com/myScript.js";
+      //   //直接插入源代码
+      //   try {
+      //     //书上说，注意，通过innerHTML属性创建的<script>元素永远不会执行。
+      //     //实际测试，现在可以执行啊
+      //     script.innerHTML = code;
+      //     //标准DOM文本节点插入
+      //     //script.appendChild(document.createTextNode(code));
+      //   } catch (e) {
+      //     //IE浏览器 不允许常规DOM访问<script>元素子节点
+      //     //script.text 用于设置脚本内容。
+      //     console.log("script.text");
+      //     script.text = code;
+      //   }
+      //   document.body.appendChild(script);
+      // }
+      // createScript("console.log('Hello function!'); ");
+
+      // //动态样式是页面初始加载时不存在，而是在之后才添加到页面中的。
+      // function createStyle(url) {
+      //   let link = document.createElement("link");
+      //   link.type = "text/css";
+      //   link.rel = "stylesheet";
+      //   link.href = url;
+      //   let head = document.getElementsByTagName("head")[0];
+      //   head.appendChild(link);
+      // }
+      // createStyle("./css/test.css");
+
+      // //使用<script>元素包含嵌入的CSS规则
+      // //通用函数
+      // function createStyle(css) {
+      //   let style = document.createElement("style");
+      //   style.type = "text/css";
+      //   try {
+      //     style.appendChild(document.createTextNode(css));
+      //   } catch (e) {
+      //     //IE浏览器不允许访问样式表元素<style>的子节点
+      //     style.styleSheet.cssText = css;
+      //   }
+      //   document.getElementsByTagName("head")[0].appendChild(style);
+      // }
+      // createStyle("body{background-color: green;}");
+
+      //新创建的MutationObserver实例，需要使用observe()方法与DOM进行关联。
+      // let ob = new MutationObserver(function (mutationRecords) {
+      //   console.log("mutationRecords实例:", mutationRecords);
+      //   console.log("%cbody attributes changed", "color: red; font-weight:bold;font-size: 20px;");
+      // });
+      // // let ob = new MutationObserver(function () {
+      // //   console.log("%cbody attributes changed", "color: red; font-weight:bold;font-size: 20px;");
+      // // });
+      // ob.observe(document.body, { attributes: true });
+      // document.body.setAttribute("foo", "bar");
+      // document.body.className = "newClass";
+      // //console.log("change class");
+      // //change class
+      // //body attributes changed
+      // //回调中的console后执行，表明回调并非与实际的DOM变化同步执行。
+
+      // //<body>元素后代的修改或其他非属性修改都不会触发回调进入任务队列。
+      // document.body.childNodes[0].className = "newClass2";
+      // console.log(document.body.childNodes[0].className);
+
+      //MutationObserver（构造函数）中的参数（回调函数），每个回调都会收到一个MutationRecord实例的数组，记录发生了什么变化以及DOM的哪部分收到了影响。
+      // let ob = new MutationObserver(function (mutationRecords, m) {
+      //   console.log("mutationRecords实例:", mutationRecords);
+      //   console.log("MutationObserver实例:", m);
+      //   for (let i = 0; i < mutationRecords.length; i++) {
+      //     let mutation = mutationRecords[i];
+      //     console.log(mutation.type);
+      //     console.log(mutation.target);
+      //     console.log(mutation.attributeName);
+      //   }
+      // });
+
+      // ob.observe(document.body, { attributes: true });
+      // document.body.setAttribute("foo", "bar");
+      // document.body.className = "newClass";
+
+      //默认情况下，只要被观察的元素不被垃圾回收，MutationObserver的回调就会响应DOM变化事件。
+      //要提前终止执行回调，可以调用disconnect()方法。
+      //同步调用disconnect()方法之后，不仅会停止此后变化事件的回调，也会抛弃已经进入任务队列要异步执行的回调。
+      //使用setTimeout()可以让已经入列的回调执行完毕再调用disconnect()。
+      // let ob = new MutationObserver(function (mutationRecords) {
+      //   for (let i = 0; i < mutationRecords.length; i++) {
+      //     console.log(mutationRecords[i].attributeName);
+      //   }
+      // });
+      // ob.observe(document.body, { attributes: true });
+      // document.body.setAttribute("foo", "bar"); //会执行回调
+      // //ob.disconnect();
+      // ////使用setTimeout()可以让已经入列的回调执行完毕再调用disconnect()。
+      // setTimeout(function () {
+      //   ob.disconnect();
+      //   document.body.setAttribute("aa", "bb"); //不会执行回调
+      // }, 0);
+      // document.body.className = "newClass"; //会执行回调
+
+      //调用MutationObserver实例的takeRecords()方法可以清空记录队列，取出并返回其中所有的MutationRecord实例。
+      //这在希望断开与观察目标的联系，但又希望处理由于调用disconnect()而被抛弃的记录队列中的MutationRecord实例时比较有用。
+      //undo 无法获取 由于调用disconnect()而被抛弃的记录队列中的MutationRecord实例
+      let ob = new MutationObserver(function (mutationRecords) {
+        console.log(mutationRecords);
+      });
+      ob.observe(document.body, { attributes: true });
+      document.body.setAttribute("aa", "aValue");
+      setTimeout(function () {
+        ob.disconnect();
+        document.body.setAttribute("bb", "bValue");
+      }, 0);
+      document.body.setAttribute("cc", "cValue");
+      console.log(ob.takeRecords());
+      console.log(ob.takeRecords());
+
+      //跨浏览器遍历特定元素的所有子元素
+      // function getAllChildren(p) {
+      //   console.log(p.childNodes); //NodeList(7) 包含空白节点
+      //   let children = [];
+      //   let current = p.firstChild;
+      //   while (current) {
+      //     if (current.nodeType === 1) {
+      //       // 元素节点
+      //       children.push(current);
+      //     }
+      //     if (current === p.lastChild) {
+      //       break;
+      //     }
+      //     current = current.nextSibling;
+      //   }
+      //   return children;
+      // }
+      // let p = document.getElementById("parent");
+      // console.log(getAllChildren(p));
+
+      //优化
+      //firstElementChild
+      // function getAllChildren(p) {
+      //   let children = [];
+      //   let current = p.firstElementChild;
+      //   while (current) {
+      //     children.push(current);
+      //     if (current === p.lastElementChild) {
+      //       break;
+      //     }
+      //     current = current.nextElementSibling;
+      //   }
+      //   return children;
+      // }
+
+      //操作类名示例
+      //传统方式：使用className 实现添加、删除、替换类名
+      //没有处理多个空格、首尾空格、连续空格等边界情况
+      // function changeClass(target, fn, claName, newClaName) {
+      //   //add
+      //   if (fn === "add") {
+      //     //判断类名是否存在
+      //     //使用 indexOf 检查是否包含类名（不精确，容易误判，比如 active 和 mainactive）。
+      //     if (target.className.indexOf(claName) === -1) {
+      //       target.className += " " + claName;
+      //     }
+      //   }
+      //   //delete
+      //   else if (fn === "delete") {
+      //     //存在问题：如果类名在字符串开头或结尾，正则无法匹配（如 "active " 或 " active"）。
+      //     var reg = new RegExp("\\s" + claName + "\\s");
+      //     target.className = target.className.replace(reg, " ");
+      //   }
+      //   //replace
+      //   else if (fn === "replace") {
+      //     //newClaName（仅在 "replace" 时使用）：新的类名
+      //     //同样存在开头/结尾匹配问题。
+      //     var reg = new RegExp("\\s" + claName + "\\s");
+      //     target.className = target.className.replace(reg, " " + newClaName + " ");
+      //   } else {
+      //     return false;
+      //   }
+      //   console.log(target.className);
+      // }
+      // let t = document.getElementById("target");
+      // changeClass(t, "add", "active");
+      // changeClass(t, "delete", "tb");
+      // changeClass(t, "replace", "active", "newActive");
+
+      //传统方式优化
+      // function changeClass(target, fn, claName, newClaName) {
+      //   let classArr = target.className.split(" ");
+      //   //去重
+      //   //classArr = new Set(classArr);
+      //   //classArr 是一个 Set 类型，不是数组，因此不能使用 indexOf。正确方法应使用 has() 方法来判断是否存在某个类名。
+      //   let idx = classArr.indexOf(claName);
+      //   //add
+      //   if (fn === "add") {
+      //     //判断类名是否存在
+      //     if (idx === -1) {
+      //       classArr.push(claName);
+      //     }
+      //   }
+      //   //delete replace
+      //   else if (fn === "delete") {
+      //     if (idx !== -1) {
+      //       classArr.splice(classArr.indexOf(claName), 1);
+      //     }
+      //   } else if (fn === "replace") {
+      //     if (idx !== -1) {
+      //       classArr.splice(classArr.indexOf(claName), 1, newClaName);
+      //     }
+      //   } else {
+      //     return false;
+      //   }
+      //   //console.log(classArr);
+      //   target.className = classArr.join(" ");
+      //   console.log(target.className);
+      // }
+      // let t = document.getElementById("target");
+      // changeClass(t, "add", "active");
+      // changeClass(t, "delete", "tb");
+      // changeClass(t, "replace", "active", "newActive");
+
+      // function changeClass(target, fn, claName, newClaName) {
+      //   if (fn === "add") {
+      //     //if(target.classList.contains(claName)){}
+      //     //add 如果要添加的类已经存在，则不执行添加操作，所以无需判断是否存在。
+      //     target.classList.add(claName);
+      //   } else if (fn === "delete") {
+      //     target.classList.remove(claName);
+      //   } else if (fn === "replace") {
+      //     target.classList.replace(claName, newClaName);
+      //   } else {
+      //     return false;
+      //   }
+      //   console.log(target.className);
+      // }
+      // let t = document.getElementById("target");
+      // changeClass(t, "add", "active");
+      // changeClass(t, "delete", "tb");
+      // changeClass(t, "replace", "active", "newActive");
+
+      //所有现代浏览器中，通过innerHTML属性插入的<script>标签不会执行。
+      //在IE8及之前的版本中，只要插入的<script>标签指定了defer属性，且<script>前面是受控元素（scoped element），就可以执行。
+      //IE会把innerHTML中，从非受控元素开始的内容删掉。
+      //最佳解决方案 使用 input hidden
+      document.getElementById("target").innerHTML = `<input type="hidden"\/><script>console.log("hi")<\/script>`;
+
+      //IE中通过innerHTML属性插入<style>元素也有类似问题。
+      //IE8及之前版本中，<style>元素也被认为是非受控元素，所以必须前置一个受控元素。
+      let t = document.getElementById("target");
+      t.innerHTML = `_<style>body{background:red}<\/style><script>console.log("hi")<\/script>`;
+      t.removeChild(t.firstChild);
+
+      //document.styleSheets
+      //获取所有样式表
+      function getAllStyleSheets() {
+        console.log(document.styleSheets); //tyleSheetList
+        let sheets = [];
+        for (let i = 0; i < document.styleSheets.length; i++) {
+          sheets.push(document.styleSheets[i].ownerNode);
+        }
+        return sheets;
+      }
+      console.log(getAllStyleSheets());
+
+      //通过<link>或<style>元素也可以直接获取CSSStyleSheet对象。
+      function getStyleSheet(element) {
+        return element.sheet; //CSSStyleSheet
+      }
+      console.log(getStyleSheet(document.getElementsByTagName("style")[0]));
+
+      //CSSStyleRule对象上可用的属性
+      function getCSSStyleRule(element) {
+        var sheet = document.styleSheets[0];
+        var rules = sheet.cssRules || sheet.rules; //CSSRuleList
+        console.log(rules[0].type); //1
+        console.log(rules[0].selectorText);
+        //cssText只读
+        console.log(rules[0].cssText);
+        //style.cssText可读写
+        console.log(rules[0].style.cssText);
+        //可以像确定元素style对象中包含的样式一样，确定一条样式规则中的样式。
+        console.log(rules[0].style.width);
+        //与元素的场景一样，也可以修改规则中的样式
+        rules[0].style.backgroundColor = "green";
+        // for (var i = 0; i < rules.length; i++) {
+        //   console.log(rules[i].selectorText);
+        // }
+      }
+      getCSSStyleRule();
+
+      //可以使用insertRule()方法向样式表中添加新规则。
+      function addCSSRule() {
+        var sheet = document.styleSheets[0];
+        //末尾插入一个新规则
+        sheet.insertRule("p{color: blue;}", sheet.cssRules.length);
+        console.log(sheet.cssRules); //CSSRuleList
+      }
+      addCSSRule();
+      //要确定一个元素的偏移量，可以把它的offsetLeft和offsetTop属性分别与其offsetParent的相同属性相加，一直加到根元素。
+      function getOffset() {
+        var o = document.getElementById("testDiv");
+        if (!o) {
+          console.error("Element not found");
+          return;
+        }
+        var offsetLeft = o.offsetLeft;
+        var offsetTop = o.offsetTop;
+
+        while ((o = o.offsetParent)) {
+          console.log(o); //<body>
+          offsetLeft += o.offsetLeft;
+          offsetTop += o.offsetTop;
+        }
+        console.log("offsetTop = ", offsetTop);
+        console.log("offsetLeft = ", offsetLeft);
+      }
+      getOffset();
+
+      //元素的客户端尺寸（client dimension）包含元素内容及其内边距所占用的空间。
+      //常用于确定浏览器视口大小。
+      function getClientSize() {
+        // console.log("clientWidth = ", document.body.clientWidth);
+        // console.log("clientHeight = ", document.body.clientHeight);
+        //表示视口（<html>或<body>）的尺寸。
+        console.log("clientWidth = ", document.documentElement.clientWidth);
+        console.log("clientHeight = ", document.documentElement.clientHeight);
+      }
+      getClientSize();
+    </script>
+  </body>
+</html>

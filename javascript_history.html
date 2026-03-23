@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JavaScript的发展史</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style></style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>JavaScript的发展史</h1>
+      <article>
+        <h2>什么是JavaScript</h2>
+        <p>JavaScript 是一种动态类型、弱类型、基于原型的语言，内置支持的解释器称为JavaScript引擎，是浏览器的一部分。</p>
+        <h2>JavaScript的设计思路</h2>
+        <p>
+          1、借鉴C语言的基本语法；
+          <br />
+          2、借鉴Java语言的数据类型和内存管理；
+          <br />
+          3、借鉴scheme语言，将函数提升到第一等公民（first class）的地位；
+          <br />
+          4、借鉴self语言，使用基于原型（prototype）的继承机制。
+        </p>
+        <h2>JavaScript为什么有设计缺陷</h2>
+        <p>
+          1、设计阶段过于仓促，没有考虑复杂应用的需要。
+          <br />
+          2、没有先例参考。JavaScript同时结合了函数式编程和面向对象编程的特点，使用prototype继承模型，没有设计先例可以参考。
+          <br />
+          3、过早的标准化。JavaScript推出一年半之后，国际标准就问世了。设计缺陷还没有充分暴露就成了标准。相比之下，c语言问世将近20年之后，国际标准才颁布。
+        </p>
+        <h2>JavaScript的10个设计缺陷</h2>
+        <p>
+          <b>不适合开发大型程序</b>
+          <br />
+          JavaScript没有命名空间，很难模块化，没有如何将代码分布在多个文件的规范，允许同名函数重复定义，后定义的可以覆盖前面的定义，不利于模块化加载。
+        </p>
+        <p>
+          <b>非常小的标准库</b>
+          <br />
+          JavaScript提供的标准函数库非常小，只能完成一些基本操作，很多功能不具备。
+        </p>
+        <p>
+          <b>null和undefined非常容易混淆</b>
+          <br />
+          null属于对象，表示对象为空。undefined是一种数据类型，表示未定义。两者容易混淆，含义完全不同。在编程实践中，null几乎没用。
+        </p>
+        <p>
+          <b>全局变量难以控制</b>
+          <br />
+          JavaScript的全局变量，在所有模块中都是可见的，任何一个函数内部都可以生成全局变量，加剧了程序的复杂性。
+        </p>
+        <p>
+          <b>自动插入行尾分号</b>
+          <br />
+          JavaScript的所有语句必须以分号结尾，如果忘记加分号，解释器不会报错，会自动添加分号，导致一些错误难以发现。
+        </p>
+        <p>
+          <b>加号运算符两个含义</b>
+          <br />
+          加号可以表示数字的和，也表示字符连接。如果一个是字符，一个是数字，数字会转化为字符，加剧了运算的复杂，完全可以另行设计一个字符表示连接。
+        </p>
+        <p>
+          <b>NaN</b>
+          <br />
+          NaN是一个数字，表示超出解释器的极限。与其设计NaN，不如解释器直接报错，有利于简化程序。
+        </p>
+        <p>
+          <b>数组和对象的区分</b>
+          <br />
+          由于Javascript的数组也属于对象（object），所以要区分一个对象到底是不是数组，相当麻烦。
+        </p>
+        <p>
+          <b>==和===</b>
+          <br />
+          ==用来判断两个值是否相等。当两个值类型不同时，会发生自动转换，得到的结果非常不符合直觉。因此，推荐任何时候都使用”===“（精确判断）比较符。
+        </p>
+        <p>
+          <b>基本类型的包装对象</b>
+          <br />
+          Javascript有三种基本数据类型：字符串、数字和布尔值。它们都有相应的建构函数，可以生成字符串对象、数字对象和布尔值对象。与基本数据类型对应的对象类型，作用很小，造成的混淆却很大。
+        </p>
+      </article>
+      <div class="aside">
+        <p>（正文完）</p>
+        <aside>
+          <h2>参考</h2>
+          <div>
+            <ul>
+              <!-- 参考 -->
+              <!-- 当前页面打不开mhtml文件，跳转空白页可以打开。 -->
+              <!-- <li><a href="../notes_mhtml/JavaScript_history_zhihu.mhtml">JavaScript 的发展史</a></li> -->
+              <li><a href="../notes_mhtml/JavaScript_history_zhihu.mhtml" target="_blank">JavaScript 的发展史</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script>
+      var foo;
+      console.log(foo == null); // true
+      console.log(foo == undefined); // true
+      console.log(foo === null); // false
+      console.log(foo === undefined); // true
+
+      //NaN
+      console.log("NaN");
+      console.log(NaN === NaN); //false
+      console.log(NaN !== NaN); //true
+      console.log(1 + NaN); // NaN
+
+      //判断一个对象到底是不是数组
+      //propertyIsEnumerable() 方法返回一个布尔值，表示指定的属性是否是对象的可枚举自有属性。
+      function isArr(obj) {
+        if (obj && typeof obj === "object" && typeof obj.length === "number" && !obj.propertyIsEnumerable("length")) {
+          console.log("传入对象是一个数组！");
+        } else {
+          console.log("传入对象不是一个数组！");
+        }
+      }
+      isArr("123");
+      isArr(123);
+      isArr([1, 2, 3]);
+      isArr({ width: "123px" });
+
+      // "" == "0" // false
+      // 0 == "" // true
+      // 0 == "0" // true
+      // false == "false" // false
+      // false == "0" // true
+      // false == undefined // false
+      // false == null // false
+      // null == undefined // true
+      // " \t\r\n" == 0 // true
+
+      console.log("" == "0");
+      console.log(0 == "");
+
+      console.log(typeof 1234); // number
+      console.log(typeof new Number(1234)); // object
+    </script>
+  </body>
+</html>

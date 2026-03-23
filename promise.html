@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>
+        <button id="start">start</button>
+        <button id="cancel">cancel</button>
+      </div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第十一章 期约与异步函数",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //setTimeout可以定义一个在指定时间之后会被调度执行的回调函数。
+      // function double(v) {
+      //   setTimeout(() => {
+      //     setTimeout(console.log, 0, v * 2);
+      //   }, 1000);
+      // }
+      // double(3); //6
+
+      //使用回调接收异步返回值
+      // function double(v, callback) {
+      //   setTimeout(() => {
+      //     callback(v * 2);
+      //   }, 1000);
+      // }
+
+      // double(3, (x) => console.log(x)); //6
+
+      //如果异步返回值又依赖另一个异步返回值，要求嵌套回调。
+      // function double(v, successCallback, errorCallback) {
+      //   setTimeout(() => {
+      //     try {
+      //       if (typeof v !== "number") {
+      //         throw new Error("v is not a number");
+      //       }
+      //       successCallback(v * 2);
+      //     } catch (error) {
+      //       errorCallback(error);
+      //     }
+      //   }, 1000);
+      // }
+
+      // const successCallback = (x) => {
+      //   console.log(`successCallback1 ${x}`);
+      //   double(x, (y) => console.log(`successCallback2 ${y}`));
+      // };
+      // const errorCallback = (error) => {
+      //   console.log(`errorCallback ${error}`);
+      // };
+      // double(3, successCallback, errorCallback); //successCallback 12
+      // double("n", successCallback, errorCallback); //errorCallback Error: v is not a number
+
+      //期约
+      // let p = new Promise(() => {});
+      // setTimeout(console.log, 0, p); //Promise {<pending>}
+
+      //通过执行函数控制期约状态
+      // let p = new Promise((resolve, reject) => {
+      //   //添加setTimeout可以推迟切换状态
+      //   setTimeout(resolve(), 1000);
+      // });
+      // //在打印期约实例的时候，还不会执行超时回调resolve()
+      // setTimeout(console.log, 0, p); //Promise {<pending>}//Promise {<fulfilled>: undefined}
+
+      //为了避免期约卡在待定状态，可以添加一个定时退出功能。
+      //通过setTimeout设置一个10秒钟后无论如何都会拒绝期约的回调。
+      // let p = new Promise((resolve, reject) => {
+      //   setTimeout(reject, 10000, "timeout");
+      //   //执行函数的逻辑，比如网络请求
+      //   console.log("promise logic");
+      // });
+
+      // setTimeout(console.log, 0, p); //Promise {<pending>}
+      // setTimeout(console.log, 110000, p); //11秒后再检查状态
+      //Uncaught (in promise) timeout
+      //Promise {<rejected>: "timeout"}
+
+      //通过调用Promise.resolve()静态方法，可以实例化一个解决的期约。
+      // let p1 = new Promise((resolve, reject) => resolve());
+      // let p2 = Promise.resolve();
+
+      //解决的期约的值对应传给Promise.resolve()的第一个参数。
+      //使用这个静态方法，可以把任何值转换为一个期约。
+      // setTimeout(console.log, 0, Promise.resolve(3)); //Promise {<fulfilled>: 3}
+      // //多余参数会忽略。
+      // setTimeout(console.log, 0, Promise.resolve(3, 4)); //Promise {<fulfilled>: 3}
+      // //Promise.resolve() 如果传入的参数本身是一个期约，那它的行为就像一个空包装。
+      // let p = Promise.resolve(7);
+      // setTimeout(console.log, 0, p === Promise.resolve(p)); //true
+      // setTimeout(console.log, 0, p === Promise.resolve(Promise.resolve(p))); //true
+
+      //Promise.resolve() 可以说是一个幂等方法，幂等性会保留传入期约的状态。
+      // let p1 = Promise.resolve(7);
+      // let p2 = Promise.resolve(p1);
+      // setTimeout(console.log, 0, new Promise(() => {})); //Promise {<pending>}
+      // setTimeout(console.log, 0, p1); //Promise {<fulfilled>: 7}
+      // setTimeout(console.log, 0, p1 === p2); //true
+
+      //Promise.resolve() 可以包装任何非期约值，包括错误对象，并将其转换为解决的期约。因此，可能导致不符合预期的行为。
+      // let p3 = Promise.resolve(new Error("出错了"));
+      // setTimeout(console.log, 0, p3); //Promise {<fulfilled>: Error: 出错了}
+
+      //Promise.reject()会实例化一个拒绝的期约并抛出一个异步错误。
+      // let p1 = new Promise((resolve, reject) => reject());
+      // let p2 = Promise.reject();
+
+      // //拒绝期约的理由就是传给Promise.reject()的第一个参数。
+      // let p = Promise.reject(3);
+      // setTimeout(console.log, 0, p); //Promise {<rejected>: 3}
+      // p.then(null, (reason) => setTimeout(console.log, 0, reason)); //3
+      // //Promise.reject()没有照搬Promise.resolve()的幂等逻辑，如果给它传一个期约对象，则这个期约会成为它返回的拒绝期约的理由。
+      // setTimeout(console.log, 0, Promise.reject(Promise.resolve(3))); //Uncaught (in promise) Promise {<fulfilled>: 3}
+
+      //两种模式下抛出错误的情形
+      //抛出并捕获了错误1
+      // function error1() {
+      //   try {
+      //     throw new Error("错误1");
+      //   } catch (error) {
+      //     console.log(error);
+      //   }
+      // }
+
+      //期约的异步特性：它们是同步对象（在同步模式中使用）但也是异步执行模式的媒介。
+      //拒绝期约的错误并没有抛到执行同步代码的线程里，而是通过浏览器异步消息队列处理。因此，try catch 块无法捕获错误。
+      //代码一旦开始以异步模式运行，则唯一与之交互的方式就是使用异步结构（期约的方法）。
+
+      //抛出但没有捕获到错误2
+      //没有通过异步模式捕获错误，无法捕获到期约抛出的错误。
+      // function error2() {
+      //   try {
+      //     Promise.reject(new Error("错误2"));
+      //   } catch (error) {
+      //     console.log(error);
+      //   }
+      // }
+      // error1(); //Error: 错误1
+      // error2(); //Uncaught (in promise) Error: 错误2
+
+      //ECMAScript暴露的异步结构中，任何对象都有一个then()方法，实现了Thenable接口。
+      // class Thenable {
+      //   then() {}
+      // }
+
+      //Promise.prototype.then()为期约实例添加处理程序。
+      // function onResolved(id) {
+      //   setTimeout(console.log, 0, id, "resolved");
+      // }
+      // function onRejected(id) {
+      //   setTimeout(console.log, 0, id, "rejected");
+      // }
+      // let p1 = new Promise((resolve, reject) => {
+      //   setTimeout(resolve, 1000);
+      // });
+      // let p2 = new Promise((resolve, reject) => {
+      //   setTimeout(reject, 1000);
+      // });
+      // p1.then(
+      //   () => onResolved("p1"),
+      //   () => onRejected("p1")
+      // );
+      // p2.then(
+      //   () => onResolved("p2"),
+      //   () => onRejected("p2")
+      // );
+
+      //如果只想提供一个参数，则在另一个参数位置上传入undefined，避免在内存中创建多余的对象。
+      // function onRejected(id) {
+      //   setTimeout(console.log, 0, id, "rejected");
+      // }
+      // let p1 = new Promise((resolve, reject) => {
+      //   setTimeout(reject, 1000);
+      // });
+      // p1.then(null, () => onRejected("p1")); //p1 rejected
+
+      //Promise.prototype.then()方法返回一个新的期约实例。
+      // let p1 = new Promise(() => {});
+      // let p2 = p1.then();
+      // setTimeout(console.log, 0, p1); //Promise {<pending>}
+      // setTimeout(console.log, 0, p2); //Promise {<pending>}
+      // setTimeout(console.log, 0, p1 === p2); //false
+
+      //Promise.prototype.then()方法返回的新期约实例基于onResolved处理程序的返回值构建。
+      // //let p1 = new Promise((resolve) => resolve('foo'));
+      // let p1 = Promise.resolve("foo");
+      // //调用then()方法不传处理程序，则原样向后传
+      // let p2 = p1.then();
+      // setTimeout(console.log, 0, p2); //Promise {<fulfilled>: 'foo'}
+      // //这些都一样
+      // let p3 = p1.then(() => null);
+      // let p4 = p1.then(() => undefined);
+      // let p5 = p1.then(() => {});
+      // let p6 = p1.then(() => Promise.resolve());
+      // setTimeout(console.log, 0, p3, p4, p5, p6);
+      // //Promise {<fulfilled>: null}
+      // // Promise {<fulfilled>: undefined}
+      // // Promise {<fulfilled>: undefined}
+      // // Promise {<fulfilled>: undefined}
+      // //如果有显式的返回值，Promise.resolve()会包装这个值。
+      // //这些都一样
+      // let p7 = p1.then(() => 42);
+      // let p8 = p1.then(() => Promise.resolve(42));
+      // setTimeout(console.log, 0, p7, p8);
+      // //Promise {<fulfilled>: 42}
+      // //Promise {<fulfilled>: 42}
+      // //Promise.resolve()保留返回的期约
+      // let p9 = p1.then(() => new Promise(() => {}));
+      // let p10 = p1.then(() => Promise.reject());
+      // //Uncaught (in promise) undefined
+      // setTimeout(console.log, 0, p9); //Promise {<pending>}
+      // setTimeout(console.log, 0, p10); //Promise {<rejected>: undefined}
+      // //抛出异常会返回拒绝的期约
+      // let p11 = p1.then(() => {
+      //   throw 42;
+      // });
+      // //Uncaught (in promise) 42
+      // setTimeout(console.log, 0, p11);
+      // //Promise {<rejected>: 42}
+      // //返回错误值不会触发拒绝行为，而是会把错误对象包装在一个解决的期约中。
+      // let p12 = p1.then(() => {
+      //   Error("错误");
+      // });
+      // setTimeout(console.log, 0, p12); //Promise {<fulfilled>: undefined}
+      // //Uncaught (in promise) undefined
+
+      //onRejected处理程序与之类似，onRejected返回值也会被Promise.resolve()包装
+      // let p1 = Promise.reject("foo");
+      // //调用then()方法不传处理程序，则原样向后传
+      // let p2 = p1.then();
+      // //Uncaught (in promise) foo
+      // setTimeout(console.log, 0, p2); //Promise {<rejected>: 'foo'}
+      // //这些都一样
+      // let p3 = p1.then(null, () => undefined);
+      // let p4 = p1.then(null, () => {});
+      // let p5 = p1.then(null, () => Promise.resolve());
+      // setTimeout(console.log, 0, p3, p4, p5);
+      // //Promise {<fulfilled>: undefined}
+      // //Promise {<fulfilled>: undefined}
+      // //Promise {<fulfilled>: undefined}
+
+      // //这些都一样
+      // let p6 = p1.then(null, () => "bar");
+      // let p7 = p1.then(null, () => Promise.resolve("bar"));
+      // setTimeout(console.log, 0, p6, p7);
+      // //Promise {<fulfilled>: "bar"}
+      // //Promise {<fulfilled>: "bar"}
+      // //Promise.resolve()保留返回的期约
+      // let p8 = p1.then(() => new Promise(() => {}));
+      // let p9 = p1.then(null, () => new Promise(() => {}));
+      // let p10 = p1.then(null, () => Promise.reject());
+      // setTimeout(console.log, 0, p8, p9, p10);
+      // //Promise {<rejected>: 'foo'}
+      // //Promise {<pending>}
+      // //Promise {<rejected>: undefined}
+      // //抛出异常会返回拒绝的期约
+      // let p11 = p1.then(null, () => {
+      //   throw 42;
+      // });
+      // //Uncaught (in promise) 42
+      // setTimeout(console.log, 0, p11);
+      // //Promise {<rejected>: 42}
+      // //返回错误值不会触发拒绝行为，而是会把错误对象包装在一个解决的期约中。
+      // let p12 = p1.then(null, () => {
+      //   Error("错误");
+      // });
+      // setTimeout(console.log, 0, p12);
+      // //Promise {<fulfilled>: undefined}
+      // //Uncaught (in promise) undefined
+
+      //Promise.prototype.finally()用于给期约添加onFinally处理程序。
+      // let p1 = Promise.resolve("foo");
+      // //这里都会原样后传
+      // let p2 = p1.finally();
+      // let p3 = p1.finally(() => undefined);
+      // let p4 = p1.finally(() => {});
+      // let p5 = p1.finally(() => Promise.resolve());
+      // let p6 = p1.finally(() => "bar");
+      // let p7 = p1.finally(() => Promise.resolve("bar"));
+      // let p8 = p1.finally(() => {
+      //   Error("baz");
+      // });
+      // setTimeout(console.log, 0, p1, p2, p3, p4, p5, p6, p7, p8);
+      // // Promise {<fulfilled>: 'foo'}
+      // // Promise {<fulfilled>: 'foo'}
+      // // Promise {<fulfilled>: 'foo'}
+      // // Promise {<fulfilled>: 'foo'}
+      // // Promise {<fulfilled>: 'foo'}
+      // // Promise {<fulfilled>: 'foo'}
+      // // Promise {<fulfilled>: 'foo'}
+      // // Promise {<fulfilled>: 'foo'}
+
+      // //Promise.resolve()保留返回的期约
+      // //如果返回的是一个待定的期约，或者onFinally处理程序抛出了错误（显式抛出或返回了一个拒绝期约），则会返回相应的期约（待定或拒绝）。
+      // let p9 = p1.finally(() => new Promise(() => {}));
+      // let p10 = p1.finally(() => Promise.reject());
+      // // Uncaught (in promise) undefined
+      // setTimeout(console.log, 0, p9, p10);
+      // // Promise {<pending>}
+      // // Promise {<rejected>: undefined}
+      // let p11 = p1.finally(() => {
+      //   throw "baz";
+      // });
+      // // Uncaught (in promise) baz
+      // setTimeout(console.log, 0, p11);
+      // // Promise {<rejected>: 'baz'}
+
+      // //返回待定期约的情形不常见，因为只要期约一解决，新期约仍然会原样后传初始的期约。
+      // //忽略解决的值
+      // let p12 = p1.finally(
+      //   () =>
+      //     new Promise((resolve, reject) => {
+      //       setTimeout(() => resolve("bar"), 100);
+      //     })
+      // );
+      // setTimeout(console.log, 0, p12); //Promise {<pending>}
+      // setTimeout(() => {
+      //   setTimeout(console.log, 200, p12);
+      // });
+      // //Promise {<fulfilled>: 'foo'}
+
+      //非重入期约方法
+      //当期约进入落定状态时，与该状态相关的处理程序仅仅会被排期，并非立即执行。
+      //跟在添加这个处理程序的代码之后的同步代码一定会在处理程序之前先执行。
+      // let p1 = Promise.resolve();
+
+      // // 添加处理程序
+      // // 直觉上，这个处理程序会等期约一解决就执行。
+      // // 实际上，在一个期约上调用then()方法会把onResolved处理程序推进消息队列，但是这个处理程序在当前线程上的同步代码执行完成之前不会执行。
+
+      // p1.then(function () {
+      //   console.log("foo");
+      //   p1.then(function () {
+      //     console.log("bar");
+      //   });
+      // });
+
+      // //同步输出
+      // console.log("baz");
+      // //输出结果：
+      // //baz
+      // //foo
+      // //bar
+
+      //先添加处理程序后解决期约也是一样。如果添加处理程序后，同步代码才改变期约的状态，那么处理程序仍然会基于该状态变化表现非重入特性。
+      //先添加onResolved处理程序
+      // let synchronousResolve;
+      // //创建一个期约并将解决函数保存在一个局部变量中
+      // let p = new Promise((resolve, reject) => {
+      //   synchronousResolve = function () {
+      //     console.log("1");
+      //     //同步调用 resolve()，处理程序也不会进入同步线程执行。
+      //     //期约状态变化发生在添加处理程序之后，处理程序也会等到运行的消息队列让它出列时才会执行。
+      //     resolve();
+      //     console.log("2");
+      //   };
+      // });
+      // p.then(() => {
+      //   console.log("3");
+      // });
+      // synchronousResolve();
+      // console.log("4");
+      // //输出结果：1 2 4 3
+
+      //到了落定状态后，期约会提供其解决值或拒绝理由给相关状态的处理程序。
+      //在执行函数中，解决值和拒绝理由分别作为resolve()和reject()的第一个参数往后传。然后这些值又会传给它们各自的处理程序，作为onResolved或onRejected的唯一参数。
+      //Promise.resolve()和Promise.reject()在被调用时就会接收解决值和拒绝理由。同样的，它们返回的期约也会像执行器一样把值传给onResolved或onRejected处理程序。
+      // let p1 = new Promise((resolve, reject) => {
+      //   resolve(1);
+      // });
+      // p1.then((value) => {
+      //   console.log(value);
+      // });
+      // let p2 = Promise.resolve(2);
+      // p2.then((value) => {
+      //   console.log(value);
+      // });
+      // let p3 = Promise.reject(3);
+      // p3.then(null, (reason) => {
+      //   console.log(reason);
+      // });
+      // Promise.resolve(4).then((value) => {
+      //   console.log(value);
+      // });
+      // Promise.reject(5).catch((reason) => {
+      //   console.log(reason);
+      // });
+      // Promise.reject(6).then(null, (value) => {
+      //   console.log(value);
+      // });
+
+      //在期约的执行函数或处理程序中抛出错误会导致拒绝，对应的错误对象会成为拒绝的理由。
+      //以下期约都会以一个错误对象为由被拒绝。
+      // let p1 = new Promise((resolve, reject) => {
+      //   throw new Error("1");
+      // });
+      // let p2 = new Promise((resolve, reject) => {
+      //   reject(new Error("2"));
+      // });
+      // let p3 = Promise.resolve().then(() => {
+      //   throw new Error("3");
+      // });
+      // let p4 = Promise.reject(new Error("4"));
+      // //输出 1 2 4 3
+      // //Promise.resolve().then()的错误最后才出现
+
+      //Promise.reject()，异步错误只能通过异步的onRejected处理程序捕获。
+      //正确的写法
+      // promise.reject(new Error("5")).catch((error) => {
+      //   console.log(error);
+      // });
+      // //错误的写法，使用try catch
+      // try {
+      //   promise.reject(new Error("5"));
+      // } catch (error) {
+      //   console.log(error);
+      // }
+
+      //在解决或拒绝期约之前，仍然可以使用try/catch。
+      // let p = new Promise((resolve, reject) => {
+      //   try {
+      //     throw new Error("5");
+      //   } catch (error) {
+      //     console.log(error);
+      //   }
+      //   resolve("bar");
+      // });
+      // setTimeout(console.log, 0, p);
+
+      //异步错误处理
+      // let p = new Promise((resolve, reject) => {
+      //   console.log("begin asynchronous execution");
+      //   reject(new Error("bar"));
+      // })
+      //   .catch((e) => {
+      //     console.log("caught error ", e);
+      //   })
+      //   .then(() => {
+      //     console.log("continue asynchronous execution");
+      //   });
+      // setTimeout(console.log, 0, p);
+
+      //因为每个期约实例的方法（then()，catch()，finally()）都会返回一个新的期约对象，所以可以将期约逐个串联起来。
+      // let p = new Promise((resolve, reject) => {
+      //   console.log("p1 start");
+      //   setTimeout(resolve(1), 1000);
+      // });
+      // p.then(() => {
+      //   new Promise((resolve, reject) => {
+      //     console.log("p2 start");
+      //     setTimeout(resolve(2), 1000);
+      //   });
+      // })
+      //   .then(() => {
+      //     new Promise((resolve, reject) => {
+      //       console.log("p3 start");
+      //       setTimeout(resolve(3), 1000);
+      //     });
+      //   })
+      //   .then(() => {
+      //     new Promise((resolve, reject) => {
+      //       console.log("p4 start");
+      //       setTimeout(resolve(4), 1000);
+      //     });
+      //   });
+      // //setTimeout(console.log, 0, p);
+
+      //把生成期约的代码提取到一个工厂函数
+      // function makePromise(value) {
+      //   return new Promise((resolve, reject) => {
+      //     console.log(`工厂函数 p${value} start`);
+      //     setTimeout(resolve(value), 1000);
+      //   });
+      // }
+      // makePromise(1).then(makePromise(2)).then(makePromise(3)).then(makePromise(4));
+
+      //期约解决回调地狱问题。
+      //上例如果不使用期约。
+      // function delayedExecute(n, callback = null) {
+      //   setTimeout(() => {
+      //     console.log(n);
+      //     callback && callback();
+      //   }, 1000);
+      // }
+      // delayedExecute(1, function () {
+      //   delayedExecute(2, function () {
+      //     delayedExecute(3, function () {
+      //       delayedExecute(4);
+      //     });
+      //   });
+      // });
+
+      //Promise.all()创建的期约会在一组期约全部解决之后再解决。
+      // let p1 = Promise.all([Promise.resolve(1), Promise.resolve(2)]);
+      // //可迭代对象中的元素通过Promise.resolve()转换成期约对象
+      // let p2 = Promise.all([3, 4]);
+      // //空的迭代对象等价于Promise.resolve()
+      // let p3 = Promise.all([]);
+      // //无效的语法
+      // let p4 = Promise.all();
+      // //promise.html:513 Uncaught (in promise) TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+
+      //Promise.race()返回一个包装期约，是一组集合中最先解决或拒绝的期约的镜像。
+      // let p1 = Promise.race([Promise.resolve(1), Promise.resolve(2)]);
+      // //可迭代对象中的元素通过Promise.resolve()转换成期约对象
+      // let p2 = Promise.race([3, 4]);
+      // //空的迭代对象等价于 new Promise(()=>{})
+      // let p3 = Promise.race([]);
+      // //无效的语法
+      // let p4 = Promise.race();
+      // //Uncaught (in promise) TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+
+      //期约另一个主要特性：异步产生值并将其传给处理程序。基于后续期约使用前面期约的返回值来串联期约是期约的基本功能。
+      //这很像函数合成，即将多个函数合成为一个函数。
+      // function addTwo(x) {
+      //   return x + 2;
+      // }
+      // function addThree(x) {
+      //   return x + 3;
+      // }
+      // function addFour(x) {
+      //   return x + 4;
+      // }
+      // function handleAdd(x) {
+      //   return addTwo(addThree(addFour(x)));
+      // }
+      // console.log(handleAdd(7)); //16
+
+      // //使用期约实现上例
+      // //期约也可以像这样合成起来，渐进地消费一个值并返回一个结果。
+      // function handleAdd2(x) {
+      //   return Promise.resolve(x).then(addTwo).then(addThree).then(addFour);
+      // }
+      // handleAdd2(7).then(console.log); //16
+
+      // //使用Array.prototype.reduce()简洁代码
+      // //reduce() 使用指定的函数（称为化简函数），将数组元素进行组合，合成单个值返回。
+      // //reduce() 第一个参数是化简函数累积的结果，第二个参数是化简函数的初始值，省略默认为数组的第一个元素。
+      // function handleAdd3(x) {
+      //   return [addTwo, addThree, addFour].reduce((p, fn) => p.then(fn), Promise.resolve(x));
+      // }
+      // handleAdd3(7).then(console.log); //16
+
+      // //提炼一个通用函数，可以把任意多个函数作为处理程序合成一个连续传值的期约连锁。
+      // function compose(...fns) {
+      //   return (x) => {
+      //     //这里的return不写会报错 undo 箭头函数隐式返回失效？
+      //     return fns.reduce((p, fn) => p.then(fn), Promise.resolve(x));
+      //   };
+      // }
+      // let handleAdd4 = compose(addTwo, addThree, addFour);
+      // handleAdd4(7).then(console.log); //16
+
+      //可以在现有实现基础上提供一种临时性的封装，实现取消期约的功能。
+      //用取消令牌，生成的令牌实例提供了一个接口，利用这个接口可以取消期约。
+      //同时也提供了一个期约实例，可以用来触发取消后的操作并求值取消状态。
+
+      //类包装了一个期约，把解决方法暴露给cancelFn参数，这样外部代码可以向构造函数中传入一个函数，从而控制什么情况下可以取消期约。
+      //这里期约是令牌类的公共成员，因此可以给它添加处理程序以取消期约。
+      // class CancelToken {
+      //   constructor(cancelFn) {
+      //     this.promise = new Promise((resolve, reject) => {
+      //       cancelFn(resolve);
+      //     });
+      //   }
+      // }
+
+      //使用类
+      // class CancelToken {
+      //   constructor(cancelFn) {
+      //     //console.log("cancelFn 函数", cancelFn);
+      //     //(cancelCallback) => cancelBtn.addEventListener("click", cancelCallback)
+      //     this.promise = new Promise((resolve, reject) => {
+      //       //cancelFn函数调用
+      //       //箭头函数作为参数cancelCallback传递给cancelBtn.addEventListener绑定点击事件
+      //       cancelFn(() => {
+      //         setTimeout(console.log, 0, "延迟取消");
+      //         console.log("点击了取消按钮");
+      //         resolve();
+      //       });
+      //     });
+      //   }
+      // }
+
+      // const startBtn = document.querySelector("#start");
+      // const cancelBtn = document.querySelector("#cancel");
+
+      // function cancelableDelayedResolve(delay) {
+      //   setTimeout(console.log, 0, "set delay");
+      //   return new Promise((resolve, reject) => {
+      //     //setTimeout 函数用于在指定的延迟时间后执行一次函数。它返回一个定时器 ID，这个 ID 可以用来取消定时器。
+      //     const id = setTimeout(() => {
+      //       setTimeout(console.log, 0, "delayed resolve");
+      //       resolve();
+      //     }, delay);
+      //     const cancelToken = new CancelToken((cancelCallback) => cancelBtn.addEventListener("click", cancelCallback));
+      //     cancelToken.promise.then(() => {
+      //       console.log("clearTimeout");
+      //       clearTimeout(id);
+      //       //undo 取消事件绑定 removeEventListener 需要确保传递给它的参数与添加时完全一致，包括事件类型、处理函数和可选的选项对象。
+      //       //或者设置取消按钮只能点击一次 disabled，避免重复点击绑定多个相同的点击事件。
+      //       //cancelBtn.removeEventListener("click", cancelCallback);
+      //     });
+      //   });
+      // }
+
+      // //每次单击start按钮都会开始计时，并实例化一个新的cancelToken的实例。此时cancel按钮一旦被点击，就会触发令牌实例中的期约解决。而解决之后，单击start按钮设置的超时也会被取消。
+      // //多次点击start按钮，会实例化多个cancelToken实例,绑定多个重复的点击事件？
+      // startBtn.addEventListener("click", () => {
+      //   cancelableDelayedResolve(1000);
+      // });
+
+      //扩展Promise类，为它添加notify()方法。
+      // //期约进度通知
+      // class TrackablePromise extends Promise {
+      //   constructor(executor) {
+      //     const notifyHandlers = [];
+      //     //super()的行为如同调用构造函数，可以给父类构造函数传参。
+      //     //不能单独使用super。要么调用构造函数，要么引用静态方法。
+      //     super((resolve, reject) => {
+      //       //executor()方法调用
+      //       //executor()的第三个参数：匿名箭头函数是 notifyStatus()
+      //       return executor(resolve, reject, (status) => {
+      //         //map 从头到尾遍历数组，为每个元素调用指定的函数，指定函数的返回值（必须）组成新的数组。
+      //         //console.log(status); //100% remaining
+      //         notifyHandlers.map((handler) => {
+      //           //console.log(handler);
+      //           //(x) => {setTimeout(console.log, 0, "a:", x);}
+      //           handler(status);
+      //         });
+      //       });
+      //     });
+      //     //console.log(notifyHandlers);
+      //     this.notifyHandlers = notifyHandlers;
+      //   }
+
+      //   //notify(),实例方法是在类的每个实例上都可以调用的方法。
+      //   notify(notifyHandler) {
+      //     this.notifyHandlers.push(notifyHandler);
+      //     //console.log(this.notifyHandlers);
+      //     return this;
+      //   }
+      // }
+
+      // //实例化期约
+      // //期约参数是 executor()
+      // let p = new TrackablePromise((resolve, reject, notifyStatus) => {
+      //   function countdown(x) {
+      //     if (x > 0) {
+      //       //notifyStatus() 的参数 status
+      //       notifyStatus(`${20 * x}% remaining`);
+      //       setTimeout(() => {
+      //         countdown(x - 1);
+      //       }, 1000);
+      //     } else {
+      //       resolve(); //触发then()
+      //     }
+      //   }
+      //   //连续5次递归设置1000毫秒的超时。每个超时回调都会调用notifyStatus()并传入状态值。
+      //   countdown(5);
+      // });
+
+      // p.notify((x) => {
+      //   setTimeout(console.log, 0, "a:", x);
+      // }).then(() => {
+      //   setTimeout(console.log, 0, "done");
+      // });
+
+      // // p.notify((x) => {
+      // //   setTimeout(console.log, 0, "a:", x);
+      // // })
+      // //   .notify((x) => {
+      // //     setTimeout(console.log, 0, "b:", x);
+      // //   })
+      // //   .then(() => {
+      // //     setTimeout(console.log, 0, "done");
+      // //   });
+
+      //async关键字用于声明异步函数。可以用在函数声明、函数表达式、箭头函数和方法上。
+      // async function fn() {}
+      // let foo = async function () {};
+      // let bar = async () => {};
+      // class Foo {
+      //   async method() {}
+      // }
+
+      //异步函数如果使用return返回值（没有return返回undefined），值会被Promise.resolve()包装成一个期约对象。
+      // async function foo() {
+      //   console.log(1);
+      //   return 3;
+      //   //直接返回一个期约对象也是一样的
+      //   //return Promise.resolve(3);
+      // }
+      // //给返回的期约添加一个解决处理程序
+      // foo().then(console.log);
+      // console.log(2);
+
+      //异步函数返回值期待（实际并不要求）一个实现thenable接口的对象，但常规值也可以。
+      //返回原始值
+      // async function fn1() {
+      //   return "foo";
+      // }
+      // fn1().then(console.log);
+      // //返回一个没有实现thenable接口的对象，比如数组
+      // async function fn2() {
+      //   return ["foo"];
+      // }
+      // fn2().then(console.log);
+      // //返回一个实现thenable接口的对象
+      // // async function fn3() {
+      // //   return {
+      // //     then: function (resolve, reject) {
+      // //       resolve("baz");
+      // //     },
+      // //   };
+      // // }
+      // async function fn3() {
+      //   const thenable = {
+      //     then(callback) {
+      //       callback("baz");
+      //     },
+      //   };
+      //   return thenable;
+      // }
+      // fn3().then(console.log);
+      // //返回一个期约
+      // async function fn4() {
+      //   // return new Promise((resolve) => {
+      //   //   resolve("foo4");
+      //   // });
+      //   return Promise.resolve("foo4");
+      // }
+      // fn4().then(console.log);
+      // //与在期约处理程序中一样，在异步函数中抛出错误会返回拒绝的期约。
+      // async function fn5() {
+      //   throw new Error("foo5");
+      // }
+      // fn5().catch(console.log); //Error: foo5
+      // //拒绝期约的错误不会被异步函数捕获。
+      // async function fn6() {
+      //   Promise.reject("foo6");
+      // }
+      // fn6().catch(console.log); //Uncaught (in promise) foo6
+
+      //使用await关键字可以暂停异步函数代码的执行，等待期约解决。
+      //Promise实例
+      // let p = new Promise((resolve, reject) => {
+      //   setTimeout(() => {
+      //     resolve("foo");
+      //   }, 1000);
+      // });
+      // p.then((x) => console.log(x));
+
+      //使用async/await改写Promise实例
+      // let p = new Promise((resolve, reject) => {
+      //   setTimeout(() => {
+      //     resolve("foo");
+      //   }, 1000);
+      // });
+      // async function foo() {
+      //   console.log(await p);
+      // }
+      // foo();
+
+      //await用法与JavaScript的一元操作一样，可以单独使用，也可以在表达式中使用。
+      //异步打印 foo
+      // async function foo() {
+      //   console.log(await Promise.resolve("foo"));
+      // }
+      // foo();
+      // //异步打印 bar
+      // async function bar() {
+      //   return await Promise.resolve("bar");
+      // }
+      // bar().then(console.log);
+      // //1000毫秒后异步打印 baz
+      // async function baz() {
+      //   await new Promise((resolve) => setTimeout(resolve, 1000));
+      //   console.log("baz");
+      // }
+      // baz();
+
+      //await期待（实际并不要求）一个实现thenable接口的对象，但常规值也可以。
+      //等待一个原始值
+      // async function fn1() {
+      //   console.log("foo");
+      // }
+      // fn1();
+      // //等待一个没有实现thenable接口的对象，比如数组
+      // async function fn2() {
+      //   console.log(["bar"]);
+      // }
+      // fn2();
+      // //等待一个实现thenable接口的对象
+      // async function fn3() {
+      //   const thenable = {
+      //     then(callback) {
+      //       callback("baz");
+      //     },
+      //   };
+      //   console.log(await thenable);
+      // }
+      // fn3();
+      // //等待一个promise对象
+      // async function fn4() {
+      //   console.log(await Promise.resolve("foo4"));
+      // }
+      // fn4();
+      // //等待会抛出错误的同步操作，会返回拒绝的期约。
+      // async function fn5() {
+      //   console.log(1);
+      //   await (() => {
+      //     throw new Error("3");
+      //   })();
+      // }
+      // fn5().catch(console.log);
+      // console.log(2);
+      // //单独的Promise.reject()不会被异步函数捕获，而会抛出未捕获的错误。
+      // //对拒绝期约使用await会释放错误值（会返回拒绝期约）。
+      // async function fn6() {
+      //   console.log(11);
+      //   //Promise.reject("33"); //Uncaught (in promise) 33
+      //   await Promise.reject("33"); //33
+      //   console.log(44); //这行代码不会执行
+      // }
+      // fn6().catch(console.log);
+      // console.log(22);
+
+      //await必须在异步函数中使用，不能在顶级上下文如<script>标签或模块中使用。不过，定义并立即调用异步函数是没有问题的。
+      // async function foo() {
+      //   console.log(await Promise.resolve("foo"));
+      // }
+      // foo();
+      // //效果一样
+      // (async function () {
+      //   console.log(await Promise.resolve("foo"));
+      // })();
+
+      //await只能直接出现在异步函数的定义中。
+      //在同步函数内部使用await会抛出SyntaxError。
+      //不能在函数的嵌套函数中使用await，不管嵌套的函数是函数表达式，函数声明，还是箭头函数，匿名函数，立即执行的函数，都不行。
+      //不允许：await出现在嵌套函数的箭头函数中
+      // function test1() {
+      //   const syncFn=()=>{
+      //     //await is only valid in async functions and the top level bodies of modules
+      //     return await Promise.resolve("foo");
+      //   }
+      //   console.log(syncFn());
+      // }
+      // //不允许：await出现在嵌套函数的同步函数声明中
+      // function test2() {
+      //    function syncFn() {
+      //     //await is only valid in async functions and the top level bodies of modules
+      //     return await Promise.resolve("foo");
+      //   }
+      //   console.log(syncFn());
+      // }
+
+      //使用await之后，影响输出结果顺序。
+      // async function test1() {
+      //   console.log(await Promise.resolve("foo2"));
+      // }
+      // async function test2() {
+      //   console.log(await "bar3");
+      // }
+      // async function test3() {
+      //   console.log("baz1");
+      // }
+      // test1();
+      // test2();
+      // test3();
+
+      //即使await后面跟着一个立即可用的值，函数的其余部分也会被异步求值。
+      // async function test() {
+      //   console.log(2);
+      //   await null;
+      //   console.log(4);
+      // }
+      // console.log(1);
+      // test();
+      // console.log(3);
+
+      //如果await后面是一个期约，问题会复杂一些。
+      // async function test1() {
+      //   console.log(2);
+      //   console.log(await Promise.resolve(66));
+      //   console.log(77);
+      // }
+      // async function test2() {
+      //   console.log(4);
+      //   console.log(await 88);
+      //   console.log(99);
+      // }
+      // console.log(1);
+      // test1();
+      // console.log(3);
+      // test2();
+      // console.log(5);
+
+      //使用异步函数实现在程序中加入非阻塞的暂停
+      // async function sleep(delay) {
+      //   return new Promise((resolve) => {
+      //     setTimeout(resolve, delay);
+      //   });
+      // }
+      // async function foo() {
+      //   const t0 = Date.now();
+      //   await sleep(1000);
+      //   console.log(Date.now() - t0);
+      // }
+      // foo(); //1001
+
+      //如果使用await不小心，可能错过平行加速的机会。
+      // async function randomDelay(id) {
+      //   //const delay = Math.random() * 1000;
+      //   const delay = 1000;
+      //   return new Promise((resolve) => {
+      //     setTimeout(() => {
+      //       console.log(`${id} finish`);
+      //       resolve();
+      //     }, delay);
+      //   });
+      // }
+      // //顺序等待了5个随机超时
+      // async function test() {
+      //   const t0 = Date.now();
+      //   await randomDelay(1);
+      //   await randomDelay(2);
+      //   await randomDelay(3);
+      //   await randomDelay(4);
+      //   await randomDelay(5);
+      //   console.log(Date.now() - t0);
+      // }
+      // //test(); //输出：5055 5035 5041
+      // //用一个for循环重写
+      // async function test2() {
+      //   const t0 = Date.now();
+      //   for (let i = 1; i <= 5; i++) {
+      //     await randomDelay(i);
+      //   }
+      //   console.log(Date.now() - t0);
+      // }
+      // //test2(); //输出：5025 5055
+      // //就算期约之间没有依赖，异步函数也会依次暂停，等待每个超时完成。这样可以保证执行顺序。
+      // //如果顺序不是必须的，可以一次性初始化所有的期约，然后再分别等待它们的结果。
+      // // async function test3() {
+      // //   const t0 = Date.now();
+      // //   const promises = [];
+      // //   for (let i = 1; i <= 5; i++) {
+      // //     promises.push(randomDelay(i));
+      // //   }
+      // //   //Promise.all 创建的期约会在一组期约全部解决之后再解决。接收一个可迭代对象，返回一个新期约。
+      // //   await Promise.all(promises);
+      // //   console.log(Date.now() - t0);
+      // // }
+      // // test3(); //输出：1013
+      // async function test3() {
+      //   const t0 = Date.now();
+      //   const p1 = randomDelay(1);
+      //   const p2 = randomDelay(2);
+      //   const p3 = randomDelay(3);
+      //   const p4 = randomDelay(4);
+      //   const p5 = randomDelay(5);
+      //   await p1;
+      //   await p2;
+      //   await p3;
+      //   await p4;
+      //   await p5;
+      //   console.log(Date.now() - t0);
+      // }
+      // //test3(); //输出：1006
+      // //用数组和for循环实现
+      // async function randomDelay2(id) {
+      //   //const delay = Math.random() * 1000;
+      //   const delay = 1000;
+      //   return new Promise((resolve) => {
+      //     setTimeout(() => {
+      //       console.log(`${id} finish`);
+      //       //resolve(id);优化了返回值
+      //       resolve(id);
+      //     }, delay);
+      //   });
+      // }
+      // async function test4() {
+      //   const t0 = Date.now();
+      //   // const promises = [1, 2, 3, 4, 5].map(randomDelay);
+      //   //Array(5) length = 5 的空数组
+      //   //Array(5).fill(null) 填充5个null
+      //   //map 从头到尾遍历数组，为每个元素调用指定的函数，指定函数的返回值（必须）组成新的数组。
+      //   //console.log(Array(5).fill(null));
+      //   const promises = Array(5)
+      //     .fill(null)
+      //     .map((v, i) => {
+      //       //console.log(v);//数组元素值 null i是索引
+      //       return randomDelay2(i + 1);
+      //     });
+      //   console.log(promises);
+      //   for (const p of promises) {
+      //     //await p;
+      //     console.log(`awaited ${await p}`);
+      //   }
+      //   console.log(Date.now() - t0);
+      // }
+      // test4(); //输出：1010
+      // //虽然期约没有按顺序执行，但await按顺序收到了每个期约的值。
+
+      //使用async/await，期约连锁变得很简单。
+      // function add1(x) {
+      //   return x + 1;
+      // }
+      // function add2(x) {
+      //   return x + 2;
+      // }
+      // function add3(x) {
+      //   return x + 3;
+      // }
+      // // async function addTotal(n) {
+      // //   let x = await add1(1);
+      // //   let y = await add2(x);
+      // //   let z = await add3(y);
+      // //   return z;
+      // // }
+      // async function addTotal(n) {
+      //   for (const fn of [add1, add2, add3]) {
+      //     n = await fn(n);
+      //   }
+      //   return n;
+      // }
+      // addTotal(1).then(console.log); //7
+
+      //使用期约
+      async function add1(x) {
+        return x + 1;
+      }
+      async function add2(x) {
+        return x + 2;
+      }
+      async function add3(x) {
+        return x + 3;
+      }
+      async function addTotal(n) {
+        for (const fn of [add1, add2, add3]) {
+          n = await fn(n);
+        }
+        return n;
+      }
+      addTotal(1).then(console.log); //7
+    </script>
+  </body>
+</html>

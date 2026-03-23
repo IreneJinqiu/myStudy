@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div></div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      let navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第25章：客户端存储",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //cookie参数在 Set-cookie头部中使用分号和空格间隔。
+      document.cookie = "username=Mozilla; expires=Thu, 18 Dec 2013 12:00:00 UTC; path=/";
+      //Set-cookie: name=value; expires=date; path=path; domain=domain; secure; HttpOnly
+      //name=value：必需。设置cookie的名称和值。
+      //expires=date：可选。设置cookie的过期时间。
+      //path=path：可选。设置cookie的使用路径。
+      //domain=domain：可选。设置cookie的使用域。
+      //secure：可选。如果设置，cookie只能通过https协议传输。
+      //HttpOnly：可选。如果设置，cookie不能通过JavaScript访问。
+
+      // 因为在JavaScript中读写cookie不是很直观，所以可以通过辅助函数来简化相应的操作。
+      // 与cookie相关的基本操作有读、写、删除。
+      class CookieUtil {
+        // 读cookie
+        static get(name) {
+          let cookieName = encodeURIComponent(name) + "=", //要查找的cookie名称
+            //indexOf 方法返回指定字符串中首次出现的指定子字符串的位置。
+            //string.indexOf(searchValue, fromIndex)
+            cookieStart = document.cookie.indexOf(cookieName), //查找cookie的开始位置
+            cookieValue = null;
+          if (cookieStart > -1) {
+            //找到了该cookie
+            let cookieEnd = document.cookie.indexOf(";", cookieStart); //查找cookie的结束位置
+            if (cookieEnd == -1) {
+              //如果没有找到结束位置，说明该cookie是最后一个cookie。最后一个cookie的结束位置是字符串的结尾，结尾没有分号。
+              cookieEnd = document.cookie.length;
+            }
+            //提取cookie的值
+            //string.substring(startIndex, endIndex)方法返回一个新字符串。
+            //substring()已被标记为遗留功能，虽然仍广泛支持，但在新代码中建议优先考虑使用slice()
+            // substring()不接受负数参数（会被视为0）
+            //cookieValue = decodeURIComponent(document.cookie.substring(cookieStart + cookieName.length, cookieEnd));
+
+            //使用slice()
+            //slice()接受负数参数，表示从字符串末尾开始计算
+            cookieValue = decodeURIComponent(document.cookie.slice(cookieStart + cookieName.length, cookieEnd));
+            return cookieValue;
+          } else {
+            return null; //没有找到该cookie
+          }
+        }
+        //写cookie
+        static set(name, value, expires, path, domain, secure) {
+          let cookieText = encodeURIComponent(name) + "=" + encodeURIComponent(value);
+          if (expires instanceof Date) {
+            //设置过期时间
+            cookieText += "; expires=" + expires.toGMTString();
+          }
+          if (path) {
+            cookieText += "; path=" + path;
+          }
+          if (domain) {
+            cookieText += "; domain=" + domain;
+          }
+          if (secure) {
+            cookieText += "; secure";
+          }
+          document.cookie = cookieText;
+        }
+        //删除cookie
+        static unset(name, path, domain, secure) {
+          //删除cookie实际上是将cookie的过期时间设置为过去的某个时间
+          this.set(name, "", new Date(0), path, domain, secure);
+        }
+      }
+
+      //测试
+      CookieUtil.set("username", "Mozilla", new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)); // 7天后过期
+      console.log(CookieUtil.get("username")); //Mozilla
+      CookieUtil.unset("username");
+      console.log(CookieUtil.get("username")); //null
+
+      // 子cookie的格式类似于查询字符串。
+      // 这些值可以存储为单个cookie，而不是单独存储为自己的名值对。
+      // 结果就是网站或web应用程序能够在单个cookie树限制下存储更多的结构化数据。
+      class SubCookieUtil {
+        //设置子cookie
+        static set(name, subName, value, expires, path, domain, secure) {
+          //name: cookie名称
+          //subName: 子cookie名称
+          //value: 子cookie值
+          //expires: 过期时间
+          //path: 路径
+          //domain: 域
+          //secure: 是否仅通过https传输
+          //为了在同一个cookie中存储多个子cookie，路径、域和secure必须相同。
+          //过期时间作用于整个cookie，也可以在子cookie中设置。
+          let subCookies = this.getAll(name) || {}; //获取所有子cookie
+          subCookies[subName] = value; //设置或更新子cookie
+          //将所有子cookie重新设置回主cookie
+          this.setAll(name, subCookies, expires, path, domain, secure);
+        }
+        //设置所有子cookie
+        static setAll(name, subCookies, expires, path, domain, secure) {
+          //name: cookie名称
+          //subCookies: 子cookie对象
+          //expires: 过期时间
+          //path: 路径
+          //domain: 域
+          //secure: 是否仅通过https传输
+          let cookieText = encodeURIComponent(name) + "="; //获取主cookie名称
+          let subCookieParts = []; //这是存储子cookie的数组
+          if (subCookies) {
+            //如果子cookie对象不为空，遍历子cookie对象
+            for (let subName in subCookies) {
+              //判断 subName.length 是因为空字符串作为 cookie 名称是无效的
+              //判断 hasOwnProperty 是防御性编程：如果对象的原型被修改或污染，for...in可能会遍历到继承的属性。
+              if (subName.length > 0 && subCookies.hasOwnProperty(subName)) {
+                //确保子cookie名称不为空且是对象的自有属性
+                //将子cookie名称和值进行编码并添加到数组中
+                subCookieParts.push(encodeURIComponent(subName) + "=" + encodeURIComponent(subCookies[subName]));
+              }
+            }
+            if (subCookieParts.length > 0) {
+              //如果有子cookie
+              //将子cookie数组连接成字符串，并添加到主cookie字符串中
+              cookieText += subCookieParts.join("&");
+              if (expires instanceof Date) {
+                //设置过期时间
+                cookieText += "; expires=" + expires.toGMTString();
+              }
+              if (path) {
+                cookieText += "; path=" + path;
+              }
+              if (domain) {
+                cookieText += "; domain=" + domain;
+              }
+              if (secure) {
+                cookieText += "; secure";
+              }
+            } else {
+              //子cookie对象为空{}或没有有效属性，删除主cookie
+              cookieText += "; expires=" + new Date(0).toGMTString();
+            }
+          } else {
+            //子对象为null，删除主cookie
+            cookieText += "; expires=" + new Date(0).toGMTString();
+          }
+          document.cookie = cookieText; //设置主cookie
+        }
+        //获取子cookie
+        static get(name, subName) {
+          let subCookies = this.getAll(name);
+          return subCookies ? subCookies[subName] : null;
+        }
+        //获取所有子cookie
+        static getAll(name) {
+          let cookieName = encodeURIComponent(name) + "=", //要查找的cookie名称
+            cookieStart = document.cookie.indexOf(cookieName); //查找cookie的开始位置
+          if (cookieStart > -1) {
+            //找到了该cookie
+            let cookieEnd = document.cookie.indexOf(";", cookieStart); //查找cookie的结束位置
+            if (cookieEnd == -1) {
+              //如果没有找到结束位置，说明该cookie是最后一个cookie。最后一个cookie的结束位置是字符串的结尾，结尾没有分号。
+              cookieEnd = document.cookie.length;
+            }
+            //提取cookie的值
+            let cookieValue = decodeURIComponent(document.cookie.slice(cookieStart + cookieName.length, cookieEnd));
+            if (cookieValue.length > 0) {
+              //如果cookie值不为空
+              //将子cookie字符串拆分成数组
+              let result = cookieValue.split("&"),
+                parts = "",
+                subCookies = {};
+              for (let i = 0; i < result.length; i++) {
+                parts = result[i].split("=");
+                //将子cookie名称和值进行解码并存储在对象中
+                subCookies[decodeURIComponent(parts[0])] = decodeURIComponent(parts[1]);
+              }
+              return subCookies; //返回子cookie对象
+            } else {
+              return null; //cookie值为空，没有子cookie
+            }
+          } else {
+            return null; //没有找到该cookie
+          }
+        }
+        //删除子cookie
+        static unset(name, subName, path, domain, secure) {
+          //name: cookie名称
+          //subName: 子cookie名称
+          //path: 路径
+          //domain: 域
+          //secure: 是否仅通过https传输cookie
+          //删除某个子cookie实际上是将该子cookie从子cookie对象中删除，然后重新设置主cookie。
+          let subCookies = this.getAll(name);
+          if (subCookies) {
+            //delete 关键字删除对象属性
+            delete subCookies[subName]; //删除指定的子cookie
+            this.setAll(name, subCookies, null, path, domain, secure); //重新设置主cookie
+          }
+        }
+        //删除所有子cookie
+        static unsetAll(name, path, domain, secure) {
+          this.setAll(name, null, new Date(0), path, domain, secure); //将子cookie对象设置为空，并设置过期时间为过去的时间，从而删除所有子cookie
+        }
+      }
+      //测试
+      SubCookieUtil.set("user", "name", "Mozilla", new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)); //设置子cookie name
+      SubCookieUtil.set("user", "age", "18", new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)); //设置子cookie age
+      console.log(SubCookieUtil.get("user", "name")); //Mozilla
+      console.log(SubCookieUtil.get("user", "age")); //18
+      console.log(SubCookieUtil.getAll("user")); //{name: "Mozilla", age: "18"}
+      console.log(document.cookie); //user=name=Mozilla&age=18
+      SubCookieUtil.unset("user", "age"); //删除子cookie age
+      console.log(SubCookieUtil.getAll("user")); //{name: "Mozilla"}
+      SubCookieUtil.unsetAll("user"); //删除所有子cookie
+      console.log(SubCookieUtil.getAll("user")); //null
+
+      // 由于滥用第三方cookie（来自于当前访问站点以为的站点设置的cookie）的缘故，导致cookie给大多数Web用户留下了不好的印象。比如，广告公司使用第三方cookie实现跟踪用户的访问行为和习惯，用户可能会在浏览器中禁用cookie。
+      // 因此，在使用cookie之前，最好先检测一下cookie是否可用。
+      // 检测cookie是否可用
+      function areCookiesEnabled() {
+        //首先检查navigator.cookieEnabled属性
+        if (navigator.cookieEnabled !== undefined) {
+          return navigator.cookieEnabled;
+        }
+        //在某些浏览器中，navigator.cookieEnabled属性可能不存在，需要通过其他方式检测。
+        //手动测试Cookie功能
+        try {
+          //设置测试Cookie
+          document.cookie = "cookietest=1";
+          //判断Cookie是否被设置 返回true或false
+          let cookieEnabled = document.cookie.indexOf("cookietest=") !== -1;
+
+          //清理测试Cookie
+          document.cookie = "cookietest=1; expires=" + new Date(0).toUTCString();
+
+          return cookieEnabled;
+        } catch (e) {
+          //在受限环境中可能抛出异常
+          return false;
+        }
+      }
+      console.log("Cookies enabled: " + areCookiesEnabled());
+
+      // 对于存储在sessionStorage 上的数据，可以使用getItem(name)或直接访问属性名获取。
+      // 可以结合sessionStorage 的length属性和key()方法遍历所有的值。
+      // 也可以使用for-in循环迭代sessionStorage 的值。
+      // 要从sessionStorage 中删除数据，可以使用delete直接删除对象属性或使用removeItem(name)。
+      // sessionStorage 对象应该主要用于存储只在会话期间有效的小块数
+
+      //示例
+      sessionStorage.setItem("username", "Mozilla"); //存储数据
+      sessionStorage.setItem("age", 30);
+      sessionStorage.setItem("country", "China");
+      console.log(sessionStorage.length); //获取存储的数据个数 3
+      console.log(sessionStorage.getItem("username")); //获取数据 Mozilla
+
+      //sessionStorage.clear(); //清空所有数据
+      // 可以结合sessionStorage 的length属性和key()方法遍历所有的值。
+      for (let i = 0; i < sessionStorage.length; i++) {
+        //获取第i个key
+        let key = sessionStorage.key(i);
+        //输出顺序不一定和存储顺序一致
+        console.log(key + ": " + sessionStorage.getItem(key));
+      }
+      // 也可以使用for-in循环迭代sessionStorage 的值。
+      for (let key in sessionStorage) {
+        //遍历sessionStorage 对象的所有属性和方法，包括继承的属性。
+        console.log(key + ": " + sessionStorage.getItem(key));
+      }
+      // 要从sessionStorage 中删除数据，可以使用delete直接删除对象属性或使用removeItem(name)。
+      sessionStorage.removeItem("username");
+      console.log(sessionStorage.getItem("username")); //获取数据 null
+      delete sessionStorage.age;
+      console.log(sessionStorage.getItem("age")); //获取数据 null
+      sessionStorage.clear(); //清空所有数据
+      console.log(sessionStorage.length); //获取数据 0
+
+      //监听storage事件
+      //这种写法允许页面上同时存在其他 storage 事件监听器，而不会相互覆盖。
+      window.addEventListener("storage", function (e) {
+        console.log(e.key); //获取数据 key
+        console.log(e.oldValue); //获取数据 oldValue
+        console.log(e.newValue); //获取数据 newValue
+        console.log(e.url); //获取数据 url
+        console.log(e.storageArea); //获取数据 storageArea
+      });
+
+      //根据HTML规范和实际测试，只有对localStorage的更改才会触发storage事件，对sessionStorage的更改不会触发该事件。
+      // 在页面A中
+      localStorage.setItem("test", "value");
+
+      // 在页面B（同源）中会触发storage事件
+      window.addEventListener("storage", function (e) {
+        console.log("storage changed");
+        console.log("key:", e.key);
+        console.log("newValue:", e.newValue);
+        console.log("oldValue:", e.oldValue);
+        console.log("storageArea:", e.storageArea === localStorage ? "localStorage" : "sessionStorage");
+      });
+
+      // 但如果在页面A中执行上面的代码，页面A不会收到storage事件
+      // 对sessionStorage的更改在任何情况下都不会触发storage事件
+
+      //使用IndexedDB数据库的第一步，调用indexedDB.open(name,version);方法。
+
+      //打开（或创建）数据库
+      var request = indexedDB.open("myDatabase", 1);
+      var db; //数据库对象
+      //监听数据库打开失败事件
+      request.onerror = function (event) {
+        //错误码在 event.target.errorCode 中
+        console.log("数据库打开失败", event);
+      };
+      //监听数据库打开成功事件
+      request.onsuccess = function (event) {
+        //event.target 指向触发事件的对象，在这里是 request 对象
+        //获取数据库对象，所有数据库相关的操作都通过该对象进行
+        db = event.target.result;
+        console.log("数据库打开成功", db);
+      };
+
+      //数据库的版本决定了数据库的模式，包括数据库中的对象存储和这些对象存储的结构。
+      //监听数据库升级事件
+      request.onupgradeneeded = function (event) {
+        //获取数据库对象
+        db = event.target.result;
+        //如果对象存储已经存在，则删除它
+        //仅测试使用，实际应用中请谨慎删除
+        //db.objectStoreNames.contains() 方法 判断对象存储是否存在
+        if (db.objectStoreNames.contains("user")) {
+          //删除对象存储
+          db.deleteObjectStore("user");
+        }
+        //创建对象存储（类似于关系数据库中的表）
+        //keyPath 指定主键属性，表示应该用作键的存储对象的属性名称
+        //db.createObjectStore() 方法 创建对象存储
+        var objectStore = db.createObjectStore("users", { keyPath: "id" }); //指定主键为id属性
+        //创建索引（类似于关系数据库中的索引）
+        //createIndex() 方法 创建索引
+        objectStore.createIndex("name", "name", { unique: false }); //非唯一索引
+        objectStore.createIndex("email", "email", { unique: true }); //唯一索引
+        console.log("数据库升级完成", db);
+      };
+
+      //有了事务的引用，就可以使用objectStore()方法并传入对象存储的名称以访问特定的对象存储。
+      // get()方法和delete()方都接收对象键作为参数
+      //对象键是 IndexedDB 中用于唯一标识和访问存储对象的值，它在 get() 和 delete() 方法中作为参数使用，以定位特定的记录。
+
+      // const transaction = db.transaction(["users"], "readwrite"); //创建读写事务
+      // const objectStore = transaction.objectStore("users"); //获取对象存储
+      // //添加数据
+      // const addRequest = objectStore.add({ id: 1, name: "Alice", email: "alice@example.com" });
+      // addRequest.onsuccess = function (event) {
+      //   console.log("数据添加成功", event);
+      // };
+      // addRequest.onerror = function (event) {
+      //   console.log("数据添加失败", event);
+      // };
+      // //读取数据
+      // const getRequest = objectStore.get(1); //根据主键id获取数据
+      // getRequest.onsuccess = function (event) {
+      //   console.log("数据读取成功", event.target.result);
+      // };
+      // getRequest.onerror = function (event) {
+      //   console.log("数据读取失败", event);
+      // };
+      // //删除数据
+      // const deleteRequest = objectStore.delete(1); //根据主键id删除数据
+      // deleteRequest.onsuccess = function (event) {
+      //   console.log("数据删除成功", event);
+      // };
+
+      // deleteRequest.onerror = function (event) {
+      //   console.log("数据删除失败", event);
+      // };
+      // //完成事务
+      // transaction.oncomplete = function () {
+      //   console.log("事务完成");
+      // };
+      // transaction.onerror = function (event) {
+      //   console.log("事务失败", event);
+      // };
+      // transaction.onabort = function (event) {
+      //   console.log("事务被中断", event);
+      // };
+      // transaction.onblocked = function (event) {
+      //   console.log("事务被阻止", event);
+      // };
+      // transaction.onupgradeneeded = function (event) {
+      //   console.log("事务升级", event);
+      // };
+      // transaction.onsuccess = function (event) {
+      //   console.log("事务成功", event);
+      // };
+
+      // 拿到对象存储的引用后，可以使用add()或put()写入数据。
+      // 两个方法都接收一个参数：要存储的对象，并把对象保存到对象存储。
+      // 两个方法只在对象存储中已存在同名的键时有区别。
+      // var objectStore = transaction.objectStore("people");
+      // var addRequest = objectStore.add({ id: 1, name: "John Doe" }); //如果id为1的记录已存在，则失败
+      // var putRequest = objectStore.put({ id: 1, name: "Jane Doe" }); //如果id为1的记录已存在，则更新
+
+      // addRequest.onsuccess = function (event) {
+      //   console.log("数据已保存");
+      // };
+      // addRequest.onerror = function (event) {
+      //   console.log("数据保存失败", event);
+      // };
+
+      // // 批量添加数据
+      // var users = [
+      //   { id: 2, name: "Alice", email: "alice@example.com" },
+      //   { id: 3, name: "Bob", email: "bob@example.com" },
+      //   { id: 4, name: "Charlie", email: "charlie@example.com" },
+      // ];
+      // let request,
+      //   requests = []; //批量请求
+      // for (let user of users) {
+      //   request = objectStore.add(user);
+      //   request.onsuccess = function (event) {
+      //     console.log("数据已保存");
+      //   };
+      //   request.onerror = function (event) {
+      //     console.log("数据保存失败", event);
+      //   };
+      //   requests.push(request);
+      // }
+      //创建并填充了数据后，就可以查询对象存储了。
+
+      //如果想取得多条数据，需要在事务中创建一个游标。
+      //db.transaction 创建事务 参数：storeName 表示存储对象名称，mode 表示事务模式（只读或读写）
+      request.onsuccess = function (event) {
+        db = event.target.result;
+        console.log("数据库打开成功", db);
+        var transaction = db.transaction(["users"], "readwrite"); //创建读写事务
+        //objectStore() 参数：storeName 存储对象名称 返回：对象存储
+        var objectStore = transaction.objectStore("users"); //获取对象存储
+        var cursorRequest = objectStore.openCursor(); //创建游标
+        //在调用onsuccess事件处理程序时，可以通过event.target.result访问对象存储中的下一条记录。
+        //这个属性中保存着IDBCursor的实例（有下一条记录时）或null（没有记录时）。
+        //IDBCursor实例的属性有key、value、primaryKey、direction、source等。
+        cursorRequest.onsuccess = function (event) {
+          var cursor = event.target.result; //cursor是游标对象，属性有key、value、primaryKey、direction、source等
+          if (cursor) {
+            //永远要检查，因为游标可能已经到达记录的末尾，此时cursor为null
+            //cursor.key 是当前记录的主键值
+            //cursor.value 是当前记录的值（对象）
+            console.log("ID:", cursor.key, "Name:", cursor.value.name, "Email:", cursor.value.email);
+            //cursor.continue 移动到下一个记录,继续触发onsuccess事件
+            cursor.continue();
+          } else {
+            console.log("没有更多记录");
+          }
+        };
+        cursorRequest.onerror = function (event) {
+          console.log("游标打开失败", event);
+        };
+
+        cursorRequest.onsuccess = function (event) {
+          var cursor = event.target.result;
+          let value, updateRequest;
+          if (cursor) {
+            //游标可用于更新个别记录。
+            if (cursor.key === "foo") {
+              value = cursor.value;
+              value.password = "newpassword123"; //修改记录的值
+              updateRequest = cursor.update(value); //更新记录
+              updateRequest.onsuccess = function (event) {
+                console.log("记录更新成功", event);
+              };
+              updateRequest.onerror = function (event) {
+                console.log("记录更新失败", event);
+              };
+            }
+          } else {
+            console.log("没有更多记录");
+          }
+        };
+
+        cursorRequest.onsuccess = function (event) {
+          var cursor = event.target.result;
+          let value, deleteRequest;
+          if (cursor) {
+            //调用delete()删除游标位置的记录，也会创建一个请求。
+            if (cursor.key === "foo") {
+              deleteRequest = cursor.delete(); //删除记录
+              deleteRequest.onsuccess = function (event) {
+                console.log("记录删除成功", event);
+              };
+              deleteRequest.onerror = function (event) {
+                console.log("记录删除失败", event);
+              };
+            }
+          } else {
+            console.log("没有更多记录");
+          }
+        };
+      };
+    </script>
+  </body>
+</html>

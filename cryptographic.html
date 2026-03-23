@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>avaScript中如何获取脚本内容的cryptographic hash</h1>
+      <article>
+        <p>在JavaScript中，你可以使用Web Crypto API来获取脚本内容的cryptographic hash。Web Crypto API提供了一个强大且标准化的方式来执行各种加密操作，包括生成hash。</p>
+        <p>SubtleCrypto.digest()方法可以用于生成一个字符串的hash。你可以选择不同的算法，比如SHA-256。</p>
+        <p>除了digest()，crypto.subtle还提供了其他一些功能，比如生成密钥和进行加密解密操作。对于生成hash，digest()是最直接和常用的方法。</p>
+        <p>注意事项： 确保你的浏览器支持Web Crypto API。大多数现代浏览器都支持这一API。 在实际使用中，你可能需要将脚本文件的内容读取出来，然后传递给getHash函数。</p>
+      </article>
+    </div>
+    <script>
+      //使用Web Crypto API来获取一段字符串（例如脚本内容）的hash
+      async function getHash(data) {
+        const encoder = new TextEncoder();
+        const dataBuffer = encoder.encode(data);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", dataBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+        return hashHex;
+      }
+
+      //示例使用：获取脚本内容的hash
+      const scriptContent = `console.log('Hello, world!');`;
+      getHash(scriptContent).then((hash) => {
+        console.log("Hash:", hash);
+      });
+
+      //如果你有一个外部脚本文件，你可以使用fetch来获取其内容。
+      //通过这种方式，你可以安全地获取任何字符串（包括脚本内容）的hash值，这对于验证内容完整性非常有用。
+      async function getScriptHash(url) {
+        const response = await fetch(url);
+        const scriptContent = await response.text();
+        return getHash(scriptContent);
+      }
+
+      //示例使用：获取外部脚本文件的hash
+      // getScriptHash("https://code.jquery.com/jquery-3.7.1.min.js").then((hash) => {
+      //   //undo 生成有错误，不能使用。
+      //   //本地生成的和jQuery官网复制的integrity不一样
+      //   console.log("Script Hash:", hash); //Script Hash: fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a
+      // });
+    </script>
+
+    <!-- jQuery官网（https://releases.jquery.com/）复制的integrity -->
+    <!-- <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script> -->
+
+    <!-- 在Chrome开发者工具，源代码=>代码片段中引用jQuery，新建一个js文件，文件内容如下 -->
+    <script>
+      let script = document.createElement("script");
+      script.src = "https://code.jquery.com/jquery-3.7.1.min.js";
+
+      //script.integrity = "sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=";
+
+      //undo
+      //script.integrity = "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a";
+      //Error parsing 'integrity' attribute ('fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a'). The hash algorithm must be one of 'sha256', 'sha384', or 'sha512', followed by a '-' character.
+
+      //integrity增加前缀 sha256-/
+      script.integrity = "sha256-/fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a";
+      //http状态码是200，但是integrity不匹配，所以会报错。
+      //Failed to find a valid digest in the 'integrity' attribute for resource 'https://code.jquery.com/jquery-3.7.1.min.js' with computed SHA-256 integrity '/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo='. The resource has been blocked.
+      script.crossOrigin = "anonymous";
+      document.head.appendChild(script);
+    </script>
+
+    <script>
+      //测试引入的jQuery是否可用
+      //Uncaught ReferenceError: $ is not defined
+      $(function () {
+        alert("jQuery is working!");
+      });
+    </script>
+  </body>
+</html>

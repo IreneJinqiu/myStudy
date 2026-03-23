@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>
+        <table border="1" cellpadding="5" cellspacing="0">
+          <thead>
+            <tr>
+              <th>方法/属性</th>
+              <th>描述</th>
+              <th>示例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>new URLSearchParams()</code></td>
+              <td>创建一个新的 URLSearchParams 对象</td>
+              <td><code>new URLSearchParams('q=搜索&limit=10')</code></td>
+            </tr>
+            <tr>
+              <td><code>append(name, value)</code></td>
+              <td>添加一个新的键值对。如果该键已存在，则保留旧值并添加新值</td>
+              <td><code>params.append('tag', 'js')</code></td>
+            </tr>
+            <tr>
+              <td><code>delete(name)</code></td>
+              <td>删除指定键的所有键值对</td>
+              <td><code>params.delete('limit')</code></td>
+            </tr>
+            <tr>
+              <td><code>get(name)</code></td>
+              <td>返回指定键的第一个值，如果没有则返回 null</td>
+              <td><code>params.get('q') // '搜索'</code></td>
+            </tr>
+            <tr>
+              <td><code>getAll(name)</code></td>
+              <td>返回指定键的所有值组成的数组</td>
+              <td><code>params.getAll('tag') // ['js', 'es6']</code></td>
+            </tr>
+            <tr>
+              <td><code>has(name)</code></td>
+              <td>检查是否存在指定键</td>
+              <td><code>params.has('q') // true</code></td>
+            </tr>
+            <tr>
+              <td><code>set(name, value)</code></td>
+              <td>设置指定键的值，如果键不存在则创建，如果存在则覆盖所有旧值</td>
+              <td><code>params.set('limit', '20')</code></td>
+            </tr>
+            <tr>
+              <td><code>sort()</code></td>
+              <td>按键名的 Unicode 码点顺序对所有键值对进行排序</td>
+              <td><code>params.sort()</code></td>
+            </tr>
+            <tr>
+              <td><code>toString()</code></td>
+              <td>返回适用于 URL 查询字符串的字符串表示</td>
+              <td><code>params.toString() // 'q=%E6%90%9C%E7%B4%A2&limit=10'</code></td>
+            </tr>
+            <tr>
+              <td><code>entries()</code></td>
+              <td>返回一个 iterator，允许遍历所有键值对</td>
+              <td><code>for (const [k, v] of params.entries()) {...}</code></td>
+            </tr>
+            <tr>
+              <td><code>keys()</code></td>
+              <td>返回一个 iterator，包含所有键名</td>
+              <td><code>for (const key of params.keys()) {...}</code></td>
+            </tr>
+            <tr>
+              <td><code>values()</code></td>
+              <td>返回一个 iterator，包含所有键值</td>
+              <td><code>for (const value of params.values()) {...}</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "URLSearchParams",
+        chapter: "",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      // 创建一个新的 URLSearchParams 对象
+      var params = new URLSearchParams();
+      params.append("name", "木木");
+      params.append("age", "18");
+      params.append("city", "北京");
+
+      // 将参数转换为字符串
+      console.log(params.toString()); // 输出: name=%E6%9C%A8%E6%9C%A8&age=18&city=%E5%8C%97%E4%BA%AC
+
+      // 从现有查询字符串创建 URLSearchParams 对象
+      var urlParams = new URLSearchParams("topic=javascript&page=1&size=10");
+      console.log(urlParams.get("topic")); // 输出: javascript
+      console.log(urlParams.has("page")); // 输出: true
+
+      // 遍历所有参数
+      for (const [key, value] of urlParams) {
+        console.log(key, value);
+      }
+
+      // 修改参数
+      urlParams.set("page", "2"); // 设置 page 为 2
+      urlParams.delete("size"); // 删除 size 参数
+      console.log(urlParams.toString()); // 输出修改后的查询字符串
+
+      // 与 XMLHttpRequest 结合使用
+      var xhr = new XMLHttpRequest();
+      var searchParams = new URLSearchParams();
+      searchParams.append("userId", "1");
+      searchParams.append("completed", "false");
+
+      xhr.open("GET", "https://jsonplaceholder.typicode.com/todos?" + searchParams.toString());
+      xhr.onload = function () {
+        if (xhr.status === 200) {
+          console.log("使用 URLSearchParams 构造的查询请求成功");
+          console.log(JSON.parse(xhr.responseText));
+        }
+      };
+      xhr.send();
+
+      // 在 Fetch API 中使用 URLSearchParams
+      fetch("https://jsonplaceholder.typicode.com/posts", {
+        method: "POST",
+        body: new URLSearchParams({
+          title: "URLSearchParams测试",
+          body: "这是使用URLSearchParams作为请求体的示例",
+          userId: 1,
+        }),
+      })
+        .then((response) => response.json())
+        .then((data) => console.log("POST请求结果:", data));
+
+      // 处理当前页面的查询参数
+      var currentPageParams = new URLSearchParams(window.location.search);
+      console.log("当前页面的所有查询参数:");
+      for (const [key, value] of currentPageParams) {
+        console.log(key + ": " + value);
+      }
+    </script>
+  </body>
+</html>

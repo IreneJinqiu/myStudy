@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>中国历史朝代及大事件</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- undo：资源下载到本地 -->
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+        color: #333;
+        line-height: 1.6;
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: linear-gradient(to right, #8b0000, #b22222);
+        color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+
+      .controls {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .search-box {
+        flex: 1;
+        min-width: 300px;
+        position: relative;
+      }
+
+      .search-box input {
+        width: 100%;
+        padding: 12px 20px;
+        border: 2px solid #8b0000;
+        border-radius: 30px;
+        font-size: 1rem;
+        outline: none;
+        transition: all 0.3s;
+      }
+
+      .search-box input:focus {
+        box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.2);
+      }
+
+      .filter-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .filter-btn {
+        padding: 10px 20px;
+        background: white;
+        border: 2px solid #8b0000;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: bold;
+      }
+
+      .filter-btn.active {
+        background: #8b0000;
+        color: white;
+      }
+
+      .timeline-container {
+        position: relative;
+        margin-bottom: 50px;
+        overflow-x: auto;
+        padding: 20px 0;
+      }
+
+      .timeline {
+        display: flex;
+        min-width: 1200px;
+        position: relative;
+        padding-bottom: 20px;
+      }
+
+      .timeline::before {
+        content: "";
+        position: absolute;
+        top: 50px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: #8b0000;
+        border-radius: 2px;
+      }
+
+      .dynasty {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        cursor: pointer;
+        transition: all 0.3s;
+        padding: 0 10px;
+      }
+
+      .dynasty.active .dynasty-marker {
+        transform: scale(1.3);
+        box-shadow: 0 0 0 6px rgba(139, 0, 0, 0.2);
+      }
+
+      .dynasty-marker {
+        width: 20px;
+        height: 20px;
+        background: #8b0000;
+        border-radius: 50%;
+        margin: 0 auto 15px;
+        position: relative;
+        z-index: 2;
+        transition: all 0.3s;
+      }
+
+      .dynasty-info {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s;
+      }
+
+      .dynasty.active .dynasty-info {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .dynasty-name {
+        font-weight: bold;
+        font-size: 1.2rem;
+        margin-bottom: 5px;
+        color: #8b0000;
+      }
+
+      .dynasty-period {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 10px;
+      }
+
+      .details-panel {
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+        transition: all 0.3s;
+      }
+
+      .dynasty-details h2 {
+        color: #8b0000;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+
+      .events-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+      }
+
+      .event-card {
+        background: #f9f9f9;
+        border-left: 4px solid #8b0000;
+        padding: 15px;
+        border-radius: 5px;
+        transition: all 0.3s;
+      }
+
+      .event-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .event-year {
+        font-weight: bold;
+        color: #8b0000;
+        margin-bottom: 5px;
+      }
+
+      .event-description {
+        color: #555;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+      }
+
+      .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        color: #8b0000;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 40px;
+        padding: 20px;
+        color: #666;
+        border-top: 1px solid #e0e0e0;
+      }
+
+      @media (max-width: 768px) {
+        .controls {
+          flex-direction: column;
+        }
+
+        .search-box {
+          min-width: 100%;
+        }
+
+        h1 {
+          font-size: 2rem;
+        }
+
+        .events-list {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="container">
+        <header>
+          <h1>中国历史朝代及大事件</h1>
+          <p class="subtitle">探索五千年中华文明的历史长河</p>
+        </header>
+
+        <div class="controls">
+          <div class="search-box">
+            <input type="text" v-model="searchQuery" placeholder="搜索朝代或事件..." />
+          </div>
+          <div class="filter-buttons">
+            <button v-for="era in eras" :key="era" :class="['filter-btn', { active: selectedEra === era }]" @click="toggleEra(era)">{{ era }}</button>
+          </div>
+        </div>
+
+        <div class="timeline-container">
+          <div class="timeline">
+            <div v-for="dynasty in filteredDynasties" :key="dynasty.id" :class="['dynasty', { active: activeDynasty && activeDynasty.id === dynasty.id }]" @click="selectDynasty(dynasty)">
+              <div class="dynasty-marker"></div>
+              <div class="dynasty-info">
+                <div class="dynasty-name">{{ dynasty.name }}</div>
+                <div class="dynasty-period">{{ dynasty.period }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="details-panel" v-if="activeDynasty">
+          <div class="dynasty-details">
+            <h2>{{ activeDynasty.name }} ({{ activeDynasty.period }})</h2>
+            <p>{{ activeDynasty.description }}</p>
+
+            <div class="events-list">
+              <div class="event-card" v-for="event in activeDynasty.events" :key="event.year">
+                <div class="event-year">{{ event.year }}</div>
+                <div class="event-description">{{ event.description }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" v-else>
+          <i class="fas fa-history"></i>
+          <h3>选择朝代查看详细信息</h3>
+          <p>点击上方时间轴中的朝代标记，查看该朝代的详细信息和重要事件</p>
+        </div>
+
+        <footer>
+          <p>中国历史知识展示 &copy; 2023</p>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      //中国历史朝代及大事件展示
+      // 我将为您创建一个使用Vue.js的单页应用，展示中国主要历史朝代及重要事件的时间线。
+      // 设计思路
+      // 使用水平时间轴展示历史朝代
+      // 提供朝代详细信息卡片
+      // 添加搜索和筛选功能
+      // 采用中国风设计元素
+      // 响应式布局适配不同设备
+
+      // 功能特点
+      // 交互式时间轴：水平时间轴展示主要历史朝代，点击朝代标记可查看详细信息
+      // 筛选功能：可按历史时期（上古、中古、近古、近代）筛选朝代
+      // 搜索功能：可根据关键词搜索朝代名称、描述或历史事件
+      // 详细信息面板：显示选中朝代的详细信息和重要历史事件
+      // 响应式设计：适配不同屏幕尺寸，在手机和平板上也能良好显示
+      // 中国风设计：采用红色主题，体现中国传统文化特色
+
+      // 使用说明
+      // 点击时间轴上的朝代标记可查看该朝代的详细信息
+      // 使用顶部的筛选按钮可按历史时期筛选朝代
+      // 在搜索框中输入关键词可搜索特定朝代或历史事件
+      // 在详细信息面板中可查看该朝代的重要历史事件
+
+      new Vue({
+        el: "#app",
+        data: {
+          searchQuery: "",
+          selectedEra: "全部",
+          activeDynasty: null,
+          eras: ["全部", "上古", "中古", "近古", "近代"],
+          dynasties: [
+            {
+              id: 1,
+              name: "夏朝",
+              period: "约前2070-前1600",
+              era: "上古",
+              description: "夏朝是中国史书中记载的第一个世袭制王朝，标志着中国从原始社会向奴隶社会的转变。",
+              events: [
+                { year: "约前2070年", description: "大禹治水成功，建立夏朝" },
+                { year: "约前1600年", description: "夏桀暴政，商汤伐夏" },
+              ],
+            },
+            {
+              id: 2,
+              name: "商朝",
+              period: "前1600-前1046",
+              era: "上古",
+              description: "商朝是中国第一个有直接文字记载的王朝，甲骨文的发现证实了商朝的存在。",
+              events: [
+                { year: "前1600年", description: "商汤灭夏，建立商朝" },
+                { year: "前1300年", description: "盘庚迁殷，商朝中兴" },
+                { year: "前1046年", description: "牧野之战，商朝灭亡" },
+              ],
+            },
+            {
+              id: 3,
+              name: "周朝",
+              period: "前1046-前256",
+              era: "上古",
+              description: "周朝是中国历史上延续时间最长的王朝，分为西周和东周两个时期。",
+              events: [
+                { year: "前1046年", description: "周武王伐纣，建立周朝" },
+                { year: "前841年", description: "国人暴动，共和行政开始" },
+                { year: "前770年", description: "平王东迁，东周开始" },
+                { year: "前221年", description: "秦灭六国，周朝结束" },
+              ],
+            },
+            {
+              id: 4,
+              name: "秦朝",
+              period: "前221-前207",
+              era: "上古",
+              description: "秦朝是中国历史上第一个大一统王朝，秦始皇统一六国，实行中央集权制度。",
+              events: [
+                { year: "前221年", description: "秦始皇统一六国" },
+                { year: "前214年", description: "修筑万里长城" },
+                { year: "前210年", description: "秦始皇去世" },
+                { year: "前209年", description: "陈胜吴广起义" },
+                { year: "前207年", description: "秦朝灭亡" },
+              ],
+            },
+            {
+              id: 5,
+              name: "汉朝",
+              period: "前202-220",
+              era: "中古",
+              description: "汉朝分为西汉和东汉，是中国历史上强盛的王朝之一，丝绸之路的开辟者。",
+              events: [
+                { year: "前202年", description: "刘邦建立汉朝" },
+                { year: "前138年", description: "张骞出使西域" },
+                { year: "前141年", description: "汉武帝即位" },
+                { year: "8年", description: "王莽篡汉，建立新朝" },
+                { year: "25年", description: "刘秀建立东汉" },
+                { year: "184年", description: "黄巾起义爆发" },
+              ],
+            },
+            {
+              id: 6,
+              name: "唐朝",
+              period: "618-907",
+              era: "中古",
+              description: "唐朝是中国历史上最强盛的王朝之一，文化繁荣，对外开放，长安成为国际大都市。",
+              events: [
+                { year: "618年", description: "李渊建立唐朝" },
+                { year: "626年", description: "玄武门之变" },
+                { year: "629年", description: "玄奘西行取经" },
+                { year: "755年", description: "安史之乱爆发" },
+                { year: "907年", description: "朱温篡唐，唐朝灭亡" },
+              ],
+            },
+            {
+              id: 7,
+              name: "宋朝",
+              period: "960-1279",
+              era: "中古",
+              description: "宋朝分为北宋和南宋，是中国历史上经济、文化、教育最繁荣的时代之一。",
+              events: [
+                { year: "960年", description: "赵匡胤陈桥兵变，建立宋朝" },
+                { year: "1004年", description: "澶渊之盟" },
+                { year: "1040年", description: "活字印刷术发明" },
+                { year: "1127年", description: "靖康之变，北宋灭亡" },
+                { year: "1279年", description: "崖山海战，南宋灭亡" },
+              ],
+            },
+            {
+              id: 8,
+              name: "元朝",
+              period: "1271-1368",
+              era: "近古",
+              description: "元朝是由蒙古族建立的王朝，是中国历史上第一个由少数民族建立的大一统王朝。",
+              events: [
+                { year: "1271年", description: "忽必烈建立元朝" },
+                { year: "1279年", description: "元朝统一全国" },
+                { year: "1293年", description: "京杭大运河全线贯通" },
+                { year: "1351年", description: "红巾军起义" },
+                { year: "1368年", description: "元朝灭亡" },
+              ],
+            },
+            {
+              id: 9,
+              name: "明朝",
+              period: "1368-1644",
+              era: "近古",
+              description: "明朝是中国历史上最后一个由汉族建立的大一统王朝，郑和下西洋是明朝的重要事件。",
+              events: [
+                { year: "1368年", description: "朱元璋建立明朝" },
+                { year: "1405年", description: "郑和第一次下西洋" },
+                { year: "1421年", description: "明成祖迁都北京" },
+                { year: "1449年", description: "土木堡之变" },
+                { year: "1644年", description: "李自成攻入北京，明朝灭亡" },
+              ],
+            },
+            {
+              id: 10,
+              name: "清朝",
+              period: "1644-1912",
+              era: "近代",
+              description: "清朝是中国历史上最后一个封建王朝，由满族建立，经历了康乾盛世和近代屈辱。",
+              events: [
+                { year: "1644年", description: "清军入关，建立清朝" },
+                { year: "1661年", description: "康熙即位" },
+                { year: "1689年", description: "中俄尼布楚条约" },
+                { year: "1793年", description: "马戛尔尼使团访华" },
+                { year: "1840年", description: "鸦片战争爆发" },
+                { year: "1912年", description: "清朝灭亡" },
+              ],
+            },
+          ],
+        },
+        computed: {
+          filteredDynasties() {
+            let filtered = this.dynasties;
+
+            // 按时代筛选
+            if (this.selectedEra !== "全部") {
+              filtered = filtered.filter((d) => d.era === this.selectedEra);
+            }
+
+            // 按搜索词筛选
+            if (this.searchQuery) {
+              const query = this.searchQuery.toLowerCase();
+              filtered = filtered.filter((d) => d.name.toLowerCase().includes(query) || d.description.toLowerCase().includes(query) || d.events.some((e) => e.description.toLowerCase().includes(query)));
+            }
+
+            return filtered;
+          },
+        },
+        methods: {
+          toggleEra(era) {
+            this.selectedEra = this.selectedEra === era ? "全部" : era;
+          },
+          selectDynasty(dynasty) {
+            this.activeDynasty = dynasty;
+          },
+        },
+        mounted() {
+          // 默认选择第一个朝代
+          if (this.filteredDynasties.length > 0) {
+            this.activeDynasty = this.filteredDynasties[0];
+          }
+        },
+      });
+    </script>
+  </body>
+</html>

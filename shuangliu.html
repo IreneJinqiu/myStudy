@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div></div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第二十四章：网路请求与远程资源",
+        section: "24.5.6 双流技术",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //因为可以使用ReadableStream创建Response对象，所以就可以在读取流之后，将其通过管道导入另一个流。然后在这个流上再使用Body的方法，如text()。这样就可以随着流的到达实时检查和操作流内容。
+      // 双流技术示例
+      fetch("https://fetch.spec.whatwg.org/")
+        .then((response) => response.body)
+        .then((stream) => {
+          const reader = stream.getReader(); //创建一个流读取器
+          //创建第二个流
+          return new ReadableStream({
+            //start方法在流开始时调用，返回一个Promise对象
+            async start(controller) {
+              //创建一个异步函数
+              try {
+                while (true) {
+                  const { done, value } = await reader.read(); //读取数据块
+                  if (done) {
+                    break;
+                  }
+                  //将数据块传给第二个流
+                  controller.enqueue(value);
+                }
+              } finally {
+                controller.close(); //关闭流
+                reader.releaseLock(); //释放锁
+              }
+            },
+          });
+        })
+        // then(newStream => new Response(newStream))
+        // 箭头函数只有一个参数时，可以省略括号。
+        // 隐式返回值时，可以省略大括号和return关键字。
+        // 如果函数体只有一行，可以省略分号。
+        // 如果函数体有多行，则需要使用大括号并显式使用return关键字。
+        // 如果使用了大括号但函数体只有一行，则需要使用return关键字。
+        .then((newStream) => new Response(newStream))
+        .then((newStream) => {
+          return new Response(newStream); //使用新流创建 Response 对象
+        })
+        .then((response) => {
+          return response.text(); //获取响应的文本
+        })
+        .then((text) => {
+          console.log(text); //打印响应文本
+        })
+        .catch((error) => {
+          console.error("双流技术错误:", error);
+        });
+
+      // 分析代码：双流技术示例
+      /*
+       * 这段代码演示了"双流技术"，即创建两个流来处理同一个数据源
+       * 目的是允许对同一数据进行多次处理
+       *
+       * 代码流程分析：
+       * 1. fetch 获取数据并获取 response.body (ReadableStream)
+       * 2. 获取原始流的读取器
+       * 3. 创建一个新的 ReadableStream
+       * 4. 在新流的 start 方法中，读取原始流的数据并转发到新流
+       * 5. 使用新流创建 Response 对象
+       * 6. 调用 response.text() 获取文本内容
+       * 7. 输出文本内容
+       *
+       * 存在的问题：
+       * 1. 最后没有正确处理 response.text() 返回的 Promise
+       * 2. 没有实际展示双流的优势（没有同时使用两个流）
+       */
+
+      // 改进版本2：真正展示双流优势
+      console.log("3. 改进版本2 - 展示双流优势:");
+
+      async function demonstrateTrueDualStream() {
+        try {
+          const response = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+          const originalStream = response.body;
+
+          // 使用 tee() 方法创建两个流 - 更简单的方式
+          const [stream1, stream2] = originalStream.tee();
+
+          // 同时处理两个流
+          const textPromise = new Response(stream1).text();
+          const clonePromise = new Response(stream2).clone().text();
+
+          // 等待两个处理结果
+          const [text1, text2] = await Promise.all([textPromise, clonePromise]);
+
+          console.log("流1结果长度:", text1.length);
+          console.log("流2结果长度:", text2.length);
+          console.log("两个流结果相同:", text1 === text2);
+        } catch (error) {
+          console.error("双流演示错误:", error);
+        }
+      }
+
+      // demonstrateTrueDualStream();
+
+      // 改进版本3：实际应用场景
+      console.log("4. 改进版本3 - 实际应用场景:");
+
+      async function practicalDualStreamUsage() {
+        try {
+          const response = await fetch("https://jsonplaceholder.typicode.com/posts");
+          const originalStream = response.body;
+
+          // 创建两个流
+          const [progressStream, processDataStream] = originalStream.tee();
+
+          // 流1：用于进度监控
+          const progressPromise = (async () => {
+            const reader = progressStream.getReader();
+            let totalBytes = 0;
+
+            try {
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                totalBytes += value.length;
+                console.log(`已接收: ${totalBytes} 字节`);
+              }
+            } finally {
+              reader.releaseLock();
+            }
+
+            return totalBytes;
+          })();
+
+          // 流2：用于实际数据处理
+          const dataPromise = new Response(processDataStream).json();
+
+          // 等待两个操作完成
+          const [totalBytes, jsonData] = await Promise.all([progressPromise, dataPromise]);
+
+          console.log(`总接收: ${totalBytes} 字节`);
+          console.log(`处理了 ${jsonData.length} 个数据项`);
+        } catch (error) {
+          console.error("实际应用错误:", error);
+        }
+      }
+
+      // practicalDualStreamUsage();
+
+      // 改进版本4：手动实现双流（修复原始代码）
+      console.log("5. 改进版本4 - 修复的原始代码:");
+
+      async function fixedDualStream() {
+        try {
+          const response = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+          const originalStream = response.body;
+          const reader = originalStream.getReader();
+
+          // 创建新流
+          const newStream = new ReadableStream({
+            async start(controller) {
+              try {
+                while (true) {
+                  const { done, value } = await reader.read();
+                  if (done) break;
+                  controller.enqueue(value);
+                }
+              } catch (error) {
+                controller.error(error);
+              } finally {
+                controller.close();
+                reader.releaseLock();
+              }
+            },
+          });
+
+          // 使用新流
+          const newResponse = new Response(newStream);
+          const text = await newResponse.text();
+          console.log("修复版本结果长度:", text.length);
+        } catch (error) {
+          console.error("修复版本错误:", error);
+        }
+      }
+
+      // fixedDualStream();
+
+      // 双流技术的应用场景
+      console.log("=== 双流技术的应用场景 ===");
+
+      // 1. 同时进行不同的数据处理
+      console.log("1. 同时进行不同的数据处理:");
+
+      async function differentProcessing() {
+        const response = await fetch("https://jsonplaceholder.typicode.com/posts");
+        const [textStream, jsonStream] = response.body.tee();
+
+        // 一个流用于获取文本
+        const textPromise = new Response(textStream).text();
+
+        // 另一个流用于解析JSON
+        const jsonPromise = new Response(jsonStream).json();
+
+        const [text, jsonData] = await Promise.all([textPromise, jsonPromise]);
+        console.log("  文本长度:", text.length);
+        console.log("  JSON对象数量:", jsonData.length);
+      }
+
+      // differentProcessing();
+
+      // 2. 一边处理一边缓存
+      console.log("2. 一边处理一边缓存:");
+
+      async function processAndCache() {
+        const response = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+        const [processStream, cacheStream] = response.body.tee();
+
+        // 一个流用于实时处理
+        const processPromise = new Response(processStream).text().then((text) => {
+          console.log("  实时处理:", text.substring(0, 50) + "...");
+        });
+
+        // 另一个流用于缓存
+        const cachePromise = new Response(cacheStream).blob().then((blob) => {
+          // 模拟缓存操作
+          console.log("  缓存数据大小:", blob.size);
+        });
+
+        await Promise.all([processPromise, cachePromise]);
+      }
+
+      // processAndCache();
+
+      // 3. 错误处理和重试
+      console.log("3. 错误处理和重试:");
+
+      async function errorHandlingWithDualStream() {
+        const response = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+        const [primaryStream, backupStream] = response.body.tee();
+
+        try {
+          // 首选处理方式
+          const result = await new Response(primaryStream).json();
+          console.log("  首选处理成功");
+        } catch (primaryError) {
+          console.log("  首选处理失败，尝试备选方案");
+          try {
+            // 备选处理方式
+            const text = await new Response(backupStream).text();
+            console.log("  备选处理成功，文本长度:", text.length);
+          } catch (backupError) {
+            console.log("  备选处理也失败");
+          }
+        }
+      }
+
+      // errorHandlingWithDualStream();
+
+      /*
+       * 双流技术总结：
+       *
+       * 优势：
+       * 1. 允许对同一数据进行多次处理
+       * 2. 避免重复网络请求
+       * 3. 提高处理效率
+       * 4. 支持并行处理
+       *
+       * 使用方式：
+       * 1. 使用 stream.tee() 方法（推荐）
+       * 2. 手动创建 ReadableStream（复杂但灵活）
+       *
+       * 应用场景：
+       * 1. 进度监控 + 数据处理
+       * 2. 多种格式解析
+       * 3. 实时处理 + 缓存
+       * 4. 错误处理和重试
+       * 5. 数据备份和验证
+       *
+       * 注意事项：
+       * 1. 双流会增加内存使用
+       * 2. 需要正确处理资源释放
+       * 3. 注意错误处理
+       * 4. 考虑性能影响
+       */
+    </script>
+  </body>
+</html>

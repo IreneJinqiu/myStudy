@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+  </head>
+  <body>
+    <h1>Web Worker 测试</h1>
+    <button onclick="startWorker()">启动 Worker</button>
+    <button onclick="stopWorker()">停止 Worker</button>
+    <button onclick="sendMessage()">发送消息</button>
+
+    <div id="output" style="margin-top: 20px; padding: 10px; border: 1px solid #ccc">结果将显示在这里...</div>
+    <div id="errors" style="color: red"></div>
+
+    <script>
+      let worker;
+      let messageCount = 0;
+
+      function startWorker() {
+        if (window.Worker) {
+          worker = new Worker("./js/worker.js");
+
+          worker.onmessage = function (e) {
+            const output = document.getElementById("output");
+            output.innerHTML += `<div>收到: ${JSON.stringify(e.data)}</div>`;
+          };
+
+          worker.onerror = function (error) {
+            document.getElementById("errors").innerHTML = `Worker错误: ${error.message}`;
+          };
+
+          log("Worker 已启动");
+        } else {
+          log("浏览器不支持 Web Workers");
+        }
+      }
+
+      function sendMessage() {
+        if (worker) {
+          const message = `消息 ${++messageCount} - ${Date.now()}`;
+          worker.postMessage(message);
+          log(`发送: ${message}`);
+        }
+      }
+
+      function stopWorker() {
+        if (worker) {
+          worker.terminate();
+          worker = null;
+          log("Worker 已停止");
+        }
+      }
+
+      function log(msg) {
+        const output = document.getElementById("output");
+        output.innerHTML += `<div>${msg}</div>`;
+      }
+
+      // 自动测试
+      window.onload = function () {
+        log("页面加载完成");
+        // startWorker(); // 自动启动
+      };
+    </script>
+  </body>
+</html>

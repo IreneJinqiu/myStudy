@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      p {
+        margin: 10px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>
+        <h2>bind</h2>
+        <p>
+          🌍 JavaScript 中的 bind 方法用于改变函数内部的 this 指向（将函数的 this 值绑定到指定对象），并返回一个新函数。
+          <br />
+          <br />
+          🌍 新函数的 this 值在调用时不可再修改。
+        </p>
+        <h2>与 call/apply 的区别</h2>
+        <p>
+          🌍 执行时机：call 和 apply 会立即执行函数，bind 不会立即执行函数，而是允许后续调用新函数时触发执行。
+          <br />
+          <br />
+          🌍 参数传递：call 接受参数列表，apply 接受参数数组，而 bind 支持预设参数并合并后续参数（柯里化）。
+        </p>
+        <h2>注意事项</h2>
+        <p>
+          🌍 不可修改已绑定的 this：bind 返回的新函数的 this 值不可通过 call 或 apply 再次修改。
+          <br />
+          <br />
+          🌍 与箭头函数对比：箭头函数没有自己的 this，其 this 在定义时捕获外部作用域，无需绑定。
+          <br />
+          <br />
+          🌍 性能影响：频繁使用 bind 可能导致内存占用增加，需谨慎处理。
+        </p>
+        <h2>JavaScript 中的柯里化（Currying）是一种函数式编程技术，具有以下主要功能：</h2>
+        <p>
+          🚀 参数复用：柯里化允许将多参数函数转换为一系列单参数函数，每次调用只传入一个参数。这样可以预先设置部分参数，生成新的函数，避免重复传递相同的参数，提高代码复用性。
+          <br />
+          <br />
+          🚀 延迟执行：柯里化后的函数可以逐步接收参数，直到所有参数都提供完毕才执行最终的计算。这种延迟执行的方式使得函数调用更加灵活，可以在需要时再提供剩余的参数。
+          <br />
+          <br />
+          🚀 函数组合：柯里化有助于实现函数组合，通过将多个柯里化函数组合在一起，可以构建更复杂的函数逻辑，提高代码的可读性和可维护性。
+          <br />
+          <br />
+          🚀 提高代码可读性：柯里化可以将复杂的函数分解为多个简单的函数，每个函数只处理一个参数，使代码更加清晰和易于理解。
+          <br />
+          <br />
+          🚀 动态生成函数：柯里化可以根据传入的参数动态生成新的函数，适用于需要根据不同条件执行不同操作的场景。
+          <br />
+          <br />
+          🚀 提前确认参数：在某些情况下，柯里化可以用于提前确认某些参数，例如在绑定事件时，通过柯里化可以提前确定浏览器是否支持 addEventListener，避免每次调用时都进行检查。
+        </p>
+        <p><b>总之，柯里化是一种强大的函数式编程工具，可以提高代码的复用性、灵活性和可读性，但在使用时需要注意性能和代码复杂性，避免过度使用导致代码难以理解。</b></p>
+      </div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "apply bind call",
+        chapter: "",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //JavaScript 的 bind 方法主要用于固定函数的执行上下文（即 this 值），但它也可以用于预设一些参数。结合这些预设参数和后续传入的参数，可以实现类似于柯里化的功能。
+      function multiply(a, b) {
+        return a * b;
+      }
+
+      // 使用 bind 预设第一个参数为 2
+      const double = multiply.bind(null, 2);
+
+      console.log(double(5)); // 输出: 10
+      console.log(double(10)); // 输出: 20
+
+      // 使用 bind 预设两个参数
+      const specificMultiply = multiply.bind(null, 3, 4);
+      console.log(specificMultiply()); // 输出: 12
+
+      // 继续绑定更多参数
+      function addThreeNumbers(a, b, c) {
+        return a + b + c;
+      }
+
+      const addWithFiveAndTen = addThreeNumbers.bind(null, 5, 10);
+      console.log(addWithFiveAndTen(15)); // 输出: 30
+      //在这个例子中，我们首先定义了一个简单的乘法函数 multiply。然后使用 bind 创建了一个新的函数 double，它将 multiply 的第一个参数固定为 2。当我们调用 double 并传入第二个参数时，实际上是调用了 multiply(2, <second argument>)。
+      // 接着，我们创建了另一个函数 specificMultiply，它将 multiply 的两个参数都固定为 3 和 4，因此调用 specificMultiply() 相当于调用 multiply(3, 4)。
+      // 最后，我们演示了如何对一个接受三个参数的函数 addThreeNumbers 进行部分应用，创建一个新的函数 addWithFiveAndTen，它已经绑定了前两个参数 5 和 10，只需要传入第三个参数即可完成计算。
+      // 这种方法虽然不是严格的柯里化，但可以通过多次绑定来实现类似的效果。如果需要更复杂的柯里化功能，可能需要自定义柯里化函数。
+    </script>
+  </body>
+</html>

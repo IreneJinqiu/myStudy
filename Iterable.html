@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div></div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第7章：迭代器与生成器",
+        section: "7.2.2迭代器协议",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      /*
+       * 每次调用 next() 方法返回一个 Promise?还是返回IteratorResult对象？
+       *
+       * 答案是：这取决于迭代器的类型。
+       *
+       * 1. 同步迭代器 (Synchronous Iterator)：
+       *    - next() 方法直接返回 IteratorResult 对象
+       *    - IteratorResult 是一个包含 value 和 done 属性的对象
+       *    - 格式：{ value: any, done: boolean }
+       *
+       * 2. 异步迭代器 (Asynchronous Iterator)：
+       *    - next() 方法返回一个 Promise
+       *    - 这个 Promise 解析为 IteratorResult 对象
+       *    - 格式：Promise<{ value: any, done: boolean }>
+       *
+       * 3. ReadableStreamDefaultReader：
+       *    - read() 方法返回一个 Promise
+       *    - 这个 Promise 解析为 { value: any, done: boolean } 对象
+       *    - 这与异步迭代器类似，但不是标准的 Iterator 接口
+       */
+
+      console.log("=== next() 方法返回值详解 ===");
+
+      // 1. 同步迭代器示例
+      console.log("1. 同步迭代器:");
+      const syncIterable = [1, 2, 3];
+      const syncIterator = syncIterable[Symbol.iterator]();
+
+      let syncResult1 = syncIterator.next();
+      console.log("同步 next() 返回值:", syncResult1);
+      // 输出: { value: 1, done: false } - 直接返回 IteratorResult 对象
+
+      let syncResult2 = syncIterator.next();
+      console.log("同步 next() 返回值:", syncResult2);
+      // 输出: { value: 2, done: false }
+
+      // 2. 异步迭代器示例
+      console.log("2. 异步迭代器:");
+      const asyncIterable = {
+        [Symbol.asyncIterator]() {
+          let count = 0;
+          return {
+            next() {
+              // 返回 Promise，解析为 IteratorResult
+              return Promise.resolve({
+                value: `异步值${++count}`,
+                done: count > 3,
+              });
+            },
+          };
+        },
+      };
+
+      const asyncIterator = asyncIterable[Symbol.asyncIterator]();
+
+      let asyncPromise1 = asyncIterator.next();
+      console.log("异步 next() 返回值:", asyncPromise1);
+      // 输出: Promise<pending> - 返回的是 Promise
+
+      // 需要 await Promise 来获取 IteratorResult
+      asyncPromise1.then((result) => {
+        console.log("异步 Promise 解析结果:", result);
+        // 输出: { value: '异步值1', done: false }
+      });
+
+      // 3. ReadableStreamDefaultReader 示例
+      console.log("3. ReadableStreamDefaultReader:");
+
+      fetch("https://jsonplaceholder.typicode.com/posts/1")
+        .then((response) => response.body)
+        .then((stream) => {
+          const reader = stream.getReader();
+
+          let readPromise = reader.read();
+          console.log("reader.read() 返回值:", readPromise);
+          // 输出: Promise<pending> - 返回的是 Promise
+
+          // Promise 解析为 { value, done } 对象
+          readPromise.then((result) => {
+            console.log("read() Promise 解析结果:", result);
+            // 输出: { value: Uint8Array, done: false } 或 { value: undefined, done: true }
+
+            reader.releaseLock();
+          });
+        });
+
+      // 4. 代码中的实际应用对比
+      console.log("=== 实际应用对比 ===");
+
+      // 使用传统的 reader.read() 方式
+      async function traditionalReaderApproach() {
+        try {
+          const response = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+          const reader = response.body.getReader();
+
+          while (true) {
+            // reader.read() 返回 Promise
+            const resultPromise = reader.read();
+
+            // 等待 Promise 解析得到 { value, done } 对象
+            const { value, done } = await resultPromise;
+
+            if (done) {
+              console.log("传统方式 - 流结束");
+              break;
+            }
+
+            console.log("传统方式 - 接收到数据块，大小:", value.length);
+          }
+
+          reader.releaseLock();
+        } catch (error) {
+          console.error("传统方式错误:", error);
+        }
+      }
+
+      // 使用 async/await 简化
+      async function simplifiedReaderApproach() {
+        try {
+          const response = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+          const reader = response.body.getReader();
+
+          while (true) {
+            // 直接 await，一步得到 { value, done } 对象
+            const { value, done } = await reader.read();
+
+            if (done) {
+              console.log("简化方式 - 流结束");
+              break;
+            }
+
+            console.log("简化方式 - 接收到数据块，大小:", value.length);
+          }
+
+          reader.releaseLock();
+        } catch (error) {
+          console.error("简化方式错误:", error);
+        }
+      }
+
+      // 使用异步迭代（如果支持）
+      async function asyncIterationApproach() {
+        try {
+          const response = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+
+          if (response.body[Symbol.asyncIterator]) {
+            console.log("使用异步迭代:");
+            let count = 0;
+            for await (const chunk of response.body) {
+              count++;
+              console.log(`异步迭代 - 数据块 ${count}，大小: ${chunk.length}`);
+              if (count >= 2) break;
+            }
+          } else {
+            console.log("浏览器不支持 ReadableStream 异步迭代");
+          }
+        } catch (error) {
+          console.error("异步迭代错误:", error);
+        }
+      }
+
+      // traditionalReaderApproach();
+      // simplifiedReaderApproach();
+      // asyncIterationApproach();
+
+      // 5. Promise vs 直接返回的详细对比
+      console.log("=== Promise vs 直接返回详细对比 ===");
+
+      // 创建测试函数来演示区别
+      function demonstrateReturnTypes() {
+        // 同步迭代器 - 直接返回值
+        const syncArray = [1, 2, 3];
+        const syncIter = syncArray[Symbol.iterator]();
+
+        console.log("同步迭代器 next() 返回类型:", typeof syncIter.next());
+        console.log("是 Promise 吗?", syncIter.next() instanceof Promise); // false
+        console.log("实际值:", syncIter.next()); // { value: 1, done: false }
+
+        // 异步迭代器 - 返回 Promise
+        const asyncIter = {
+          next() {
+            return Promise.resolve({ value: "async value", done: false });
+          },
+        };
+
+        console.log("异步迭代器 next() 返回类型:", typeof asyncIter.next());
+        console.log("是 Promise 吗?", asyncIter.next() instanceof Promise); // true
+        console.log("Promise 状态:", asyncIter.next()); // Promise<pending>
+
+        // ReadableStream reader - 返回 Promise
+        fetch("https://jsonplaceholder.typicode.com/posts/1").then((response) => {
+          const reader = response.body.getReader();
+          const readPromise = reader.read();
+
+          console.log("ReadableStream reader.read() 返回类型:", typeof readPromise);
+          console.log("是 Promise 吗?", readPromise instanceof Promise); // true
+          console.log("Promise 状态:", readPromise); // Promise<pending>
+
+          readPromise.then((result) => {
+            console.log("ReadableStream reader.read() Promise 解析结果:", result);
+            // { value: Uint8Array, done: boolean }
+            reader.releaseLock();
+          });
+        });
+      }
+
+      demonstrateReturnTypes();
+
+      // 6. 错误处理的区别
+      console.log("=== 错误处理区别 ===");
+
+      // 同步迭代器错误处理
+      function syncIteratorErrorHandling() {
+        const syncIter = {
+          next() {
+            throw new Error("同步错误");
+            return { value: 1, done: false }; // 不会执行到这里
+          },
+        };
+
+        try {
+          const result = syncIter.next(); // 直接抛出错误
+          console.log("这不会被执行");
+        } catch (error) {
+          console.log("同步错误被捕获:", error.message); // "同步错误"
+        }
+      }
+
+      syncIteratorErrorHandling();
+
+      // 异步迭代器错误处理
+      async function asyncIteratorErrorHandling() {
+        const asyncIter = {
+          next() {
+            // 返回一个会拒绝的 Promise
+            return Promise.reject(new Error("异步错误"));
+          },
+        };
+
+        try {
+          const promise = asyncIter.next(); // 返回 Promise，不立即抛出错误
+          console.log("Promise 已返回:", promise instanceof Promise); // true
+
+          const result = await promise; // 在这里才会捕获到错误
+          console.log("这不会被执行");
+        } catch (error) {
+          console.log("异步错误被捕获:", error.message); // "异步错误"
+        }
+      }
+
+      asyncIteratorErrorHandling();
+
+      /*
+       * next()方法可以写在Symbol.iterator方法里，也可以单独写在类里吗？
+       *
+       * 答案是：可以的，有两种主要方式来实现迭代器模式
+       *
+       * 1. 在 Symbol.iterator 方法内部定义 next() 方法（内联方式）
+       * 2. 将 next() 方法定义为类的方法（外部方式）
+       *
+       * 两种方式各有优缺点和适用场景
+       */
+
+      console.log("=== 迭代器 next() 方法定义位置 ===");
+
+      // 方式1：在 Symbol.iterator 方法内部定义 next()（内联方式）
+      console.log("方式1：内联定义 next() 方法");
+
+      class InlineIteratorExample {
+        constructor(data) {
+          this.data = data;
+        }
+
+        [Symbol.iterator]() {
+          let index = 0;
+          const data = this.data;
+
+          // next() 方法在 Symbol.iterator 内部定义
+          return {
+            next() {
+              if (index < data.length) {
+                return { value: data[index++], done: false };
+              } else {
+                return { done: true };
+              }
+            },
+          };
+        }
+      }
+
+      // 使用内联方式的迭代器
+      const inlineIterable = new InlineIteratorExample([1, 2, 3]);
+      console.log("内联方式结果:");
+      for (const item of inlineIterable) {
+        console.log("  ", item);
+      }
+
+      // 方式2：将 next() 方法定义为类的方法（外部方式）
+      console.log("方式2：外部定义 next() 方法");
+
+      class ExternalIteratorExample {
+        constructor(data) {
+          this.data = data;
+        }
+
+        [Symbol.iterator]() {
+          // 返回 this，因为 this 对象本身有 next() 方法
+          return this;
+        }
+
+        next() {
+          // next() 方法作为类的实例方法
+          if (this.index === undefined) {
+            this.index = 0;
+          }
+
+          if (this.index < this.data.length) {
+            return { value: this.data[this.index++], done: false };
+          } else {
+            // 重置索引以便下次迭代
+            this.index = undefined;
+            return { done: true };
+          }
+        }
+      }
+
+      // 使用外部方式的迭代器
+      const externalIterable = new ExternalIteratorExample([1, 2, 3]);
+      console.log("外部方式结果:");
+      for (const item of externalIterable) {
+        console.log("  ", item);
+      }
+
+      // 方式3：使用单独的迭代器类
+      console.log("方式3：单独的迭代器类");
+
+      class DataCollection {
+        constructor(data) {
+          this.data = data;
+        }
+
+        [Symbol.iterator]() {
+          return new DataIterator(this.data);
+        }
+      }
+
+      class DataIterator {
+        constructor(data) {
+          this.data = data;
+          this.index = 0;
+        }
+
+        next() {
+          if (this.index < this.data.length) {
+            return { value: this.data[this.index++], done: false };
+          } else {
+            return { done: true };
+          }
+        }
+      }
+
+      // 使用单独迭代器类
+      const separateIterable = new DataCollection([1, 2, 3]);
+      console.log("单独迭代器类结果:");
+      for (const item of separateIterable) {
+        console.log("  ", item);
+      }
+
+      // 三种方式的对比
+      console.log("=== 三种方式对比 ===");
+
+      // 1. 内联方式的特点
+      console.log("1. 内联方式:");
+      console.log("   优点:");
+      console.log("   - 简单直接，适用于一次性迭代器");
+      console.log("   - 闭包可以访问外部作用域的变量");
+      console.log("   - 不需要额外的类或方法");
+      console.log("   缺点:");
+      console.log("   - 每次调用 Symbol.iterator 都创建新的 next 函数");
+      console.log("   - 难以复用迭代逻辑");
+      console.log("   - 不适合复杂的迭代状态管理");
+
+      // 2. 外部方式的特点
+      console.log("2. 外部方式:");
+      console.log("   优点:");
+      console.log("   - 可以复用 next 方法");
+      console.log("   - 更符合面向对象设计");
+      console.log("   - 便于测试和维护");
+      console.log("   缺点:");
+      console.log("   - 需要管理迭代状态（如 index）");
+      console.log("   - 同一实例不能同时进行多次迭代");
+      console.log("   - 需要重置状态");
+
+      // 3. 单独迭代器类的特点
+      console.log("3. 单独迭代器类:");
+      console.log("   优点:");
+      console.log("   - 完全分离关注点");
+      console.log("   - 同一集合可以同时进行多次迭代");
+      console.log("   - 状态管理清晰");
+      console.log("   - 易于扩展和维护");
+      console.log("   缺点:");
+      console.log("   - 代码量稍多");
+      console.log("   - 需要创建额外的对象");
+
+      // 实际应用示例
+      console.log("=== 实际应用示例 ===");
+
+      // 范围迭代器示例 - 展示三种方式
+      console.log("范围迭代器示例:");
+
+      // 内联方式实现范围迭代器
+      class InlineRange {
+        constructor(start, end) {
+          this.start = start;
+          this.end = end;
+        }
+
+        [Symbol.iterator]() {
+          let current = this.start;
+          const end = this.end;
+
+          return {
+            next() {
+              if (current <= end) {
+                return { value: current++, done: false };
+              } else {
+                return { done: true };
+              }
+            },
+          };
+        }
+      }
+
+      console.log("内联范围迭代器:");
+      for (const num of new InlineRange(1, 5)) {
+        console.log("  ", num);
+      }
+
+      // 外部方式实现范围迭代器
+      class ExternalRange {
+        constructor(start, end) {
+          this.start = start;
+          this.end = end;
+        }
+
+        [Symbol.iterator]() {
+          return this;
+        }
+
+        next() {
+          if (this.current === undefined) {
+            this.current = this.start;
+          }
+
+          if (this.current <= this.end) {
+            return { value: this.current++, done: false };
+          } else {
+            this.current = undefined; // 重置状态
+            return { done: true };
+          }
+        }
+      }
+
+      console.log("外部范围迭代器:");
+      const externalRange = new ExternalRange(1, 5);
+      for (const num of externalRange) {
+        console.log("  ", num);
+      }
+
+      // 单独迭代器类实现范围迭代器
+      class SeparateRange {
+        constructor(start, end) {
+          this.start = start;
+          this.end = end;
+        }
+
+        [Symbol.iterator]() {
+          return new RangeIterator(this.start, this.end);
+        }
+      }
+
+      class RangeIterator {
+        constructor(start, end) {
+          this.current = start;
+          this.end = end;
+        }
+
+        next() {
+          if (this.current <= this.end) {
+            return { value: this.current++, done: false };
+          } else {
+            return { done: true };
+          }
+        }
+      }
+
+      console.log("单独迭代器类范围迭代器:");
+      const separateRange = new SeparateRange(1, 5);
+      for (const num of separateRange) {
+        console.log("  ", num);
+      }
+
+      // 同时迭代测试
+      console.log("同时迭代测试:");
+      const multiIterable = new SeparateRange(1, 3);
+      const iterator1 = multiIterable[Symbol.iterator]();
+      const iterator2 = multiIterable[Symbol.iterator]();
+
+      console.log("迭代器1:", iterator1.next().value, iterator1.next().value);
+      console.log("迭代器2:", iterator2.next().value, iterator2.next().value);
+      console.log("迭代器1继续:", iterator1.next().value);
+      console.log("迭代器2继续:", iterator2.next().value);
+
+      /*
+       * 总结：
+       * 1. next() 方法确实可以写在 Symbol.iterator 方法里（内联方式）
+       * 2. next() 方法也可以作为类的方法（外部方式）
+       * 3. 还可以创建单独的迭代器类
+       * 4. 选择哪种方式取决于具体需求：
+       *    - 简单一次性迭代：使用内联方式
+       *    - 需要复用迭代逻辑：使用外部方法或单独类
+       *    - 需要同时多次迭代：使用单独的迭代器类
+       */
+    </script>
+  </body>
+</html>

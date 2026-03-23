@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+    </div>
+    <!-- 如果你的 <script> 标签放在 <head> 或 <body> 开头，此时 DOM 还未加载完成，也会找不到元素。 -->
+    <!-- Uncaught TypeError: Cannot read properties of null (reading 'innerHTML') -->
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第5章 基本引用类型",
+        section: "5.3 原始值包装类型",
+        part: "字符串 String",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //字符串
+      var str = "hello world";
+      //即使字符串中包含双字节字符，也仍然会按单字符来计数。
+      console.log(str.length); //11
+      //charAt 返回指定位置的字符
+      console.log(str.charAt(1)); //e
+      //charCodeAt 返回指定位置字符的字符编码
+      console.log(str.charCodeAt(1)); //101
+      //fromCharCode 接收任意数量的UTF-6码元，返回对应字符拼接的字符串
+      console.log(String.fromCharCode(101)); //e
+
+      //在涉及增补平面的字符时，字符串方法charAt()，charCodeAt()，会出问题，fromCharCode()仍然返回正确结果。
+      //笑脸符号是一个使用了代理对编码的字符。
+      let msg = "ab😨de";
+      console.log(msg.length); //6
+      console.log(msg.charAt(1)); //b
+      console.log(msg.charAt(2)); //?
+      console.log(msg.charAt(3)); //?
+      console.log(msg.charAt(4)); //d
+      console.log(msg.charCodeAt(1)); //98
+      console.log(msg.charCodeAt(2)); //55357
+      console.log(msg.charCodeAt(3)); //56872
+      console.log(msg.charCodeAt(4)); //100
+      console.log(String.fromCharCode(97, 98, 55357, 56872, 100, 101)); //ab😨de
+      //codePointAt 代替charCodeAt 返回指定位置的字符的码点
+      //let msg = "ab😨de";
+      console.log(msg.codePointAt(1)); //98
+      console.log(msg.codePointAt(2)); //128552
+      console.log(msg.codePointAt(3)); //56872
+      console.log(msg.codePointAt(4)); //100
+      console.log(msg.codePointAt(5)); //101
+      console.log(msg.codePointAt(6)); //undefined
+
+      //迭代字符串可以智能识别代理对的码点。
+      //let msg = "ab😨de";
+      console.log([...msg]); //[ 'a', 'b', '😨', 'd', 'e' ]
+
+      //fromCodePoint 接收任意数量的码点，返回对应字符拼接的字符串
+      console.log(String.fromCodePoint(128552)); //😨
+
+      //字符串编码 解码
+      //encodeURI() decodeURI()
+      //encodeURI() 和 decodeURI() 是 JavaScript 中用于处理统一资源标识符（URI）编码和解码的函数。
+      console.log(encodeURI("http://www.baidu.com"));
+      console.log(decodeURI("https://%E5%8D%97%E5%8D%97%E5%8D%97.com"));
+
+      //encodeURIComponent() decodeURIComponent()
+      //encodeURIComponent() 和 decodeURIComponent() 是 JavaScript 中用于处理统一资源标识符（URI）组件的编码和解码的函数
+
+      console.log(encodeURIComponent("http://www.baidu.com"));
+      console.log(decodeURIComponent("https://%E5%8D%97%E5%8D%97%E5%8D%97.com"));
+
+      //字符规范化
+      console.log(String.fromCharCode(0x00c5)); //Å
+      console.log(String.fromCharCode(0x212b)); //Å
+      console.log(String.fromCharCode(0x0041, 0x030a)); //Å
+      //某些Unicode字符可以有多种编码方式，不同编码方式表示的同一个字符在比较操作符（===）看来并不相等。
+      console.log(String.fromCharCode(0x212b) === String.fromCharCode(0x0041, 0x030a)); //false
+      console.log(String.fromCharCode(0x212b).normalize("NFC") === String.fromCharCode(0x0041, 0x030a).normalize("NFC")); //true
+      console.log(String.fromCharCode(0x212b).normalize("NFC")); //Å
+
+      //字符串方法
+      //concat：连接字符串，不修改原字符串，返回新字符串。
+      //使用+拼接字符串更方便。
+      var str = "Hello";
+      console.log(str.concat(" ", "World")); //Hello World
+      console.log(str.concat(" ", "World", "!")); //Hello World!
+
+      //提取子字符串
+      //slice 含头不含尾，可以倒序截取；end 可选。
+      //substring 含头不含尾，省略end截取到结尾，不支持倒序截取（负值转为0）。
+      //substr 从start开始，截取n个。省略n，提取到末尾。start为负，倒序截取。n为负值时转为0。
+
+      var str = "Hello World";
+      console.log(str.slice(0, 4)); //Hell
+      console.log(str.slice(4)); //o World
+      console.log(str.slice(-3)); //rld
+      console.log(str.slice(-3, -1)); //rl
+      console.log(str.substring(0, 4)); //Hell
+      console.log(str.substring(4)); //o World
+      console.log(str.substring(-3)); //Hello World
+      console.log(str.substring(-3, 1)); //H
+      console.log(str.substr(0, 4)); //Hell
+      console.log(str.substr(4)); //o World
+      console.log(str.substr(-3)); //rld
+      console.log(str.substr(-3, 1)); //r
+
+      //以下方法等价 substring会将较小的参数作为start
+      console.log(str.substring(3, -4)); //Hel
+      console.log(str.substring(3, 0)); //Hel
+      console.log(str.substring(0, 3)); //Hel
+
+      //indexOf：返回字符串中某个字符的索引
+      var str = "Hello World";
+      console.log(str.indexOf("l")); //2
+      console.log(str.indexOf("l", 3)); //3
+      console.log(str.indexOf("l", 4)); //9
+      //lastIndexOf：返回字符串中某个字符的索引，从后往前找
+
+      let msg1 = "foobarbaz";
+      console.log(msg1.endsWith("bar")); //false
+      console.log(msg1.length); //9
+      //有第二个参数，表现的好像字符串就只有那么多字符一样。
+      console.log(msg1.endsWith("bar", 6)); //true
+
+      //字符串迭代和解构
+      let strText = "abc";
+      for (const char of strText) {
+        console.log(char);
+      }
+      let stringIterator = strText[Symbol.iterator]();
+      console.log(stringIterator.next()); //{ value: "a", done: false }
+      console.log(stringIterator.next()); //{ value: "b", done: false }
+      console.log(stringIterator.next()); //{ value: "c", done: false }
+      console.log(stringIterator.next()); //{ value: undefined, done: true }
+      //  字符串解构
+      console.log([...strText]); //["a","b","c"]
+
+      //字符串模式匹配方法
+      let str1 = "cat, bat, sat, fat";
+      let pattern = /.at/;
+      let matchs = str1.match(pattern);
+      //match 返回匹配到的结果数组
+      //数组第一个元素是匹配到的字符串，其余元素与表达式中捕获组匹配的字符串（如果有的话）
+      console.log(matchs); //["cat", index: 0, input: "cat, bat, sat, fat", groups: undefined]
+      console.log(matchs.index); //0
+      console.log(matchs[0]); //cat
+      console.log(pattern.lastIndex); //0
+      //等价于 pattern.exec(str1);
+      let matchs2 = pattern.exec(str1);
+      console.log(matchs2); //["cat", index: 0, input: "cat, bat, sat, fat", groups: undefined]
+      console.log(matchs2.index); //0
+      console.log(matchs2[0]); //cat
+
+      let pattern3 = /.at/g;
+      //matchAll()方法返回一个包含所有匹配正则表达式的结果及分组捕获组的迭代器。
+      let matchs3 = str1.matchAll(pattern3);
+      console.log(matchs3); //[MatchAllIterator] RegExpStringIterator
+      console.log(matchs3.next()); //{value: ['cat', index: 0, input: 'cat, bat, sat, fat', groups: undefined], done: false}
+      console.log(matchs3.next()); //{value: ['bat', index: 5, input: 'cat, bat, sat, fat', groups: undefined], done: false}
+
+      //localCompare 比较两个字符串，判断字符串的顺序。
+      console.log("a".localeCompare("b")); //-1
+      console.log("b".localeCompare("a")); //1
+      console.log("a".localeCompare("a")); //0
+      console.log("a".localeCompare("b", "zh")); //-1
+      console.log("a".localeCompare("b", "zh", { sensitivity: "base" })); //-1
+      console.log("a".localeCompare("b", "zh", { sensitivity: "accent" })); //-1
+      console.log("a".localeCompare("b", "zh", { sensitivity: "variant" })); //-1
+      console.log("a".localeCompare("b", "zh", { sensitivity: "case" })); //-1
+      console.log("a".localeCompare("b", "zh", { sensitivity: "accent", ignorePunctuation: true })); //-1
+
+      console.log("yellow".localeCompare("zoo")); //-1
+      console.log("yellow".localeCompare("apple")); //1
+      console.log("yellow".localeCompare("yellow")); //0
+    </script>
+  </body>
+</html>

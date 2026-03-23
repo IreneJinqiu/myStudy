@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div></div>
+    </div>
+    <script>
+      // //函数声明提升
+      // console.log(TesstFunction); //TesstFunction()
+      // function TesstFunction() {}
+      // console.log(TesstFunction); //TesstFunction()
+
+      // //函数表达式在它们被求值前不能引用。
+      // console.log(TesstFunction2); //undefined
+      // var TesstFunction2 = function () {};
+      // console.log(TesstFunction2); //TesstFunction2()
+
+      // //函数声明可以提升，类声明不能。
+      // //console.log(TesstClass);//Uncaught ReferenceError: Cannot access 'TesstClass' before initialization
+      // class TesstClass {}
+      // console.log(TesstClass); //TesstClass()
+
+      // //类似函数表达式，类表达式在它们被求值前也不能引用。
+      // console.log(TesstClass2); //undefined
+      // var TesstClass2 = class {};
+      // console.log(TesstClass2); //class TesstClass2 {}
+
+      // {
+      //   //函数受函数作用域限制，类受块作用域限制。
+      //   function TesstFunction3() {}
+      //   class TesstClass3 {}
+      // }
+      // console.log(TesstFunction3); //TesstFunction3()
+      // console.log(TesstClass3); //Uncaught ReferenceError: TesstClass3 is not defined
+
+      //类表达式的名称是可选的，在把类表达式赋值给变量后，可以通过name属性取得类表达式的名称字符串。但不能在类表达式作用域外访问这个标识符。
+      // let Person = class TestPerson {
+      //   identify() {
+      //     console.log(Person.name, TestPerson.name);
+      //   }
+      // };
+      // let p = new Person();
+      // p.identify(); //TestPerson TestPerson
+      // console.log(Person.name); //TestPerson
+      // console.log(TestPerson.name); //class.html:51 Uncaught ReferenceError: TestPerson is not defined
+
+      //默认，类构造函数会在执行之后返回this对象。
+      //如果类构造函数返回的不是this对象，那个这个对象不会通过instanceof操作符检测出跟类有关联，因为这个对象的原型指针没有被修改。
+      // class Person {
+      //   constructor(override) {
+      //     this.foo = "foo";
+      //     if (override) {
+      //       return { bar: "bar" };
+      //     }
+      //   }
+      // }
+      // let p1 = new Person();
+      // console.log(p1 instanceof Person); //true
+      // console.log(p1.foo); //foo
+      // let p2 = new Person(true); //创建对象时，会返回一个对象，而不是实例对象
+      // console.log(p2 instanceof Person); //false
+      // console.log(p2.bar); //bar
+      // console.log(p2.foo); //undefined
+
+      // //类构造函数实例化之后，会成为普通的实例方法，实例化之后可以在实例上引用类的构造函数（引用类构造函数，仍然要使用new调用）。
+      // //p1.constructor(); //Uncaught TypeError: Class constructor Person cannot be invoked without 'new'
+      // let p3 = new p1.constructor();
+      // console.log(p3); //Person {}
+      // console.log(p3 instanceof Person); //true
+
+      // //ECMAScript中没有正式类这个类型，声明一个类后，使用typeof检测类标识符，表明它是一个函数。
+      // console.log(typeof Person); //function
+
+      // //类标识符有prototype属性，而这个原型也有一个constructor属性指向类自身。
+      // console.log(Person.prototype.constructor === Person); //true
+      // console.log(Person.prototype); //{constructor: ƒ}
+
+      // class Person {}
+      // let p1 = new Person();
+      // console.log(p1.constructor === Person); //true
+      // console.log(p1 instanceof Person); //true
+      // console.log(p1 instanceof Person.constructor); //false
+
+      // let p2 = new Person.constructor();
+      // console.log(p2.constructor === Person); //false
+      // console.log(p2 instanceof Person); //false
+      // console.log(p2 instanceof Person.constructor); //true
+
+      // //与立即调用函数表达式相似，类也可以立即实例化。
+      // let p = new (class Foo {
+      //   constructor(x) {
+      //     console.log(x);
+      //   }
+      // })("bar");
+
+      //可以把类原型方法定义在类构造函数中或者类块中，但不能在类块中使用原始值或对象作为原型的成员数据。
+      // class Person {
+      //   //name = "Mike";
+      //   name: "Mike";
+      // }
+      // let p = new Person();
+      // //console.log(p.name);//Mike
+      // console.log(p.name); //Uncaught SyntaxError: Unexpected identifier 'name'
+
+      // //静态类成员在实例定义中使用static关键字作为前缀。
+      // class Person {
+      //   constructor() {
+      //     this.locate1 = () => {
+      //       console.log("locate1");
+      //     };
+      //   }
+      //   //类原型成员
+      //   locate2() {
+      //     console.log("locate2");
+      //   }
+      //   //静态类成员
+      //   static locate3() {
+      //     console.log("locate3");
+      //   }
+      // }
+      // let p = new Person();
+      // p.locate1(); //locate1
+      // Person.prototype.locate2(); //locate2
+      // Person.locate3(); //locate3
+
+      // //静态类方法非常适合实例工厂。
+      // class Person {
+      //   constructor(name) {
+      //     this.name = name;
+      //   }
+      //   static create(name) {
+      //     return new Person(name);
+      //   }
+      // }
+      // console.log(Person.create("Mike"));
+
+      //类定义不显式支持在原型或类上添加成员数据，但在类外部，可以手动添加。
+      // class Person {
+      //   sayName() {
+      //     console.log(this); //Person
+      //     console.log(this === Person.prototype); //false
+      //     console.log(Person.greeting + this.name); //Hello Mike
+      //   }
+      // }
+      // // 在类上定义数据成员
+      // Person.greeting = "Hello ";
+      // // 在类原型上定义数据成员
+      // Person.prototype.name = "Mike";
+      // console.log(Person.name); //Person
+      // const p = new Person();
+      // p.sayName();
+
+      //可以在类原型和类本身上定义生成器。
+      // class Person {
+      //   constructor(name) {
+      //     this.nicknames = ["Mike", "Mikey"];
+      //   }
+      //   //原型上定义生成器
+      //   *createNickname() {
+      //     yield "Mike";
+      //     yield "Mike2";
+      //     yield "Mike3";
+      //   }
+      //   //类上定义生成器
+      //   static *createJob() {
+      //     yield "Programmer";
+      //     yield "Programmer2";
+      //     yield "Programmer3";
+      //   }
+      //   //默认的迭代器，把类实例变成可迭代对象。
+      //   *[Symbol.iterator]() {
+      //     yield* this.nicknames.entries();
+      //     //也可以只返回迭代器实例
+      //     //return this.nicknames.entries();
+      //   }
+      // }
+      // let j = Person.createJob();
+      // console.log(j.next().value); //Programmer
+      // console.log(j.next().value); //Programmer2
+
+      // let p = new Person();
+      // let nicknameIterator = p.createNickname();
+      // //let nicknameIterator = Person.prototype.createNickname();
+      // console.log(nicknameIterator.next().value); //Mike
+      // console.log(nicknameIterator.next().value); //Mike2
+
+      // for (let nickname of p) {
+      //   console.log(nickname);
+      // }
+
+      // for (let [idx, nickname] of p) {
+      //   console.log(idx + " " + nickname);
+      // }
+
+      //派生类都会通过原型链访问到类和原型上定义的方法。this的值反映调用相应方法的实例或者类。
+      // class Vehicle {
+      //   identifyPrototype(id) {
+      //     console.log(id, this);
+      //   }
+
+      //   static identifyClass(id) {
+      //     console.log(id, this);
+      //   }
+      // }
+
+      // class Bus extends Vehicle {}
+
+      // let v = new Vehicle();
+      // let b = new Bus();
+      // v.identifyPrototype("v"); //v Vehicle
+      // b.identifyPrototype("b"); //b Bus
+      // Vehicle.identifyClass("Vehicle"); //Vehicle class Vehicle
+      // Bus.identifyClass("Bus"); //Bus class Bus extends Vehicle {}
+
+      // class Vehicle {
+      //   constructor() {
+      //     this.hasEngine = true;
+      //   }
+
+      //   static identifyClass() {
+      //     console.log(this);
+      //   }
+      // }
+
+      // class Bus extends Vehicle {
+      //   constructor() {
+      //     //console.log(this);//Uncaught ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor
+      //     //不要在调用super()之前引用this，否则会报错。
+      //     super();
+      //     console.log(this); //Bus {}
+      //     console.log(this instanceof Vehicle); //true
+      //   }
+
+      //   static identifyClass() {
+      //     //在静态方法中可以通过super调用继承的类上定义的静态方法。
+      //     super.identifyClass();
+      //   }
+      // }
+      // new Bus();
+      // Bus.identifyClass(); //class Bus extends Vehicle
+
+      // class Vehicle {}
+      // class Bus extends Vehicle {}
+      // class Car extends Vehicle {
+      //   constructor() {
+      //     super();
+      //   }
+      // }
+      // class Truck extends Vehicle {
+      //   constructor() {
+      //     return {};
+      //   }
+      // }
+      // class Bike extends Vehicle {
+      //   //Uncaught ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor
+      //   constructor() {}
+      // }
+      // console.log(new Bus()); //Bus {}
+      // console.log(new Car()); //Car {}
+      // console.log(new Truck()); //Truck {}
+      // console.log(new Bike());
+
+      // //抽象基类
+      // class Vehicle {
+      //   constructor() {
+      //     //new.target保存通过new关键字调用的类或函数。
+      //     //通过在实例化时检测new.target是不是抽象基类，可以阻止对抽象基类的实例化。
+      //     console.log(new.target);
+      //     if (new.target === Vehicle) {
+      //       throw new Error("抽象基类不能被实例化");
+      //     }
+      //     //通过在抽象基类中进行检查，可以要求派生类必须定义某个方法。
+      //     //因为原型方法在调用类构造函数之前就已经存在，所以可以通过this关键字来检查相应的方法。
+      //     if (!this.foo) {
+      //       throw new Error("派生类必须foo方法未实现");
+      //     }
+      //   }
+      // }
+      // //派生类
+      // class Bus extends Vehicle {
+      //   constructor() {
+      //     super();
+      //   }
+      //   foo() {}
+      // }
+      // //派生类
+      // class Car extends Vehicle {
+      //   constructor() {
+      //     super();
+      //   }
+      // }
+      // new Bus(); //class Bus
+      // //new Vehicle();//Uncaught Error: 抽象基类不能被实例化
+      // //new Car(); //Uncaught Error: 派生类必须foo方法未实现
+
+      //有些内置类型的方法会返回新实例。默认情况下，返回实例的类型与原始实例的类型一致。
+      //如果想覆盖这个默认行为，则可以覆盖Symbol.species访问器，这个访问器决定在创建返回的实例时使用的类。
+      // class MyArray extends Array {
+      //   //Symbol.species 是一个内置的符号属性，用于定义衍生对象的构造函数。当使用诸如 map()、filter() 等方法时，这些方法会返回一个新的实例，而这个新实例的构造函数可以通过 Symbol.species 来指定。
+      //   static get [Symbol.species]() {
+      //     console.log("get species");
+      //     return Array;
+      //   }
+      // }
+      // let a = new MyArray(1, 2, 3);
+      // //map 从头到尾遍历数组，为每个元素调用指定的函数，指定函数的返回值（必须）组成新的数组。
+      // let b = a.map((x) => x * x);
+      // console.log(a); //[1,2,3]
+      // console.log(b); //[1,4,9]
+
+      // console.log(a instanceof MyArray); //true
+      // console.log(a instanceof Array); //true
+      // //我们创建了一个继承自 Array 的 MyArray 类，并覆盖了其 Symbol.species 属性。
+      // //当我们对 MyArray 实例调用 map() 方法时，返回的新数组是 Array 类型而不是 MyArray 类型。
+      // console.log(b instanceof Array); //true
+      // console.log(b instanceof MyArray); //false
+
+      // class TestArray extends Array {
+      //   //希望保留子类型特性，可以不覆盖 Symbol.species
+      // }
+      // let c = new TestArray(1, 2, 3, 4, 5);
+      // let d = c.filter((x) => x > 1);
+      // console.log(d); //[2,3,4,5]
+      // //d 同时是 TestArray 和 Array 的实例，因为没有覆盖 Symbol.species，默认情况下它会使用派生类自身的构造函数来创建新的实例。
+      // console.log(d instanceof TestArray); //true
+      // console.log(d instanceof Array); //true
+
+      //extends关键字后面是一个JavaScript表达式。任何可以解析为一个类或者一个构造函数的表达式都是有效的。
+      //这个表达式会在求值类定义时被求值。
+      class Vehicle {}
+      function getParentClass() {
+        console.log("getParentClass");
+        //return "Vehicle"; //Uncaught TypeError: Class extends value Vehicle is not a constructor or null
+        return Vehicle;
+      }
+      //可求值表达式
+      class Car extends getParentClass() {}
+      let c = new Car();
+      console.log(c instanceof Vehicle); //true
+    </script>
+  </body>
+</html>

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JavaScript 正则表达式方法全面对比</title>
+    <style>
+      :root {
+        --primary: #4361ee;
+        --secondary: #3a0ca3;
+        --accent: #4cc9f0;
+        --light: #f8f9fa;
+        --dark: #212529;
+        --success: #4bb543;
+        --danger: #dc3545;
+        --warning: #ffc107;
+        --info: #17a2b8;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+        color: var(--dark);
+        line-height: 1.6;
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .subtitle {
+        font-size: 1.2rem;
+        color: #6c757d;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .comparison-section {
+        margin-bottom: 40px;
+      }
+
+      .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 25px 0;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      .comparison-table th {
+        text-align: left;
+        background: var(--primary);
+        color: white;
+        padding: 20px;
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+
+      .comparison-table td {
+        padding: 18px;
+        border-bottom: 1px solid #f0f0f0;
+        vertical-align: top;
+      }
+
+      .comparison-table tr:nth-child(even) {
+        background: #f9f9f9;
+      }
+
+      .comparison-table tr:hover {
+        background: #f0f7ff;
+      }
+
+      .method-header {
+        text-align: left;
+        font-weight: 700;
+        font-size: 1.2rem;
+      }
+
+      .method-name {
+        font-weight: 700;
+        color: var(--secondary);
+        font-family: "Consolas", monospace;
+        font-size: 1.1rem;
+      }
+
+      .signature {
+        background: #2d2d2d;
+        color: #f8f8f2;
+        border-radius: 8px;
+        padding: 12px;
+        margin: 10px 0;
+        font-family: "Consolas", "Monaco", monospace;
+        font-size: 0.9rem;
+      }
+
+      .yes {
+        color: var(--success);
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .no {
+        color: var(--danger);
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .conditional {
+        color: var(--warning);
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .example-container {
+        background: #2d2d2d;
+        color: #f8f8f2;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 15px 0;
+        overflow-x: auto;
+        font-family: "Consolas", "Monaco", monospace;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      .highlight {
+        background: #fff9e6;
+        padding: 20px;
+        border-radius: 10px;
+        margin: 30px 0;
+        border-left: 4px solid var(--warning);
+      }
+
+      .highlight h3 {
+        color: #e6a700;
+        margin-bottom: 10px;
+      }
+
+      .test-area {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        margin-top: 40px;
+      }
+
+      .test-title {
+        font-size: 1.5rem;
+        color: var(--primary);
+        margin-bottom: 20px;
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--dark);
+      }
+
+      .input-group input,
+      .input-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .input-group input:focus,
+      .input-group textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+      }
+
+      .btn {
+        display: inline-block;
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background 0.3s ease, transform 0.2s ease;
+        margin-right: 10px;
+        margin-bottom: 10px;
+      }
+
+      .btn:hover {
+        background: var(--secondary);
+        transform: translateY(-2px);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .result-container {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 20px;
+        border-left: 4px solid var(--primary);
+      }
+
+      .result-title {
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: var(--primary);
+      }
+
+      .usage-scenarios {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      @media (max-width: 900px) {
+        .usage-scenarios {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .scenario-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      .scenario-card h3 {
+        color: var(--primary);
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+
+      .new-badge {
+        display: inline-block;
+        background: var(--success);
+        color: white;
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-radius: 10px;
+        margin-left: 10px;
+        vertical-align: middle;
+      }
+
+      .feature-list {
+        list-style: none;
+        padding: 0;
+      }
+
+      .feature-list li {
+        padding: 8px 0;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .feature-list li:last-child {
+        border-bottom: none;
+      }
+
+      .code-comment {
+        color: #6a9955;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>JavaScript 正则表达式方法全面对比</h1>
+        <p class="subtitle">match()、matchAll() 和 regexp.exec() 方法详细比较</p>
+      </header>
+
+      <div class="comparison-section">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th width="20%">特性对比</th>
+              <th width="26%">
+                <div class="method-header">str.match(regexp)</div>
+                <!-- <div class="signature">str.match(regexp)</div> -->
+              </th>
+              <th width="26%">
+                <div class="method-header">str.matchAll(regexp)</div>
+                <!-- <div class="signature">str.matchAll(regexp)</div> -->
+              </th>
+              <th width="26%">
+                <div class="method-header">regexp.exec(str)</div>
+                <!-- <div class="signature">regexp.exec(str)</div> -->
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>方法类型</strong></td>
+              <td class="method-name">字符串方法</td>
+              <td class="method-name">字符串方法</td>
+              <td class="method-name">正则表达式方法</td>
+            </tr>
+            <tr>
+              <td><strong>引入版本</strong></td>
+              <td>ES3</td>
+              <td>
+                ES2020
+                <span class="new-badge">NEW</span>
+              </td>
+              <td>ES3</td>
+            </tr>
+            <tr>
+              <td><strong>返回值类型</strong></td>
+              <td>Array | null</td>
+              <td>Iterator</td>
+              <td>Array | null</td>
+            </tr>
+            <tr>
+              <td><strong>全局标志要求</strong></td>
+              <td class="conditional">可选</td>
+              <td class="yes">必须</td>
+              <td class="conditional">可选</td>
+            </tr>
+            <tr>
+              <td><strong>无 g 标志行为</strong></td>
+              <td>返回第一个匹配的完整信息</td>
+              <td class="no">抛出 TypeError</td>
+              <td>返回第一个匹配的完整信息</td>
+            </tr>
+            <tr>
+              <td><strong>有 g 标志行为</strong></td>
+              <td>返回所有匹配文本的数组</td>
+              <td>返回所有匹配完整信息的迭代器</td>
+              <td>每次调用返回下一个匹配的完整信息</td>
+            </tr>
+            <tr>
+              <td><strong>捕获组信息</strong></td>
+              <td class="conditional">仅无 g 标志时提供</td>
+              <td class="yes">始终提供</td>
+              <td class="yes">始终提供</td>
+            </tr>
+            <tr>
+              <td><strong>index 属性</strong></td>
+              <td class="conditional">仅无 g 标志时提供</td>
+              <td class="yes">每个匹配都有</td>
+              <td class="yes">每个匹配都有</td>
+            </tr>
+            <tr>
+              <td><strong>groups 属性</strong></td>
+              <td class="conditional">仅无 g 标志时提供</td>
+              <td class="yes">每个匹配都有</td>
+              <td class="yes">每个匹配都有</td>
+            </tr>
+            <tr>
+              <td><strong>input 属性</strong></td>
+              <td class="conditional">仅无 g 标志时提供</td>
+              <td class="yes">每个匹配都有</td>
+              <td class="yes">每个匹配都有</td>
+            </tr>
+            <tr>
+              <td><strong>维护 lastIndex</strong></td>
+              <td class="no">否</td>
+              <td class="no">否</td>
+              <td class="yes">是</td>
+            </tr>
+            <tr>
+              <td><strong>性能特点</strong></td>
+              <td>一次性处理所有匹配</td>
+              <td>惰性求值，适合大文本</td>
+              <td>逐个处理，内存友好</td>
+            </tr>
+            <tr>
+              <td><strong>使用便利性</strong></td>
+              <td>简单直接</td>
+              <td>功能强大但较新</td>
+              <td>灵活但需要循环</td>
+            </tr>
+            <tr>
+              <td><strong>浏览器兼容性</strong></td>
+              <td>所有浏览器</td>
+              <td>现代浏览器 (ES2020+)</td>
+              <td>所有浏览器</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="highlight">
+        <h3>核心结论</h3>
+        <p>
+          <strong>match()</strong>
+          ：最简单，但全局模式下丢失详细信息
+        </p>
+        <p>
+          <strong>matchAll()</strong>
+          ：功能最完整，但需要 ES2020+ 支持
+        </p>
+        <p>
+          <strong>exec()</strong>
+          ：最灵活，可以逐个处理匹配
+        </p>
+      </div>
+
+      <div class="usage-scenarios">
+        <div class="scenario-card">
+          <h3>📝 使用 match() 当：</h3>
+          <ul class="feature-list">
+            <li>✅ 只需要匹配文本内容</li>
+            <li>✅ 不需要捕获组信息</li>
+            <li>✅ 兼容性要求高</li>
+            <li>✅ 简单的一次性匹配</li>
+            <li>❌ 需要所有匹配的详细信息</li>
+            <li>❌ 需要处理命名捕获组</li>
+          </ul>
+        </div>
+
+        <div class="scenario-card">
+          <h3>🚀 使用 matchAll() 当：</h3>
+          <ul class="feature-list">
+            <li>✅ 需要所有匹配的完整信息</li>
+            <li>✅ 需要捕获组和位置信息</li>
+            <li>✅ 使用命名捕获组</li>
+            <li>✅ 处理大文本（惰性求值）</li>
+            <li>❌ 需要兼容旧浏览器</li>
+            <li>❌ 正则表达式没有 g 标志</li>
+          </ul>
+        </div>
+
+        <div class="scenario-card">
+          <h3>⚡ 使用 exec() 当：</h3>
+          <ul class="feature-list">
+            <li>✅ 需要逐个处理匹配</li>
+            <li>✅ 需要手动控制匹配过程</li>
+            <li>✅ 处理超大文本（内存友好）</li>
+            <li>✅ 需要最高兼容性</li>
+            <li>❌ 需要简单的一次性调用</li>
+            <li>❌ 不想手动循环处理</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="test-area">
+        <h2 class="test-title">三种方法实时测试</h2>
+
+        <div class="input-group">
+          <label for="regexInput">正则表达式：</label>
+          <input type="text" id="regexInput" value="/(\w+)\s(\w+)/g" placeholder="例如：/(\w+)\s(\w+)/g" />
+        </div>
+
+        <div class="input-group">
+          <label for="textInput">测试文本：</label>
+          <textarea id="textInput" rows="3" placeholder="输入要测试的文本">John Smith and Jane Doe went to the park with Bob Johnson</textarea>
+        </div>
+
+        <button class="btn" onclick="testAllMethods()">测试三种方法</button>
+        <button class="btn" onclick="testWithoutGlobal()">测试无 g 标志</button>
+        <button class="btn" onclick="testWithNamedGroups()">测试命名捕获组</button>
+
+        <div class="result-container">
+          <div class="result-title">测试结果：</div>
+          <div id="testResult">点击上方按钮查看测试结果</div>
+        </div>
+      </div>
+
+      <div class="example-container">
+        <pre><code><span class="code-comment">// 典型使用模式对比</span>
+
+<span class="code-comment">// 1. match() - 简单匹配</span>
+const text = "Hello World, Hello JavaScript";
+const matches = text.match(/Hello/g);
+<span class="code-comment">// 返回: ["Hello", "Hello"]</span>
+
+<span class="code-comment">// 2. matchAll() - 完整信息匹配</span>
+const matchesAll = Array.from(text.matchAll(/Hello\s(\w+)/g));
+<span class="code-comment">// 返回: [["Hello World", "World"], ["Hello JavaScript", "JavaScript"]]</span>
+
+<span class="code-comment">// 3. exec() - 逐个匹配</span>
+const regex = /Hello\s(\w+)/g;
+let match;
+while ((match = regex.exec(text)) !== null) {
+    console.log(`找到: ${match[0]}, 组: ${match[1]}, 位置: ${match.index}`);
+}
+<span class="code-comment">// 输出: 
+// 找到: Hello World, 组: World, 位置: 0
+// 找到: Hello JavaScript, 组: JavaScript, 位置: 13</span></code></pre>
+      </div>
+    </div>
+
+    <script>
+      function testAllMethods() {
+        const regexInput = document.getElementById("regexInput").value;
+        const textInput = document.getElementById("textInput").value;
+        const resultElement = document.getElementById("testResult");
+
+        try {
+          let regex = parseRegex(regexInput);
+          let resultHTML = `<p><strong>正则表达式:</strong> ${regex}</p>`;
+          resultHTML += `<p><strong>测试文本:</strong> "${textInput}"</p>`;
+          resultHTML += `<hr>`;
+
+          // 测试 match()
+          resultHTML += `<h3>1. str.match() 结果:</h3>`;
+          const matchResult = textInput.match(regex);
+          if (matchResult) {
+            if (regex.global) {
+              resultHTML += `<p>全局模式 - 只返回匹配文本:</p>`;
+              resultHTML += `<div style="background: #f0f0f0; padding: 10px; border-radius: 5px; margin: 10px 0;">`;
+              resultHTML += JSON.stringify(matchResult);
+              resultHTML += `</div>`;
+            } else {
+              resultHTML += `<p>非全局模式 - 返回完整信息:</p>`;
+              resultHTML += `<div style="background: #f0f0f0; padding: 10px; border-radius: 5px; margin: 10px 0;">`;
+              resultHTML += JSON.stringify(matchResult, null, 2);
+              resultHTML += `</div>`;
+            }
+          } else {
+            resultHTML += `<p>没有匹配</p>`;
+          }
+
+          // 测试 matchAll()
+          resultHTML += `<h3>2. str.matchAll() 结果:</h3>`;
+          if (!regex.global) {
+            resultHTML += `<p style="color: var(--danger);">matchAll() 必须使用全局正则表达式</p>`;
+          } else {
+            try {
+              const matchAllResult = Array.from(textInput.matchAll(regex));
+              if (matchAllResult.length > 0) {
+                resultHTML += `<p>返回 ${matchAllResult.length} 个完整匹配对象:</p>`;
+                matchAllResult.forEach((match, index) => {
+                  resultHTML += `<div style="background: #f0f0f0; padding: 10px; border-radius: 5px; margin: 10px 0;">`;
+                  resultHTML += `<strong>匹配 ${index + 1}:</strong><br>`;
+                  resultHTML += JSON.stringify(match, null, 2);
+                  resultHTML += `</div>`;
+                });
+              } else {
+                resultHTML += `<p>没有匹配</p>`;
+              }
+            } catch (error) {
+              resultHTML += `<p style="color: var(--danger);">${error.toString()}</p>`;
+            }
+          }
+
+          // 测试 exec()
+          resultHTML += `<h3>3. regexp.exec() 结果:</h3>`;
+          if (regex.global) {
+            resultHTML += `<p>全局模式 - 需要循环调用:</p>`;
+            let match;
+            let count = 0;
+            regex.lastIndex = 0; // 重置状态
+
+            while ((match = regex.exec(textInput)) !== null && count < 5) {
+              resultHTML += `<div style="background: #f0f0f0; padding: 10px; border-radius: 5px; margin: 10px 0;">`;
+              resultHTML += `<strong>调用 ${count + 1}:</strong><br>`;
+              resultHTML += JSON.stringify(match, null, 2);
+              resultHTML += `</div>`;
+              count++;
+            }
+          } else {
+            resultHTML += `<p>非全局模式 - 单次调用:</p>`;
+            const execResult = regex.exec(textInput);
+            if (execResult) {
+              resultHTML += `<div style="background: #f0f0f0; padding: 10px; border-radius: 5px; margin: 10px 0;">`;
+              resultHTML += JSON.stringify(execResult, null, 2);
+              resultHTML += `</div>`;
+            } else {
+              resultHTML += `<p>没有匹配</p>`;
+            }
+          }
+
+          resultElement.innerHTML = resultHTML;
+        } catch (error) {
+          resultElement.innerHTML = `<p style="color: var(--danger);"><strong>错误:</strong> ${error.message}</p>`;
+        }
+      }
+
+      function testWithoutGlobal() {
+        const regexInput = document.getElementById("regexInput").value;
+        const textInput = document.getElementById("textInput").value;
+        const resultElement = document.getElementById("testResult");
+
+        try {
+          // 移除 g 标志
+          let regex = parseRegex(regexInput);
+          regex = new RegExp(regex.source); // 移除所有标志
+
+          let resultHTML = `<p><strong>正则表达式（无 g 标志）:</strong> ${regex}</p>`;
+          resultHTML += `<p><strong>测试文本:</strong> "${textInput}"</p>`;
+          resultHTML += `<hr>`;
+
+          // 测试三种方法在无 g 标志下的行为
+          resultHTML += `<h3>无全局标志时的行为对比:</h3>`;
+
+          // match()
+          resultHTML += `<p><strong>match():</strong> ${JSON.stringify(textInput.match(regex))}</p>`;
+
+          // matchAll()
+          try {
+            textInput.matchAll(regex);
+            resultHTML += `<p><strong>matchAll():</strong> 正常执行</p>`;
+          } catch (error) {
+            resultHTML += `<p><strong>matchAll():</strong> <span style="color: var(--danger);">${error.toString()}</span></p>`;
+          }
+
+          // exec()
+          resultHTML += `<p><strong>exec():</strong> ${JSON.stringify(regex.exec(textInput))}</p>`;
+
+          resultElement.innerHTML = resultHTML;
+        } catch (error) {
+          resultElement.innerHTML = `<p style="color: var(--danger);"><strong>错误:</strong> ${error.message}</p>`;
+        }
+      }
+
+      function testWithNamedGroups() {
+        const textInput = document.getElementById("textInput").value;
+        const resultElement = document.getElementById("testResult");
+
+        // 使用命名捕获组测试
+        const namedRegex = /(?<first>\w+)\s(?<last>\w+)/g;
+        document.getElementById("regexInput").value = "/(?<first>\\w+)\\s(?<last>\\w+)/g";
+
+        let resultHTML = `<p><strong>正则表达式（命名捕获组）:</strong> ${namedRegex}</p>`;
+        resultHTML += `<p><strong>测试文本:</strong> "${textInput}"</p>`;
+        resultHTML += `<hr>`;
+
+        // 测试三种方法对命名捕获组的支持
+        resultHTML += `<h3>命名捕获组支持对比:</h3>`;
+
+        // match() - 全局模式下不支持命名组
+        resultHTML += `<h4>match() 结果:</h4>`;
+        const matchResult = textInput.match(namedRegex);
+        resultHTML += `<p>全局模式下只返回匹配文本，不包含命名组信息:</p>`;
+        resultHTML += `<div style="background: #f0f0f0; padding: 10px; border-radius: 5px; margin: 10px 0;">`;
+        resultHTML += JSON.stringify(matchResult);
+        resultHTML += `</div>`;
+
+        // matchAll() - 支持命名组
+        resultHTML += `<h4>matchAll() 结果:</h4>`;
+        const matchAllResult = Array.from(textInput.matchAll(namedRegex));
+        matchAllResult.forEach((match, index) => {
+          resultHTML += `<div style="background: #f0f0f0; padding: 10px; border-radius: 5px; margin: 10px 0;">`;
+          resultHTML += `<strong>匹配 ${index + 1}:</strong><br>`;
+          resultHTML += `groups: ${JSON.stringify(match.groups)}<br>`;
+          resultHTML += `完整匹配: ${JSON.stringify(match)}`;
+          resultHTML += `</div>`;
+        });
+
+        // exec() - 支持命名组
+        resultHTML += `<h4>exec() 结果:</h4>`;
+        namedRegex.lastIndex = 0;
+        let execMatch;
+        let count = 0;
+        while ((execMatch = namedRegex.exec(textInput)) !== null && count < 3) {
+          resultHTML += `<div style="background: #f0f0f0; padding: 10px; border-radius: 5px; margin: 10px 0;">`;
+          resultHTML += `<strong>调用 ${count + 1}:</strong><br>`;
+          resultHTML += `groups: ${JSON.stringify(execMatch.groups)}<br>`;
+          resultHTML += `完整匹配: ${JSON.stringify(execMatch)}`;
+          resultHTML += `</div>`;
+          count++;
+        }
+
+        resultElement.innerHTML = resultHTML;
+      }
+
+      function parseRegex(regexInput) {
+        const regexMatch = regexInput.match(/^\/(.*)\/([gmiyus]*)$/);
+        if (regexMatch) {
+          return new RegExp(regexMatch[1], regexMatch[2]);
+        } else {
+          return new RegExp(regexInput);
+        }
+      }
+
+      // 初始化示例
+      document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById("regexInput").value = "/(\\w+)\\s(\\w+)/g";
+        document.getElementById("textInput").value = "John Smith and Jane Doe went to the park with Bob Johnson";
+      });
+
+      //总结表格
+      // 特性	match()	matchAll()	regexp.exec()
+      // 方法类型	字符串方法	字符串方法	正则表达式方法
+      // 引入版本	ES3	ES2020	ES3
+      // 返回值	Array | null	Iterator	Array | null
+      // 全局标志	可选	必须	可选
+      // 无 g 标志	返回第一个匹配完整信息	抛出 TypeError	返回第一个匹配完整信息
+      // 有 g 标志	返回所有匹配文本数组	返回所有匹配完整信息迭代器	每次调用返回下一个匹配
+      // 捕获组信息	仅无 g 标志时提供	始终提供	始终提供
+      // index 属性	仅无 g 标志时提供	每个匹配都有	每个匹配都有
+      // 维护 lastIndex	否	否	是
+      // 使用场景	简单匹配，只需要文本	需要完整匹配信息	逐个处理匹配，内存友好
+      // 选择建议
+      // 简单需求 → 使用 match()
+
+      // 完整信息 → 使用 matchAll()
+
+      // 灵活控制 → 使用 exec()
+
+      // 兼容性 → 使用 match() 或 exec()
+    </script>
+  </body>
+</html>

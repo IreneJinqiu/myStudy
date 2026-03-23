@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head><title>状态检查</title></head>
+<body style="font-family: Arial; padding: 20px;">
+    <h1>✅ 服务器状态检查</h1>
+    <div id="status" style="padding: 20px; border: 2px solid #ccc; border-radius: 10px;">
+        <h2>检测中...</h2>
+    </div>
+    
+    <script>
+    const statusDiv = document.getElementById('status');
+    
+    // 1. 检查 SharedArrayBuffer
+    if (typeof SharedArrayBuffer === 'undefined') {
+        statusDiv.innerHTML = `
+            <h2 style="color:red">❌ SharedArrayBuffer 不可用</h2>
+            <p>可能原因：</p>
+            <ul>
+                <li>服务器头部未正确设置</li>
+                <li>请确保通过 http://localhost 访问</li>
+            </ul>
+        `;
+    } else {
+        // 2. 尝试创建 SharedArrayBuffer
+        try {
+            const buffer = new SharedArrayBuffer(1024);
+            statusDiv.innerHTML = `
+                <h2 style="color:green">✅ 一切正常！</h2>
+                <p>✓ SharedArrayBuffer 可用</p>
+                <p>✓ 可创建 ${buffer.byteLength} 字节缓冲区</p>
+                <p>✓ 服务器配置正确</p>
+                <button onclick="location.href='worker.html'">
+                    前往 worker.html
+                </button>
+            `;
+        } catch (e) {
+            statusDiv.innerHTML = `
+                <h2 style="color:orange">⚠️ 部分支持</h2>
+                <p>错误: ${e.message}</p>
+            `;
+        }
+    }
+    </script>
+</body>
+</html>

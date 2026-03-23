@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>处理大型响应：使用 ReadableStream 逐步读取响应体内容</div>
+    </div>
+    <script>
+      /*
+       * fetchWithProgress()方法中，为什么 contentLength 可能是 0？
+       *
+       * 1. 服务器未提供 Content-Length 头部：
+       *    - 服务器可能没有在响应头中包含 content-length 字段
+       *    - 这在使用分块传输编码 (Transfer-Encoding: chunked) 时很常见
+       *    - 特别是在动态生成内容的服务器上
+       *
+       * 2. CORS 限制：
+       *    - 由于跨域资源共享策略，某些响应头可能对前端 JavaScript 不可见
+       *    - content-length 可能是被限制访问的头部之一
+       *    - 除非服务器明确允许，否则浏览器会阻止访问这些头部
+       *
+       * 3. 数据类型问题：
+       *    - response.headers.get("content-length") 返回的是字符串
+       *    - 使用一元加号 (+) 进行类型转换，如果原值为 null 或无效值，结果为 NaN
+       *    - 在数值计算中，NaN 通常会导致最终结果为 0 或 NaN
+       *
+       * 4. 空响应：
+       *    - 如果服务器返回空内容，content-length 就是 0
+       *
+       * 如何处理这种情况：
+       * 1. 检查头部是否存在
+       * 2. 提供备选方案（如显示已接收字节数而不是百分比）
+       * 3. 使用其他方式估算进度
+       */
+
+      // 1. 进度监控 - 下载大文件时显示进度
+      async function fetchWithProgress(url) {
+        const response = await fetch(url);
+
+        // 检查 content-length 头部
+        const contentLengthHeader = response.headers.get("content-length");
+        console.log("Content-Length 头部值:", contentLengthHeader);
+
+        // 安全地转换为数字
+        const contentLength = contentLengthHeader ? parseInt(contentLengthHeader, 10) : null;
+        console.log("转换后的 contentLength:", contentLength);
+
+        if (!contentLength) {
+          console.log("无法获取内容长度，将只显示已接收字节数");
+        }
+
+        //const contentLength = +response.headers.get("content-length");
+        //console.log("文件大小:", contentLength); //0
+        const stream = response.body;
+        const reader = stream.getReader();
+
+        let receivedLength = 0;
+        let chunks = [];
+
+        while (true) {
+          const { done, value } = await reader.read();
+
+          if (done) {
+            console.log("数据接收完成，总字节数:", receivedLength);
+            break;
+          }
+
+          chunks.push(value);
+          receivedLength += value.length;
+
+          // 显示进度信息
+          if (contentLength) {
+            let progress = (receivedLength / contentLength) * 100;
+            console.log(`下载进度: ${progress.toFixed(2)}% 已下载：(${receivedLength}/${contentLength} bytes)`);
+          } else {
+            console.log(`已接收: ${receivedLength} bytes`);
+          }
+        }
+
+        // 合并所有数据块
+        let allChunks = new Uint8Array(receivedLength);
+        let position = 0;
+        for (let chunk of chunks) {
+          allChunks.set(chunk, position);
+          position += chunk.length;
+        }
+
+        //return allChunks;
+        //console.log("数据下载完成，数据长度:", allChunks.length);
+        console.log("数据整合完成:", allChunks);
+      }
+
+      /*
+       * fetchWithProgress()方法中，为什么合并操作在 while 循环外进行？
+       *
+       * 1. 数据完整性要求：
+       *    - 合并操作的目的是将所有接收到的数据块组合成一个完整的数据
+       *    - 只有在所有数据都接收完毕后，才能进行完整的合并
+       *    - 如果在循环内进行合并，每次都会创建新的数组，效率低下
+       *
+       * 2. 性能考虑：
+       *    - 在循环内重复合并会创建大量临时数组
+       *    - 每次都需要复制之前已经合并的数据
+       *    - 在循环结束后一次性合并只需要一次操作
+       *
+       * 3. 内存管理：
+       *    - 在接收过程中，只需要保存数据块的引用（chunks 数组）
+       *    - 避免在接收过程中占用过多内存
+       *    - 接收完成后才创建最终的完整数据
+       *
+       * 4. 逻辑清晰性：
+       *    - 接收阶段：专注于接收数据
+       *    - 合并阶段：专注于处理完整数据
+       *    - 职责分离，代码更清晰
+       *
+       * 5. 错误处理：
+       *    - 如果在接收过程中出错，不需要回滚已合并的数据
+       *    - 可以更容易地实现重试机制
+       *
+       * 6. 实际应用场景：
+       *    - 如果只是流式处理（如实时显示），可能根本不需要合并
+       *    - 合并只是在需要完整数据时才进行的操作
+       */
+
+      // 更高效的合并方式：预先知道总长度
+      async function fetchAndMergeEfficiently() {
+        const response = await fetch("https://fetch.spec.whatwg.org/");
+
+        // 尝试获取内容长度
+        const contentLength = response.headers.get("content-length");
+        const totalLength = contentLength ? parseInt(contentLength, 10) : null;
+
+        const reader = response.body.getReader();
+        let chunks = [];
+        let receivedLength = 0;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          chunks.push(value);
+          receivedLength += value.length;
+        }
+
+        // 如果预先知道总长度，可以更高效地合并
+        let finalArray;
+        if (totalLength && totalLength === receivedLength) {
+          // 长度匹配，使用预分配的数组
+          finalArray = new Uint8Array(totalLength);
+        } else {
+          // 长度不匹配或未知，使用实际接收长度
+          finalArray = new Uint8Array(receivedLength);
+        }
+
+        // 合并数据
+        let position = 0;
+        for (let chunk of chunks) {
+          finalArray.set(chunk, position);
+          position += chunk.length;
+        }
+
+        return finalArray;
+      }
+
+      /*
+       * 为什么预先知道总长度可以更高效地合并？
+       *
+       * 1. 避免数组重新分配和复制：
+       *    - 如果不知道总长度，每次添加新数据块时可能需要创建新数组
+       *    - JavaScript 的数组在某些情况下会自动扩容，涉及复制所有现有元素
+       *    - 预先知道长度可以直接创建正确大小的数组，避免多次重新分配
+       *
+       * 2. 内存使用优化：
+       *    - 预分配确切大小的内存空间
+       *    - 避免临时数组和中间复制过程
+       *    - 减少垃圾回收压力
+       *
+       * 3. 性能提升：
+       *    - 减少内存分配操作次数
+       *    - 避免数据复制开销
+       *    - 提高缓存局部性
+       *
+       * 4. 具体对比示例：
+       *
+       * 不知道总长度的合并方式（低效）：
+       * 步骤1: 创建空数组 []
+       * 步骤2: 添加块1 [data1] - 可能需要分配内存
+       * 步骤3: 添加块2 [data1,data2] - 可能需要重新分配更大内存并复制data1
+       * 步骤4: 添加块3 [data1,data2,data3] - 可能需要再次重新分配并复制所有数据
+       * ...
+       * 问题：多次内存分配和数据复制
+       *
+       * 知道总长度的合并方式（高效）：
+       * 步骤1: 预先创建准确大小的数组 [_______] (预分配totalLength字节)
+       * 步骤2: 设置块1 [data1___]
+       * 步骤3: 设置块2 [data1data2_]
+       * 步骤4: 设置块3 [data1data2data3]
+       * 优势：只分配一次内存，无数据复制
+       */
+
+      // 性能对比示例
+      function demonstrateEfficiency() {
+        // 模拟数据块
+        const chunks = [new Uint8Array([1, 2, 3, 4, 5]), new Uint8Array([6, 7, 8]), new Uint8Array([9, 10, 11, 12])];
+
+        // 方式1：不知道总长度（低效）
+        console.log("=== 低效合并方式 ===");
+        let inefficientResult = new Uint8Array(0);
+        for (let chunk of chunks) {
+          // 每次都需要创建新数组并复制所有数据
+          let newResult = new Uint8Array(inefficientResult.length + chunk.length);
+          newResult.set(inefficientResult, 0); // 复制旧数据
+          newResult.set(chunk, inefficientResult.length); // 添加新数据
+          inefficientResult = newResult; // 替换引用
+          console.log(`合并后长度: ${inefficientResult.length}`);
+        }
+        console.log("低效方式结果:", [...inefficientResult]);
+
+        // 方式2：知道总长度（高效）
+        console.log("=== 高效合并方式 ===");
+        const totalLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+        console.log(`预知总长度: ${totalLength}`);
+
+        // 一次性分配正确大小的内存
+        let efficientResult = new Uint8Array(totalLength);
+        let position = 0;
+
+        // 直接在预分配的数组中设置数据
+        for (let chunk of chunks) {
+          efficientResult.set(chunk, position); // 直接设置，无需复制
+          position += chunk.length;
+          console.log(`设置后位置: ${position}`);
+        }
+        console.log("高效方式结果:", [...efficientResult]);
+      }
+
+      // 运行演示
+      demonstrateEfficiency();
+
+      // 实际应用中的优化示例
+      async function optimizedStreamProcessing() {
+        try {
+          const response = await fetch("https://fetch.spec.whatwg.org/");
+
+          // 尝试获取内容长度（可能因为CORS而获取不到）
+          const contentLengthHeader = response.headers.get("content-length");
+          const totalLength = contentLengthHeader ? parseInt(contentLengthHeader, 10) : null;
+
+          console.log("Content-Length header:", contentLengthHeader);
+          console.log("Parsed total length:", totalLength);
+
+          const reader = response.body.getReader();
+          let chunks = [];
+          let receivedLength = 0;
+
+          // 接收数据阶段
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            chunks.push(value);
+            receivedLength += value.length;
+          }
+
+          console.log(`接收完成，实际接收长度: ${receivedLength}`);
+
+          // 合并数据阶段 - 利用预知长度优化
+          let finalArray;
+
+          // 如果预知长度且与实际接收长度一致
+          if (totalLength && totalLength === receivedLength) {
+            console.log("使用预知长度优化合并");
+            // 直接创建准确大小的数组
+            finalArray = new Uint8Array(totalLength);
+          } else {
+            console.log("使用实际长度合并");
+            // 使用实际接收长度
+            finalArray = new Uint8Array(receivedLength);
+          }
+
+          // 高效合并所有数据块
+          let position = 0;
+          for (let chunk of chunks) {
+            finalArray.set(chunk, position);
+            position += chunk.length;
+          }
+
+          console.log(`合并完成，最终数组长度: ${finalArray.length}`);
+          return finalArray;
+        } catch (error) {
+          console.error("流处理出错:", error);
+        }
+      }
+
+      // 内存分配性能测试
+      function performanceTest() {
+        // 创建测试数据
+        const testChunks = [];
+        for (let i = 0; i < 100; i++) {
+          testChunks.push(new Uint8Array(1024)); // 100个1KB的数据块
+        }
+
+        console.log("=== 性能测试 ===");
+
+        // 测试低效方式
+        console.time("低效合并方式");
+        let result1 = new Uint8Array(0);
+        for (let chunk of testChunks) {
+          let newResult = new Uint8Array(result1.length + chunk.length);
+          newResult.set(result1);
+          newResult.set(chunk, result1.length);
+          result1 = newResult;
+        }
+        console.timeEnd("低效合并方式");
+
+        // 测试高效方式
+        console.time("高效合并方式");
+        const totalLen = testChunks.reduce((sum, chunk) => sum + chunk.length, 0);
+        let result2 = new Uint8Array(totalLen);
+        let pos = 0;
+        for (let chunk of testChunks) {
+          result2.set(chunk, pos);
+          pos += chunk.length;
+        }
+        console.timeEnd("高效合并方式");
+
+        console.log(`结果长度 - 低效方式: ${result1.length}, 高效方式: ${result2.length}`);
+      }
+
+      // 运行性能测试
+      // performanceTest();
+
+      /*
+       * streamJsonData()方法中，关于 buffer = lines.pop() 的必要性解释：
+       *
+       * 这行代码是非常必要的，原因如下：
+       *
+       * 1. 流式数据的特性：
+       *    - ReadableStream 以数据块的形式逐步提供数据
+       *    - 每个数据块可能在任意位置截断，包括在行的中间
+       *
+       * 2. 数据完整性保证：
+       *    - split('\n') 会按换行符分割数据
+       *    - 最后一个元素可能是不完整的行（因为下一个数据块还没到达）
+       *    - pop() 取出这个不完整的行，保存到 buffer 中等待后续数据
+       *
+       * 3. 示例说明：
+       *    假设我们接收到了以下数据块：
+       *    数据块1: {"id": 1, "name": "Alice"}\n{"id": 2, "name": "Bob"
+       *    数据块2: "}\n{"id": 3, "name": "Charlie"}\n
+       *
+       *    处理过程：
+       *    1. 数据块1通过split('\n')分割为:
+       *       ['{"id": 1, "name": "Alice"}', '{"id": 2, "name": "Bob"']
+       *    2. pop()取出最后一项 '{"id": 2, "name": "Bob"' 保存到buffer
+       *    3. 处理完整的行: {"id": 1, "name": "Alice"}
+       *    4. 数据块2到达，与buffer拼接:
+       *       '{"id": 2, "name": "Bob"}\n{"id": 3, "name": "Charlie"}\n'
+       *    5. 再次分割处理，这次能得到完整的 {"id": 2, "name": "Bob"} 对象
+       *
+       * 4. 如果不使用 pop() 会发生什么：
+       *    - 不完整的行会被当作完整行处理
+       *    - JSON 解析会失败
+       *    - 数据会丢失或出错
+       *
+       * 所以这行代码是流式处理中处理不完整数据的关键技术
+       */
+
+      // streamJsonData()方法中， for循环是否应该放到while循环外执行
+      /*
+       * 关于代码位置的分析：
+       *
+       * 这段代码放在 while 循环内是正确的，原因如下：
+       *
+       * 1. 实时处理需求：
+       *    - 流式数据的特点是分块到达
+       *    - 每收到一个数据块就应该立即处理其中的完整行
+       *    - 这样可以实现数据的实时处理和响应
+       *
+       * 2. 内存效率：
+       *    - 在每个数据块到达时处理，可以及时释放已处理的数据
+       *    - 避免将所有数据保存在内存中再统一处理
+       *    - 对于大文件或长时间的流，这很重要
+       *
+       * 3. 逻辑完整性：
+       *    - buffer 中保存的是上一次不完整的数据
+       *    - 新数据块到达后，与 buffer 拼接形成完整数据
+       *    - 然后立即处理这些完整行
+       *    - 最后一行可能又变成新的不完整数据，保存回 buffer
+       *
+       * 如果放到 while 循环外会发生什么：
+       * 1. 所有数据块会累积在 buffer 中
+       * 2. 只有在流结束后才会处理所有数据
+       * 3. 失去流式处理的优势
+       * 4. 可能导致内存问题
+       * 5. 无法实现实时处理效果
+       *
+       * 正确的处理流程应该是：
+       * while(数据块到达) {
+       *   1. 将新数据块与 buffer 拼接
+       *   2. 按行分割
+       *   3. 保存最后一行到 buffer（可能不完整）
+       *   4. 处理所有完整行（当前位置的代码）
+       * }
+       */
+
+      // 2. 流式处理 JSON 数据
+      async function streamJsonData(url) {
+        const response = await fetch(url);
+        const reader = response.body.getReader();
+        //TextDecoder 用于将字节流解码为字符串
+        const decoder = new TextDecoder();
+
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+
+          if (done) {
+            console.log("数据接收完成");
+            break;
+          }
+
+          // 解码并追加到缓冲区
+          buffer += decoder.decode(value, { stream: true });
+
+          // 处理完整的 JSON 对象
+          // 假设 JSON 数据以换行符分隔
+          //lines 是一个数组，包含所有完整的行
+          //split 方法将字符串按指定分隔符进行分割，返回一个数组
+          let lines = buffer.split("\n");
+          //buffer 保存最后一行（可能不完整）
+          //pop 方法从数组中删除最后一个元素并返回该元素
+          buffer = lines.pop();
+
+          for (let line of lines) {
+            //trim 方法用于去除字符串两端的空白字符
+            if (line.trim()) {
+              try {
+                let jsonObject = JSON.parse(line);
+                console.log("处理 JSON 对象:", jsonObject);
+              } catch (e) {
+                console.error("JSON 解析错误:", e);
+              }
+            }
+          }
+        }
+      }
+
+      // 3. 取消请求
+      function cancelRequest(url) {
+        //controller 用于控制请求的取消
+        const controller = new AbortController();
+        //signal 属性关联到 fetch 请求
+        const signal = controller.signal;
+
+        fetch(url, { signal }).then((response) => {
+          const reader = response.body.getReader();
+
+          // 在某个时刻取消请求
+          setTimeout(() => {
+            console.log("时间到！取消请求");
+            controller.abort();
+          }, 0);
+
+          return new ReadableStream({
+            start(controller) {
+              function read() {
+                reader
+                  .read()
+                  .then(({ done, value }) => {
+                    if (done) {
+                      console.log("读取完成");
+                      controller.close();
+                      return;
+                    }
+                    console.log("读取的数据块:", value);
+                    //controller.enqueue (value) 会将数据块传递给流的消费者
+                    controller.enqueue(value);
+                    read();
+                  })
+                  .catch((err) => {
+                    if (err.name === "AbortError") {
+                      console.log("error: 请求已被取消");
+                    }
+                    controller.error(err);
+                  });
+              }
+              read();
+            },
+          });
+        });
+      }
+
+      // fetchWithProgress("https://fetch.spec.whatwg.org/");
+      // streamJsonData("https://api.example.com/stream-json");
+      cancelRequest("https://fetch.spec.whatwg.org/");
+
+      /*
+       * 什么数据应该实时处理？什么数据应该接收完成后才处理？
+       *
+       * 实时处理的数据类型：
+       *
+       * 1. 流媒体数据：
+       *    - 视频/音频流：需要边下载边播放
+       *    - 直播数据：需要实时显示最新内容
+       *
+       * 2. 日志和监控数据：
+       *    - 服务器日志：需要实时分析和报警
+       *    - 监控指标：需要实时展示和响应
+       *
+       * 3. 聊天和消息数据：
+       *    - 即时消息：需要实时显示给用户
+       *    - 通知推送：需要立即处理和展示
+       *
+       * 4. 传感器数据：
+       *    - IoT设备数据：需要实时监控和响应
+       *    - 实时位置信息：需要持续更新
+       *
+       * 5. 大数据处理：
+       *    - 大文件处理：边下载边解析
+       *    - 数据转换：流式ETL处理
+       *
+       * 接收完成后处理的数据类型：
+       *
+       * 1. 文件下载：
+       *    - 图片、文档、软件安装包等
+       *    - 需要完整文件才能使用
+       *
+       * 2. 数据库备份：
+       *    - 需要完整备份才能恢复
+       *    - 部分数据没有意义
+       *
+       * 3. 加密数据：
+       *    - 需要完整数据才能解密
+       *    - 部分解密没有意义
+       *
+       * 4. 压缩文件：
+       *    - 需要完整文件才能解压
+       *    - 部分数据无法解压
+       *
+       * 5. 批量处理任务：
+       *    - 需要全部数据才能进行统计分析
+       *    - 需要完整数据集才能训练机器学习模型
+       *
+       * 6. 事务性数据：
+       *    - 需要完整数据才能保证一致性
+       *    - 部分数据可能导致数据不一致
+       *
+       * 选择处理方式的考虑因素：
+       *
+       * 1. 数据的完整性要求：
+       *    - 是否必须完整才能有意义
+       *
+       * 2. 用户体验需求：
+       *    - 是否需要快速响应
+       *    - 是否可以接受延迟
+       *
+       * 3. 系统性能：
+       *    - 实时处理对系统资源的要求
+       *    - 内存和CPU的使用情况
+       *
+       * 4. 错误处理：
+       *    - 实时处理中的错误恢复
+       *    - 部分失败如何处理
+       *
+       * 5. 业务逻辑：
+       *    - 业务是否允许部分处理
+       *    - 是否需要原子性操作
+       */
+
+      // 实时处理示例：处理服务器日志流
+      async function processLogStream() {
+        const response = await fetch("/api/logs/stream");
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          let lines = buffer.split("\n");
+          buffer = lines.pop();
+
+          // 实时处理每行日志
+          for (let line of lines) {
+            if (line.trim()) {
+              try {
+                let logEntry = JSON.parse(line);
+                // 实时处理日志条目
+                handleLogEntry(logEntry);
+              } catch (e) {
+                console.error("日志解析错误:", e);
+              }
+            }
+          }
+        }
+      }
+
+      function handleLogEntry(logEntry) {
+        // 实时处理单个日志条目
+        console.log("实时日志:", logEntry);
+
+        // 可以进行实时分析
+        if (logEntry.level === "ERROR") {
+          // 实时报警
+          console.warn("检测到错误日志:", logEntry.message);
+        }
+
+        // 实时显示在UI上
+        // updateLogUI(logEntry);
+      }
+
+      // 完整处理示例：下载并处理完整文件
+      async function downloadAndProcessCompleteFile() {
+        const response = await fetch("/api/reports/large-report.json");
+        const reader = response.body.getReader();
+
+        let chunks = [];
+        let receivedLength = 0;
+
+        // 接收所有数据
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          chunks.push(value);
+          receivedLength += value.length;
+
+          // 可以显示下载进度，但不处理数据内容
+          console.log(`下载进度: ${receivedLength} bytes`);
+        }
+
+        // 合并所有数据块
+        let completeData = new Uint8Array(receivedLength);
+        let position = 0;
+        for (let chunk of chunks) {
+          completeData.set(chunk, position);
+          position += chunk.length;
+        }
+
+        // 只有在接收完成后才处理完整数据
+        const jsonString = new TextDecoder().decode(completeData);
+        const reportData = JSON.parse(jsonString);
+
+        // 处理完整报告数据
+        processCompleteReport(reportData);
+      }
+
+      function processCompleteReport(reportData) {
+        // 处理完整报告，需要所有数据才能进行统计分析
+        console.log("处理完整报告，共", reportData.items.length, "条记录");
+
+        // 进行复杂的统计分析
+        const summary = {
+          total: reportData.items.length,
+          average: calculateAverage(reportData.items),
+          max: findMaxValue(reportData.items),
+          min: findMinValue(reportData.items),
+        };
+
+        console.log("报告摘要:", summary);
+
+        // 生成图表
+        // generateCharts(reportData);
+
+        // 保存到数据库
+        // saveToDatabase(reportData);
+      }
+
+      function calculateAverage(items) {
+        // 需要所有数据才能计算准确的平均值
+        return items.reduce((sum, item) => sum + item.value, 0) / items.length;
+      }
+
+      function findMaxValue(items) {
+        // 需要所有数据才能找到真正的最大值
+        return Math.max(...items.map((item) => item.value));
+      }
+
+      function findMinValue(items) {
+        // 需要所有数据才能找到真正的最小值
+        return Math.min(...items.map((item) => item.value));
+      }
+    </script>
+  </body>
+</html>

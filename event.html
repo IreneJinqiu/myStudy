@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>木木的学习笔记</title>
+    <link rel="stylesheet" href="./css/common.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="navBox"></div>
+      <div>
+        <form action="">
+          <input type="button" value="点击" onclick="console.log('clicked')" />
+          <input type="button" value="点击" onclick='console.log("clicked")' />
+          <input type="text" name="userName" value="mumu" />
+          <input type="button" value="点击1" onclick="console.log(event.type)" />
+          <input type="button" value="点击2" onclick="console.log(this.value)" />
+          <input type="button" value="点击3" onclick="console.log(userName.value)" />
+          <hr />
+          <textarea name="" id=""></textarea>
+          <p>在HTML中，<object>元素用于嵌入外部资源，如插件内容、图像、嵌入式HTML或其他类型的外部内容。它是HTML中一个通用的嵌入元素，可以用来替代一些专用元素如<img>、<embed>等。</p>
+          <p>在现代Web开发中，由于安全性和兼容性考虑，<object>元素的使用已经减少，更多使用专门的元素如<img></p>
+          <hr />
+          <!-- 嵌入PDF文件 -->
+          <object data="document.pdf" type="application/pdf" width="100%" height="500">
+            <p>
+              您的浏览器不支持PDF查看，请
+              <a href="document.pdf">点击下载</a>
+              。
+            </p>
+          </object>
+
+          <!-- 嵌入Flash内容 -->
+          <object data="animation.swf" type="application/x-shockwave-flash" width="400" height="300">
+            <param name="movie" value="animation.swf" />
+            <p>需要Flash插件才能查看此内容。</p>
+          </object>
+          <hr />
+          <button name="submit-btn" type="submit">提交按钮</button>
+        </form>
+      </div>
+      <div>
+        <button name="button" id="test1">测试</button>
+        <br>
+        <button id="btn">测试模拟事件</button>
+      </div>
+      <div>
+        <img src="./img/frog.jpg" alt="测试" id="myImg" />
+      </div>
+    </div>
+    <script src="./js/nav.js"></script>
+    <script>
+      //加载页面导航
+      var navObj = {
+        title: "JavaScript高级程序设计（第4版）",
+        chapter: "第17章：事件",
+        section: "",
+        part: "",
+      };
+      setNav(navObj);
+    </script>
+    <script>
+      //作用域链被扩展，在这个动态创建的包装函数中，document和元素自身的成员都被当做局部变量来访问（通过使用with实现）
+      // function fn() {
+      //   with (document) {
+      //     //考虑到with语句的安全性问题，建议重构代码逻辑
+      //     //如果元素位于一个表单中，则作用域中还会包含表单元素
+      //     with (this.form) {
+      //       //不必引用表单就可以直接访问同一表单中的其他成员
+      //       with (this) {
+      //       }
+      //     }
+      //   }
+      // }
+
+      // 编写跨浏览器事件处理程序，主要依赖能力检测。
+      // 确保事件处理程序拥有最大兼容性，只需让代码在冒泡阶段运行即可。
+      // DOM和IE事件有足够的相似性可以实现跨浏览器兼容方案。
+      // DOM事件对象中包含IE事件对象的所有信息和能力，只是形式不同，这些共性让两种事件模型之间的映射称为可能。
+      // 在keypress事件发生时，意味着按键会影响屏幕上显示的文本。
+      // 对插入或移除字符的键，所有浏览器都会触发keypress事件，其他键取决于浏览器。
+      // 浏览器在event对象上支持charCode属性（通常值为0），只有发生keypress事件时这个属性才会被设置值，包含的是按键字符对应的ASCII编码。
+      // IE8及更早版本和Opera使用keyCode传达字符的ASCII编码。
+
+      var EventUtil = {
+        addHandler: function (element, type, handler) {
+          if (element.addEventListener) {
+            element.addEventListener(type, handler, false);
+          } else if (element.attachEvent) {
+            element.attachEvent("on" + type, handler);
+          } else {
+            //使用中括号计算属性名
+            element["on" + type] = handler;
+          }
+        },
+        getEvent: function (event) {
+          return event ? event : window.event;
+        },
+        getTarget: function (event) {
+          return event.target || event.srcElement;
+        },
+        preventDefault: function (event) {
+          if (event.preventDefault) {
+            event.preventDefault();
+          } else {
+            event.returnValue = false;
+          }
+        },
+        reomveHandler: function (element, type, handler) {
+          if (element.removeEventListener) {
+            element.removeEventListener(type, handler, false);
+          } else if (element.detachEvent) {
+            element.detachEvent("on" + type, handler);
+          } else {
+            element["on" + type] = null;
+          }
+        },
+        stopPropagation: function (event) {
+          if (event.stopPropagation) {
+            event.stopPropagation();
+          } else {
+            event.cancelBubble = true;
+          }
+        },
+        //EventUtil增加一个通用的获取相关属性的方法
+        //event.relatedTarget属性提供了相关元素的信息。
+        //这个属性只有在mouseover和mouseout事件发生时才有值，其他事件的这个属性值为null。
+        getRelatedTarget: function (event) {
+          if (event.relatedTarget) {
+            return event.relatedTarget;
+          } else if (event.toElement) {
+            return event.toElement;
+          } else if (event.fromElement) {
+            return event.fromElement;
+          } else {
+            return null;
+          }
+        },
+        // EventUtil补充
+        // 跨浏览器兼容的方式获取字符编码
+        getCharCode: function (event) {
+          if (typeof event.charCode == "number") {
+            return event.charCode;
+          } else {
+            return event.keyCode;
+          }
+        }
+      };
+      let btn = document.getElementById("test1");
+      let handler = function () {
+        console.log("你点击了按钮");
+      };
+      //EventUtil.addHandler(btn, "click", handler);
+      //EventUtil.reomveHandler(btn, "click", handler);
+      btn.onclick = function (event) {
+        console.log("你点击了按钮");
+        event = EventUtil.getEvent(event);
+        console.log(event.type);
+        let target = EventUtil.getTarget(event);
+        console.log(target.name);
+        EventUtil.stopPropagation(event);
+        EventUtil.preventDefault(event);
+        console.log(EventUtil.getRelatedTarget(event));
+      };
+
+      // document.body.onload = function () {
+      //   console.log("页面加载完成1");
+      // };
+      // window.addEventListener("load", (event) => {
+      //   console.log("页面加载完成2");
+      // });
+
+      //图片上也会触发load事件，包括DOM中的图片和非DOM中的图片。
+      // var img = document.createElement("img");
+      // img.onload = function () {
+      //   console.log("图片加载完成");
+      // };
+      // img.src = "https://www.baidu.com/img/bd_logo1.png";
+      // document.body.appendChild(img);
+
+      //使用新Image对象实现图片预加载。
+      //不把Image放在DOM中
+      //有些浏览器会把Image对象实现为<img>元素，但并非所有浏览器都这样。
+      // window.onload = function () {
+      //   var img = new Image();
+      //   img.onload = function () {
+      //     console.log("图片加载完成");
+      //   };
+      //   img.src = "https://www.baidu.com/img/bd_logo1.png";
+      // };
+
+      //<script>元素会在JavaScript文件加载完成后触发load事件，从而可以动态检测。
+      //与图片不同，要下载JavaScript文件必须同时指定src属性并把<script>元素添加到文档中。因此指定事件处理程序和指定src属性的顺序并不重要。
+      //动态创建<script>元素并指定load事件处理程序
+      window.onload = function () {
+        var script = document.createElement("script");
+        script.onload = function () {
+          console.log("脚本加载完成");
+        };
+        script.src = "https://www.baidu.com/js/baidu.js";
+        document.body.appendChild(script);
+      };
+
+      //模拟鼠标事件
+      //调用createEvent()并传入”MouseEvents”作为参数会返回一个event对象，这个对象有一个initMouseEvent()方法，用于为新对象指定鼠标的特定信息。
+      //这段代码演示了DOM Level 2事件模型中的事件模拟功能，用于程序化地触发一个鼠标点击事件。
+      // var event = document.createEvent("MouseEvents");
+      // event.initMouseEvent(
+      //   "click",           // 事件类型
+      //   true,              // bubbles - 是否冒泡
+      //   true,              // cancelable - 是否可取消
+      //   document.defaultView, // view - 事件关联的视图
+      //   0,                 // detail - 事件详细信息
+      //   0, 0, 0, 0,        // 屏幕和客户端坐标
+      //   false, false, false, false, // 修饰键状态
+      //   0,                 // 按下的鼠标按键
+      //   null               // relatedTarget - 相关元素
+      // );
+      // //使用dispatchEvent()方法在指定元素上触发事件
+      // //这会像真实用户点击一样执行所有相关的事件处理程序
+      // document.getElementById("btn").dispatchEvent(event);
+
+      //在现代浏览器中，推荐使用更简洁的MouseEvent构造函数：
+      //这种方式更加简洁，功能相同，是现代Web开发中的推荐做法。
+      // const event = new MouseEvent('click', {
+      //   bubbles: true,
+      //   cancelable: true,
+      //   view: document.defaultView,
+      //   detail: 0,
+      //   screenX: 0,
+      //   screenY: 0,
+      //   clientX: 0,
+      //   clientY: 0,
+      //   ctrlKey: false,
+      //   altKey: false,
+      //   shiftKey: false,
+      //   metaKey: false,
+      //   button: 0,
+      //   relatedTarget: null
+      // });
+      // //更简单的触发方式
+      // document.getElementById("btn").click();
+
+      //4种方式提交表单
+      //提交表单会在向服务器发送请求之前触发submit事件，这样就提供了一个验证表单数据的机会。阻止这个事件的默认行为就可以取消提交表单。
+      // let form = document.getElementById("form");
+      // form.addEventListener("submit", function(e) {
+      //   e.preventDefault();
+      // });
+
+      //避免重复提交表单的两种方式
+      let form = document.getElementById("form");
+      form.addEventListener("submit", function(e) {
+        //form.submitted 是一个自定义属性，通常用于跟踪表单的提交状态。它不是HTML原生属性，而是开发者添加的属性，用于标识表单是否已经被提交。
+        if (form.submitted) {
+          e.preventDefault();
+        } else {
+          form.submitted = true;
+        }
+      });
+      //不能使用提交按钮的click事件来禁用提交按钮，而是要在表单的submit事件上注册事件处理程序。
+      form.addEventListener("submit", (e)=> {
+        let target = e.target;
+        //提交按钮
+        //let submit = target.querySelector("input[type=submit]");
+        let submit = target.elements["submit-btn"];
+      });
+    </script>
+  </body>
+</html>
